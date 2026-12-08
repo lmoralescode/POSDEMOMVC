@@ -1,0 +1,174 @@
+﻿@model IEnumerable<PuntoVenta.Models.MovimientoInventario>
+
+@{
+    ViewData["Title"] = "Movimientos de inventario";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="text-uppercase small fw-semibold" style="color:#A88736; letter-spacing:2px;">
+                CONTROL DE EXISTENCIAS
+            </span>
+            <h2 class="fw-bold mt-1 mb-1" style="color:#242424;">
+                Movimientos de inventario
+            </h2>
+            <p class="text-muted mb-0">
+                Consulta las entradas y salidas de tus productos.
+            </p>
+        </div>
+
+        <a asp-action="Create" class="btn text-white px-4 py-2"
+           style="background:#A88736; border-radius:8px;">
+            + Registrar movimiento
+        </a>
+    </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
+        <div class="card-body p-4">
+            <form asp-action="Index" method="get">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Buscar producto</label>
+                        <input type="text" name="buscar" value="@ViewBag.Buscar"
+                               class="form-control"
+                               placeholder="Nombre del producto..."
+                               style="border-color:#DEDbd2;" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Tipo de movimiento</label>
+                        <select name="tipo" class="form-select" style="border-color:#DEDbd2;">
+                            <option value="">Todos</option>
+                            @if (ViewBag.Tipo == "Entrada")
+                            {
+                                <option value="Entrada" selected>Entrada</option>
+                            }
+                            else
+                            {
+                                <option value="Entrada">Entrada</option>
+                            }
+                            @if (ViewBag.Tipo == "Salida")
+                            {
+                                <option value="Salida" selected>Salida</option>
+                            }
+                            else
+                            {
+                                <option value="Salida">Salida</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn text-white flex-grow-1"
+                                style="background:#A88736;">
+                            Buscar
+                        </button>
+                        <a asp-action="Index" class="btn btn-light border">
+                            Limpiar
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm" style="border-radius:12px;">
+        <div class="card-body p-0">
+
+            <div class="p-4 border-bottom">
+                <h5 class="fw-bold mb-1" style="color:#242424;">Historial de operaciones</h5>
+                <span class="text-muted small">
+                    @Model.Count() movimiento(s) registrado(s)
+                </span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead style="background:#F7F7F5;">
+                        <tr>
+                            <th class="px-4 py-3">Producto</th>
+                            <th class="py-3">Tipo</th>
+                            <th class="py-3">Cantidad</th>
+                            <th class="py-3">Fecha</th>
+                            <th class="py-3">Observación</th>
+                            <th class="text-center py-3">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            @foreach (var movimiento in Model)
+                            {
+                                <tr>
+                                    <td class="px-4 fw-semibold">
+                                        @(movimiento.Producto?.Nombre ?? "Producto no disponible")
+                                    </td>
+                                    <td>
+                                        @if (movimiento.Tipo == "Entrada")
+                                        {
+                                            <span class="badge rounded-pill px-3 py-2"
+                                                  style="background:#E8F3EA; color:#287443;">
+                                                Entrada
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge rounded-pill px-3 py-2"
+                                                  style="background:#FCEAEA; color:#B33A3A;">
+                                                Salida
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="fw-semibold">@movimiento.Cantidad</td>
+                                    <td>@movimiento.Fecha.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(movimiento.Observacion)
+                                            ? "—"
+                                            : movimiento.Observacion)
+                                    </td>
+                                    <td class="text-center">
+                                        <a asp-action="Details" asp-route-id="@movimiento.Id"
+                                           class="btn btn-sm btn-light border">
+                                            Ver detalles
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-5">
+                                    <div class="fw-semibold" style="color:#555;">
+                                        No hay movimientos registrados.
+                                    </div>
+                                    <p class="text-muted small mb-3">
+                                        Cuando registres una entrada o salida, aparecerá aquí.
+                                    </p>
+                                    <a asp-action="Create" class="btn btn-sm text-white"
+                                       style="background:#A88736;">
+                                        Registrar primer movimiento
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>

@@ -1,5 +1,182 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model PuntoVenta.Models.Productos
+
 @{
+    ViewData["Title"] = "Editar producto";
+}
+
+<style>
+    .form-page {
+        color: #242424;
+    }
+
+    .form-header {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-left: 4px solid #a88736;
+        border-radius: 10px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
+
+        .form-header h2 {
+            color: #242424;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .form-header p {
+            color: #777;
+            margin: 5px 0 0;
+        }
+
+    .form-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 10px;
+    }
+
+    .form-card-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #eeeae0;
+        font-weight: 600;
+    }
+
+    .form-label {
+        color: #444;
+        font-weight: 600;
+        font-size: .92rem;
+    }
+
+    .form-control, .form-select {
+        border: 1px solid #dedbd2;
+        border-radius: 6px;
+        padding: 10px 12px;
+        color: #333;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #a88736;
+            box-shadow: 0 0 0 .18rem #a8873622;
+        }
+
+    .btn-dorado {
+        background: #a88736;
+        color: #fff;
+        border: 1px solid #a88736;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+
+        .btn-dorado:hover {
+            background: #896b28;
+            color: #fff;
+        }
+
+    .btn-outline-dorado {
+        background: #fff;
+        color: #987526;
+        border: 1px solid #c8b477;
+        border-radius: 6px;
+    }
+
+        .btn-outline-dorado:hover {
+            background: #f7f3e8;
+            color: #765b20;
+        }
+
+    .text-danger {
+        color: #c03932 !important;
+    }
+</style>
+
+<div class="form-page">
+    <div class="form-header">
+        <h2><i class="bi bi-pencil-square me-2" style="color:#a88736;"></i>Editar producto</h2>
+        <p>Actualiza la información del producto seleccionado.</p>
+    </div>
+
+    <div class="form-card">
+        <div class="form-card-header">
+            <i class="bi bi-box-seam me-2" style="color:#a88736;"></i>Información del producto
+        </div>
+
+        <div class="p-4">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Nombre" class="form-label">Nombre del producto</label>
+                        <input asp-for="Nombre" class="form-control" />
+                        <span asp-validation-for="Nombre" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Categoria" class="form-label">Categoría</label>
+                        <input asp-for="Categoria" class="form-control" />
+                        <span asp-validation-for="Categoria" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="CodigoBarras" class="form-label">Código de barras</label>
+                        <input asp-for="CodigoBarras" class="form-control" />
+                        <span asp-validation-for="CodigoBarras" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Descripcion" class="form-label">Descripción</label>
+                        <input asp-for="Descripcion" class="form-control" />
+                        <span asp-validation-for="Descripcion" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PrecioCompra" class="form-label">Precio de compra (RD$)</label>
+                        <input asp-for="PrecioCompra" class="form-control" type="number" step="0.01" min="0.01" />
+                        <span asp-validation-for="PrecioCompra" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PrecioVenta" class="form-label">Precio de venta (RD$)</label>
+                        <input asp-for="PrecioVenta" class="form-control" type="number" step="0.01" min="0.01" />
+                        <span asp-validation-for="PrecioVenta" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Stock" class="form-label">Existencia</label>
+                        <input asp-for="Stock" class="form-control" type="number" min="0" />
+                        <span asp-validation-for="Stock" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="StockMinimo" class="form-label">Stock mínimo</label>
+                        <input asp-for="StockMinimo" class="form-control" type="number" min="0" />
+                        <span asp-validation-for="StockMinimo" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Activo" class="form-label">Estado del producto</label>
+                        <select asp-for="Activo" class="form-select">
+                            <option value="true">Activo</option>
+                            <option value="false">Inactivo</option>
+                        </select>
+                        <span asp-validation-for="Activo" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 justify-content-end mt-4 pt-3 border-top">
+                    <a asp-action="Index" class="btn btn-outline-dorado px-3">
+                        <i class="bi bi-arrow-left me-1"></i> Volver
+                    </a>
+                    <button type="submit" class="btn btn-dorado px-3">
+                        <i class="bi bi-save me-1"></i> Guardar cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
 }

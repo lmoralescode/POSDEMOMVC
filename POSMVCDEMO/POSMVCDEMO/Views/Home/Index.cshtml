@@ -1,8 +1,329 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Panel principal";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<style>
+    .dashboard-page {
+        color: #242424;
+    }
+
+    .dashboard-header {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-left: 4px solid #a88736;
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+        .dashboard-header h2 {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .dashboard-header p {
+            color: #888;
+            margin-bottom: 0;
+        }
+
+    .dashboard-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 10px;
+        padding: 20px;
+        height: 100%;
+        transition: .2s ease;
+    }
+
+        .dashboard-card:hover {
+            border-color: #c8b477;
+            transform: translateY(-2px);
+        }
+
+    .dashboard-icon {
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: #f7f3e8;
+        color: #a88736;
+        font-size: 22px;
+    }
+
+    .dashboard-number {
+        font-size: 28px;
+        font-weight: 700;
+        margin-top: 15px;
+        margin-bottom: 3px;
+    }
+
+    .dashboard-description {
+        color: #888;
+        font-size: 13px;
+    }
+
+    .dashboard-section {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .dashboard-section-header {
+        padding: 17px 20px;
+        border-bottom: 1px solid #eeeae0;
+        font-weight: 600;
+    }
+
+    .dashboard-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px 20px;
+        text-decoration: none;
+        color: #333;
+        border-bottom: 1px solid #f0eee8;
+        transition: .2s;
+    }
+
+        .dashboard-link:last-child {
+            border-bottom: none;
+        }
+
+        .dashboard-link:hover {
+            background: #faf9f6;
+            color: #987526;
+        }
+
+        .dashboard-link i {
+            color: #a88736;
+            font-size: 19px;
+        }
+
+        .dashboard-link .bi-chevron-right {
+            margin-left: auto;
+            color: #aaa;
+            font-size: 13px;
+        }
+
+    .dashboard-alert {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 10px;
+        padding: 20px;
+        height: 100%;
+    }
+
+    .dashboard-alert-icon {
+        font-size: 22px;
+    }
+</style>
+
+<div class="container-fluid py-4 dashboard-page">
+
+    <!-- ENCABEZADO -->
+    <div class="dashboard-header">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="text-uppercase small fw-semibold"
+                      style="color:#a88736;letter-spacing:2px;">
+                    SISTEMA DE PUNTO DE VENTA
+                </span>
+
+                <h2 class="mt-2">Panel principal</h2>
+
+                <p>Bienvenido a tu sistema de administración comercial.</p>
+            </div>
+
+            <div class="text-md-end">
+                <span class="badge px-3 py-2"
+                      style="background:#f7f3e8;color:#987526;">
+                    <i class="bi bi-circle-fill me-1" style="font-size:8px;"></i>
+                    Sistema activo
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- INDICADORES -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6 col-xl-3">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="dashboard-description">Gestión comercial</div>
+                        <div class="dashboard-number">Clientes</div>
+                    </div>
+                    <div class="dashboard-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+                </div>
+                <div class="dashboard-description mt-2">
+                    Administración de clientes.
+                </div>
+                <a asp-controller="Clientes" asp-action="Index"
+                   class="btn btn-sm btn-outline-secondary mt-3">
+                    Consultar clientes
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="dashboard-description">Control comercial</div>
+                        <div class="dashboard-number">Productos</div>
+                    </div>
+                    <div class="dashboard-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                </div>
+                <div class="dashboard-description mt-2">
+                    Catálogo y existencias.
+                </div>
+                <a asp-controller="Productos" asp-action="Index"
+                   class="btn btn-sm btn-outline-secondary mt-3">
+                    Consultar inventario
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="dashboard-description">Movimientos</div>
+                        <div class="dashboard-number">Entradas y salidas</div>
+                    </div>
+                    <div class="dashboard-icon">
+                        <i class="bi bi-arrow-left-right"></i>
+                    </div>
+                </div>
+                <div class="dashboard-description mt-2">
+                    Control de movimientos del inventario.
+                </div>
+                <a asp-controller="MovimientosInventario" asp-action="Index"
+                   class="btn btn-sm btn-outline-secondary mt-3">
+                    Ver movimientos
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="dashboard-description">Próximo módulo</div>
+                        <div class="dashboard-number">Ventas</div>
+                    </div>
+                    <div class="dashboard-icon">
+                        <i class="bi bi-cart3"></i>
+                    </div>
+                </div>
+                <div class="dashboard-description mt-2">
+                    Registro y administración de ventas.
+                </div>
+                <span class="badge mt-3"
+                      style="background:#f7f3e8;color:#987526;">
+                    Pendiente de desarrollo
+                </span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ALERTAS Y ACCESOS -->
+    <div class="row g-3">
+
+        <div class="col-lg-7">
+            <div class="dashboard-section h-100">
+                <div class="dashboard-section-header">
+                    <i class="bi bi-lightning-charge me-2"
+                       style="color:#a88736;"></i>
+                    Accesos rápidos
+                </div>
+
+                <a asp-controller="Clientes" asp-action="Create"
+                   class="dashboard-link">
+                    <i class="bi bi-person-plus"></i>
+                    <span>Registrar nuevo cliente</span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+                <a asp-controller="Productos" asp-action="Create"
+                   class="dashboard-link">
+                    <i class="bi bi-plus-square"></i>
+                    <span>Registrar nuevo producto</span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+                <a asp-controller="MovimientosInventario" asp-action="Create"
+                   class="dashboard-link">
+                    <i class="bi bi-arrow-down-up"></i>
+                    <span>Registrar entrada o salida</span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+                <a asp-controller="Productos" asp-action="Index"
+                   class="dashboard-link">
+                    <i class="bi bi-search"></i>
+                    <span>Consultar inventario</span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="dashboard-section h-100">
+                <div class="dashboard-section-header">
+                    <i class="bi bi-bell me-2" style="color:#a88736;"></i>
+                    Control de inventario
+                </div>
+
+                <div class="p-4">
+                    <div class="dashboard-alert mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-exclamation-triangle dashboard-alert-icon"
+                               style="color:#a88736;"></i>
+                            <div>
+                                <div class="fw-semibold">Alertas de existencias</div>
+                                <div class="dashboard-description">
+                                    Consulta los productos con stock bajo o agotados.
+                                </div>
+                            </div>
+                        </div>
+
+                        <a asp-controller="Productos" asp-action="Index"
+                           class="btn btn-sm btn-outline-secondary mt-3">
+                            Revisar alertas
+                        </a>
+                    </div>
+
+                    <div class="dashboard-alert">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-clipboard-data dashboard-alert-icon"
+                               style="color:#a88736;"></i>
+                            <div>
+                                <div class="fw-semibold">Historial de inventario</div>
+                                <div class="dashboard-description">
+                                    Consulta las operaciones registradas.
+                                </div>
+                            </div>
+                        </div>
+
+                        <a asp-controller="MovimientosInventario" asp-action="Index"
+                           class="btn btn-sm btn-outline-secondary mt-3">
+                            Consultar historial
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
 </div>
