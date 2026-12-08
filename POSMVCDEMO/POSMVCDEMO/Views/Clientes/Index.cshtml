@@ -1,139 +1,246 @@
 ﻿@model IEnumerable<PuntoVenta.Models.Cliente>
 
 @{
-    ViewData["Title"] = "Clientes";
+    ViewData["Title"] = "Gestión de clientes";
 }
 
-<div class="container-fluid py-4">
+<style>
+    .clientes-page {
+        color: #242424;
+    }
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    .clientes-header {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-left: 4px solid #a88736;
+        border-radius: 10px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
+
+        .clientes-header h2 {
+            color: #242424;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .clientes-header p {
+            color: #777;
+            margin: 5px 0 0;
+        }
+
+    .clientes-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .clientes-card-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #eeeae0;
+        color: #242424;
+        font-weight: 600;
+    }
+
+    .btn-dorado {
+        background: #a88736;
+        color: #fff;
+        border: 1px solid #a88736;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+
+        .btn-dorado:hover {
+            background: #896b28;
+            color: #fff;
+        }
+
+    .btn-outline-dorado {
+        background: #fff;
+        color: #987526;
+        border: 1px solid #c8b477;
+        border-radius: 6px;
+    }
+
+        .btn-outline-dorado:hover {
+            background: #f7f3e8;
+            color: #765b20;
+        }
+
+    .clientes-table {
+        margin: 0;
+    }
+
+        .clientes-table thead th {
+            background: #f4f4f2;
+            color: #555;
+            font-size: .85rem;
+            font-weight: 600;
+            border-bottom: 1px solid #e8e5dc;
+            white-space: nowrap;
+            padding: 13px;
+        }
+
+        .clientes-table td {
+            padding: 14px 13px;
+            vertical-align: middle;
+            border-color: #f0eee8;
+            color: #333;
+        }
+
+        .clientes-table tbody tr:hover td {
+            background: #faf9f6;
+        }
+
+    .busqueda-input {
+        border: 1px solid #dedbd2;
+        border-radius: 6px;
+        padding: 10px 12px;
+    }
+
+        .busqueda-input:focus {
+            border-color: #a88736;
+            box-shadow: 0 0 0 .18rem #a8873622;
+        }
+
+    .badge-activo {
+        background: #e6f3eb;
+        color: #267448;
+    }
+
+    .badge-inactivo {
+        background: #eeeeee;
+        color: #666;
+    }
+
+    .texto-secundario {
+        color: #888;
+    }
+</style>
+
+<div class="clientes-page">
+    <div class="clientes-header d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-            <h2 class="fw-bold mb-1">Gestión de clientes</h2>
-            <p class="text-muted mb-0">
-                Administra la información de tus clientes.
-            </p>
+            <h2><i class="bi bi-people me-2" style="color:#a88736;"></i>Gestión de clientes</h2>
+            <p>Administra la información y los datos de tus clientes.</p>
         </div>
 
-        <a asp-action="Create" class="btn btn-success">
-            <i class="bi bi-person-plus"></i>
-            Nuevo cliente
+        <a asp-action="Create" class="btn btn-dorado px-3 py-2">
+            <i class="bi bi-person-plus me-1"></i> Nuevo cliente
         </a>
     </div>
 
     @if (TempData["Mensaje"] != null)
     {
-        <div class="alert alert-success alert-dismissible fade show">
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
             @TempData["Mensaje"]
-            <button type="button" class="btn-close"
-                    data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
         </div>
     }
 
-    <div class="card shadow-sm border-0">
-        <div class="card-body">
+    <div class="clientes-card mb-4">
+        <div class="clientes-card-header">
+            <i class="bi bi-search me-2" style="color:#a88736;"></i>Buscar clientes
+        </div>
 
-            <form asp-action="Index" method="get" class="mb-4">
-                <div class="input-group">
+        <div class="p-3">
+            <form asp-action="Index" method="get" class="row g-2">
+                <div class="col-md-9">
                     <input type="text"
                            name="buscar"
                            value="@ViewData["Buscar"]"
-                           class="form-control"
+                           class="form-control busqueda-input"
                            placeholder="Buscar por nombre, cédula, teléfono o correo..." />
+                </div>
 
-                    <button type="submit" class="btn btn-success">
-                        <i class="bi bi-search"></i>
-                        Buscar
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-dorado flex-fill">
+                        <i class="bi bi-search me-1"></i> Buscar
                     </button>
 
-                    <a asp-action="Index" class="btn btn-outline-secondary">
-                        Limpiar
-                    </a>
+                    <a asp-action="Index" class="btn btn-outline-dorado">Limpiar</a>
                 </div>
             </form>
+        </div>
+    </div>
 
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Cliente</th>
-                            <th>Cédula</th>
-                            <th>Teléfono</th>
-                            <th>Correo</th>
-                            <th>Estado</th>
-                            <th class="text-center">Acciones</th>
-                        </tr>
-                    </thead>
+    <div class="clientes-card">
+        <div class="clientes-card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-list-ul me-2" style="color:#a88736;"></i>Listado de clientes</span>
+            <span class="badge text-bg-light">@((Model ?? Enumerable.Empty<PuntoVenta.Models.Cliente>()).Count()) registros</span>
+        </div>
 
-                    <tbody>
-                        @if (Model != null && Model.Any())
-                        {
-                            @foreach (var cliente in Model)
-                            {
-                                <tr>
-                                    <td>
-                                        <strong>@cliente.NombreCompleto</strong>
-                                    </td>
-                                    <td>@(cliente.Cedula ?? "—")</td>
-                                    <td>@(cliente.Telefono ?? "—")</td>
-                                    <td>@(cliente.Correo ?? "—")</td>
-                                    <td>
-                                        @if (cliente.Activo)
-                                        {
-                                            <span class="badge bg-success">
-                                                Activo
-                                            </span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-secondary">
-                                                Inactivo
-                                            </span>
-                                        }
-                                    </td>
-                                    <td class="text-center">
-                                        <a asp-action="Details"
-                                           asp-route-id="@cliente.Id"
-                                           class="btn btn-sm btn-outline-info"
-                                           title="Ver detalles">
-                                            <i class="bi bi-eye"></i>
-                                        </a>
+        <div class="table-responsive">
+            <table class="table clientes-table">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Cédula</th>
+                        <th>Teléfono</th>
+                        <th>Correo</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
 
-                                        <a asp-action="Edit"
-                                           asp-route-id="@cliente.Id"
-                                           class="btn btn-sm btn-outline-primary"
-                                           title="Editar">
-                                            <i class="bi bi-pencil"></i>
-                                        </a>
-
-                                        <a asp-action="Delete"
-                                           asp-route-id="@cliente.Id"
-                                           class="btn btn-sm btn-outline-danger"
-                                           title="Eliminar">
-                                            <i class="bi bi-trash"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                            }
-                        }
-                        else
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var item in Model)
                         {
                             <tr>
-                                <td colspan="6" class="text-center py-5">
-                                    <i class="bi bi-people fs-1 text-muted"></i>
-                                    <p class="text-muted mt-2 mb-0">
-                                        No hay clientes registrados.
-                                    </p>
+                                <td>
+                                    <strong>@item.NombreCompleto</strong>
+                                </td>
+
+                                <td>@(string.IsNullOrWhiteSpace(item.Cedula) ? "—" : item.Cedula)</td>
+
+                                <td>@(string.IsNullOrWhiteSpace(item.Telefono) ? "—" : item.Telefono)</td>
+
+                                <td>@(string.IsNullOrWhiteSpace(item.Correo) ? "—" : item.Correo)</td>
+
+                                <td>
+                                    @if (item.Activo)
+                                    {
+                                        <span class="badge badge-activo">Activo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-inactivo">Inactivo</span>
+                                    }
+                                </td>
+
+                                <td class="text-center text-nowrap">
+                                    <a asp-action="Details" asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-outline-secondary" title="Ver detalles">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    <a asp-action="Edit" asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-outline-warning" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <a asp-action="Delete" asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
                                 </td>
                             </tr>
                         }
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="text-muted small">
-                Total de clientes encontrados: @Model.Count()
-            </div>
-
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 texto-secundario">
+                                <i class="bi bi-people fs-2 d-block mb-2"></i>
+                                No hay clientes registrados.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
     </div>
 </div>

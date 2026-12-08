@@ -1,0 +1,98 @@
+﻿@model PuntoVenta.Models.MovimientoInventario
+
+@{
+    ViewData["Title"] = "Registrar movimiento";
+}
+
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <span class="text-uppercase small fw-semibold" style="color:#A88736;letter-spacing:2px;">
+            CONTROL DE EXISTENCIAS
+        </span>
+        <h2 class="fw-bold mt-1 mb-1" style="color:#242424;">Registrar movimiento</h2>
+        <p class="text-muted mb-0">Registra las entradas y salidas de productos del inventario.</p>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 col-xl-7">
+            <div class="card border-0 shadow-sm" style="border-radius:12px;">
+                <div class="card-body p-4 p-md-5">
+
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-4">
+                            <label asp-for="ProductoId" class="form-label fw-semibold">Producto</label>
+                            <select asp-for="ProductoId" asp-items="ViewBag.Productos"
+                                    class="form-select">
+                                <option value="">Seleccione un producto</option>
+                            </select>
+                            <span asp-validation-for="ProductoId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Tipo" class="form-label fw-semibold">Tipo de movimiento</label>
+                            <select asp-for="Tipo" class="form-select" id="tipoMovimiento">
+                                <option value="">Seleccione el tipo</option>
+                                <option value="Entrada">Entrada de inventario</option>
+                                <option value="Salida">Salida de inventario</option>
+                            </select>
+                            <span asp-validation-for="Tipo" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Cantidad" class="form-label fw-semibold">Cantidad</label>
+                            <input asp-for="Cantidad" type="number" min="1"
+                                   class="form-control" placeholder="Ingrese la cantidad" />
+                            <span asp-validation-for="Cantidad" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Observacion" class="form-label fw-semibold">
+                                Observación <span class="text-muted fw-normal">(Opcional)</span>
+                            </label>
+                            <textarea asp-for="Observacion" class="form-control" rows="4"
+                                      maxlength="250"
+                                      placeholder="Agregue algún detalle del movimiento..."></textarea>
+                            <span asp-validation-for="Observacion" class="text-danger small"></span>
+                        </div>
+
+                        <div class="p-3 mb-4 rounded-3"
+                             style="background:#F7F7F5;border:1px solid #E8E5DC;">
+                            <div class="d-flex gap-2 align-items-start">
+                                <span style="color:#A88736;font-size:20px;">ⓘ</span>
+                                <div>
+                                    <div class="fw-semibold small">Información importante</div>
+                                    <p class="text-muted small mb-0">
+                                        Las entradas aumentan las existencias y las salidas las disminuyen.
+                                        El sistema no permitirá retirar más unidades de las disponibles.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn text-white px-4"
+                                    style="background:#A88736;">
+                                Registrar movimiento
+                            </button>
+
+                            <a asp-action="Index" class="btn btn-light border px-4">
+                                Cancelar
+                            </a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

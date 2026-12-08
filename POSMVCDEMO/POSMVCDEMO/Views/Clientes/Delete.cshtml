@@ -4,88 +4,154 @@
     ViewData["Title"] = "Eliminar cliente";
 }
 
-<div class="container py-4">
+<style>
+    .eliminar-page {
+        color: #242424;
+    }
 
-    <div class="mb-4">
-        <a asp-action="Index" class="text-decoration-none text-success">
-            <i class="bi bi-arrow-left"></i> Volver a clientes
-        </a>
+    .eliminar-header {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-left: 4px solid #a88736;
+        border-radius: 10px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
 
-        <h2 class="fw-bold mt-3 mb-1">Eliminar cliente</h2>
-        <p class="text-muted">
-            Revisa la información antes de confirmar la eliminación.
-        </p>
+        .eliminar-header h2 {
+            color: #242424;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .eliminar-header p {
+            color: #777;
+            margin: 5px 0 0;
+        }
+
+    .eliminar-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 10px;
+    }
+
+    .eliminar-card-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #eeeae0;
+        font-weight: 600;
+    }
+
+    .eliminar-item {
+        padding: 15px;
+        border-bottom: 1px solid #f0eee8;
+    }
+
+    .eliminar-label {
+        color: #888;
+        font-size: .88rem;
+        margin-bottom: 5px;
+    }
+
+    .eliminar-value {
+        color: #292929;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .btn-peligro {
+        background: #b83b35;
+        color: #fff;
+        border: 1px solid #b83b35;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+
+        .btn-peligro:hover {
+            background: #982d28;
+            color: #fff;
+        }
+
+    .btn-outline-dorado {
+        background: #fff;
+        color: #987526;
+        border: 1px solid #c8b477;
+        border-radius: 6px;
+    }
+
+        .btn-outline-dorado:hover {
+            background: #f7f3e8;
+            color: #765b20;
+        }
+</style>
+
+<div class="eliminar-page">
+    <div class="eliminar-header">
+        <h2><i class="bi bi-person-x me-2" style="color:#a88736;"></i>Eliminar cliente</h2>
+        <p>Revisa la información antes de confirmar la eliminación.</p>
     </div>
 
-    <div class="card shadow-sm border-0">
-        <div class="card-body p-4">
+    <div class="eliminar-card">
+        <div class="eliminar-card-header">
+            <i class="bi bi-exclamation-circle me-2" style="color:#b83b35;"></i>Confirmación de eliminación
+        </div>
 
-            <div class="alert alert-warning d-flex align-items-center">
-                <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
-                <div>
-                    <strong>¿Estás seguro?</strong>
-                    <p class="mb-0">
-                        Esta acción eliminará permanentemente este cliente.
-                    </p>
-                </div>
+        <div class="p-4">
+            <div class="alert alert-warning">
+                <strong>Atención:</strong> ¿Estás seguro de que deseas eliminar este cliente? Esta acción no se puede deshacer.
             </div>
 
-            <h5 class="fw-bold mb-3">
-                Información del cliente
-            </h5>
+            <h5 class="mb-3 fw-bold">@Model.NombreCompleto</h5>
 
-            <div class="row g-3">
-
+            <div class="row g-0">
                 <div class="col-md-6">
-                    <small class="text-muted">Nombre completo</small>
-                    <h6 class="fw-semibold">@Model.NombreCompleto</h6>
+                    <div class="eliminar-item">
+                        <div class="eliminar-label">Cédula</div>
+                        <div class="eliminar-value">@(string.IsNullOrWhiteSpace(Model.Cedula) ? "No registrada" : Model.Cedula)</div>
+                    </div>
                 </div>
 
                 <div class="col-md-6">
-                    <small class="text-muted">Cédula</small>
-                    <h6 class="fw-semibold">
-                        @(Model.Cedula ?? "No registrada")
-                    </h6>
+                    <div class="eliminar-item">
+                        <div class="eliminar-label">Teléfono</div>
+                        <div class="eliminar-value">@(string.IsNullOrWhiteSpace(Model.Telefono) ? "No registrado" : Model.Telefono)</div>
+                    </div>
                 </div>
 
                 <div class="col-md-6">
-                    <small class="text-muted">Teléfono</small>
-                    <h6 class="fw-semibold">
-                        @(Model.Telefono ?? "No registrado")
-                    </h6>
+                    <div class="eliminar-item">
+                        <div class="eliminar-label">Correo electrónico</div>
+                        <div class="eliminar-value">@(string.IsNullOrWhiteSpace(Model.Correo) ? "No registrado" : Model.Correo)</div>
+                    </div>
                 </div>
 
                 <div class="col-md-6">
-                    <small class="text-muted">Correo</small>
-                    <h6 class="fw-semibold">
-                        @(Model.Correo ?? "No registrado")
-                    </h6>
+                    <div class="eliminar-item">
+                        <div class="eliminar-label">Dirección</div>
+                        <div class="eliminar-value">@(string.IsNullOrWhiteSpace(Model.Direccion) ? "No registrada" : Model.Direccion)</div>
+                    </div>
                 </div>
 
+                <div class="col-md-6">
+                    <div class="eliminar-item">
+                        <div class="eliminar-label">Estado</div>
+                        <div class="eliminar-value">@(Model.Activo ? "Activo" : "Inactivo")</div>
+                    </div>
+                </div>
             </div>
+        </div>
 
-            <hr class="my-4" />
+        <div class="d-flex flex-wrap justify-content-end gap-2 p-3 border-top">
+            <a asp-action="Index" class="btn btn-outline-dorado px-3">
+                <i class="bi bi-x-circle me-1"></i> Cancelar
+            </a>
 
             <form asp-action="Delete" method="post">
-
                 <input type="hidden" asp-for="Id" />
 
-                <div class="d-flex justify-content-end gap-2">
-
-                    <a asp-action="Index"
-                       class="btn btn-outline-secondary">
-                        Cancelar
-                    </a>
-
-                    <button type="submit" class="btn btn-danger">
-                        <i class="bi bi-trash"></i>
-                        Confirmar eliminación
-                    </button>
-
-                </div>
-
+                <button type="submit" class="btn btn-peligro px-3">
+                    <i class="bi bi-trash me-1"></i> Confirmar eliminación
+                </button>
             </form>
-
         </div>
     </div>
 </div>

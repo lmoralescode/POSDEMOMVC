@@ -1,0 +1,103 @@
+﻿@model PuntoVenta.Models.MovimientoInventario
+
+@{
+    ViewData["Title"] = "Detalles del movimiento";
+}
+
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <span class="text-uppercase small fw-semibold" style="color:#A88736;letter-spacing:2px;">
+            CONTROL DE EXISTENCIAS
+        </span>
+        <h2 class="fw-bold mt-1 mb-1" style="color:#242424;">Detalles del movimiento</h2>
+        <p class="text-muted mb-0">Información de la operación registrada en el inventario.</p>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 col-xl-7">
+            <div class="card border-0 shadow-sm" style="border-radius:12px;">
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">Movimiento #@Model.Id</h5>
+
+                        @if (Model.Tipo == "Entrada")
+                        {
+                            <span class="badge rounded-pill px-3 py-2"
+                                  style="background:#E8F3EA;color:#287443;">Entrada</span>
+                        }
+                        else
+                        {
+                            <span class="badge rounded-pill px-3 py-2"
+                                  style="background:#FCEAEA;color:#B33A3A;">Salida</span>
+                        }
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Producto</label>
+                            <div class="fw-semibold mt-1">
+                                @(Model.Producto?.Nombre ?? "Producto no disponible")
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="text-muted small">Código de barras</label>
+                            <div class="fw-semibold mt-1">
+                                @(Model.Producto?.CodigoBarras ?? "No disponible")
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="text-muted small">Tipo de movimiento</label>
+                            <div class="fw-semibold mt-1">@Model.Tipo</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="text-muted small">Cantidad</label>
+                            <div class="fw-semibold mt-1">@Model.Cantidad unidades</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="text-muted small">Fecha del movimiento</label>
+                            <div class="fw-semibold mt-1">
+                                @Model.Fecha.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="text-muted small">Categoría del producto</label>
+                            <div class="fw-semibold mt-1">
+                                @(Model.Producto?.Categoria ?? "No disponible")
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="text-muted small">Observación</label>
+                            <div class="fw-semibold mt-1">
+                                @(string.IsNullOrWhiteSpace(Model.Observacion)
+                                    ? "Sin observaciones"
+                                    : Model.Observacion)
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" style="border-color:#E8E5DC;" />
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-action="Index" class="btn text-white px-4"
+                           style="background:#A88736;">
+                            Volver al historial
+                        </a>
+
+                        <a asp-controller="Productos" asp-action="Index"
+                           class="btn btn-light border px-4">
+                            Ver productos
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

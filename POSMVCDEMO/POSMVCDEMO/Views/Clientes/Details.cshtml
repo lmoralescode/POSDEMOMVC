@@ -4,110 +4,175 @@
     ViewData["Title"] = "Detalles del cliente";
 }
 
-<div class="container py-4">
+<style>
+    .detalle-page {
+        color: #242424;
+    }
 
-    <div class="mb-4">
-        <a asp-action="Index" class="text-decoration-none text-success">
-            <i class="bi bi-arrow-left"></i> Volver a clientes
-        </a>
+    .detalle-header {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-left: 4px solid #a88736;
+        border-radius: 10px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
 
-        <h2 class="fw-bold mt-3 mb-1">Detalles del cliente</h2>
-        <p class="text-muted">
-            Información completa del cliente seleccionado.
-        </p>
+        .detalle-header h2 {
+            color: #242424;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .detalle-header p {
+            color: #777;
+            margin: 5px 0 0;
+        }
+
+    .detalle-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 10px;
+    }
+
+    .detalle-card-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #eeeae0;
+        font-weight: 600;
+    }
+
+    .detalle-item {
+        padding: 17px;
+        border-bottom: 1px solid #f0eee8;
+        height: 100%;
+    }
+
+    .detalle-label {
+        color: #888;
+        font-size: .88rem;
+        margin-bottom: 5px;
+    }
+
+    .detalle-value {
+        color: #292929;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .btn-dorado {
+        background: #a88736;
+        color: #fff;
+        border: 1px solid #a88736;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+
+        .btn-dorado:hover {
+            background: #896b28;
+            color: #fff;
+        }
+
+    .btn-outline-dorado {
+        background: #fff;
+        color: #987526;
+        border: 1px solid #c8b477;
+        border-radius: 6px;
+    }
+
+        .btn-outline-dorado:hover {
+            background: #f7f3e8;
+            color: #765b20;
+        }
+</style>
+
+<div class="detalle-page">
+    <div class="detalle-header">
+        <h2><i class="bi bi-person-vcard me-2" style="color:#a88736;"></i>Detalles del cliente</h2>
+        <p>Consulta toda la información registrada del cliente.</p>
     </div>
 
-    <div class="card shadow-sm border-0">
-        <div class="card-body p-4">
+    <div class="detalle-card">
+        <div class="detalle-card-header">
+            <i class="bi bi-person me-2" style="color:#a88736;"></i>@Model.NombreCompleto
+        </div>
 
-            <div class="d-flex align-items-center mb-4">
-                <div class="rounded-circle bg-success bg-opacity-10
-                    text-success d-flex align-items-center
-                    justify-content-center me-3"
-                     style="width:65px;height:65px;">
-                    <i class="bi bi-person-fill fs-2"></i>
+        <div class="p-2">
+            <div class="row g-0">
+                <div class="col-md-6">
+                    <div class="detalle-item">
+                        <div class="detalle-label">Nombre</div>
+                        <div class="detalle-value">@Model.Nombre</div>
+                    </div>
                 </div>
 
-                <div>
-                    <h4 class="fw-bold mb-1">
-                        @Model.NombreCompleto
-                    </h4>
+                <div class="col-md-6">
+                    <div class="detalle-item">
+                        <div class="detalle-label">Apellidos</div>
+                        <div class="detalle-value">@Model.Apellidos</div>
+                    </div>
+                </div>
 
-                    @if (Model.Activo)
-                    {
-                        <span class="badge bg-success">Activo</span>
-                    }
-                    else
-                    {
-                        <span class="badge bg-secondary">Inactivo</span>
-                    }
+                <div class="col-md-6">
+                    <div class="detalle-item">
+                        <div class="detalle-label">Cédula</div>
+                        <div class="detalle-value">@(string.IsNullOrWhiteSpace(Model.Cedula) ? "No registrada" : Model.Cedula)</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detalle-item">
+                        <div class="detalle-label">Teléfono</div>
+                        <div class="detalle-value">@(string.IsNullOrWhiteSpace(Model.Telefono) ? "No registrado" : Model.Telefono)</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detalle-item">
+                        <div class="detalle-label">Correo electrónico</div>
+                        <div class="detalle-value">@(string.IsNullOrWhiteSpace(Model.Correo) ? "No registrado" : Model.Correo)</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detalle-item">
+                        <div class="detalle-label">Dirección</div>
+                        <div class="detalle-value">@(string.IsNullOrWhiteSpace(Model.Direccion) ? "No registrada" : Model.Direccion)</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detalle-item">
+                        <div class="detalle-label">Fecha de registro</div>
+                        <div class="detalle-value">@Model.FechaRegistro.ToLocalTime().ToString("dd/MM/yyyy hh:mm tt")</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detalle-item">
+                        <div class="detalle-label">Estado</div>
+                        <div class="detalle-value">
+                            @if (Model.Activo)
+                            {
+                                <span class="badge bg-success">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactivo</span>
+                            }
+                        </div>
+                    </div>
                 </div>
             </div>
+        </div>
 
-            <hr />
+        <div class="d-flex flex-wrap justify-content-end gap-2 p-3 border-top">
+            <a asp-action="Index" class="btn btn-outline-dorado px-3">
+                <i class="bi bi-arrow-left me-1"></i> Volver
+            </a>
 
-            <div class="row g-4">
-
-                <div class="col-md-6">
-                    <small class="text-muted">Código de cliente</small>
-                    <h6 class="fw-semibold">CLI-@Model.Id.ToString("D4")</h6>
-                </div>
-
-                <div class="col-md-6">
-                    <small class="text-muted">Cédula</small>
-                    <h6 class="fw-semibold">
-                        @(Model.Cedula ?? "No registrada")
-                    </h6>
-                </div>
-
-                <div class="col-md-6">
-                    <small class="text-muted">Teléfono</small>
-                    <h6 class="fw-semibold">
-                        @(Model.Telefono ?? "No registrado")
-                    </h6>
-                </div>
-
-                <div class="col-md-6">
-                    <small class="text-muted">Correo electrónico</small>
-                    <h6 class="fw-semibold">
-                        @(Model.Correo ?? "No registrado")
-                    </h6>
-                </div>
-
-                <div class="col-md-6">
-                    <small class="text-muted">Dirección</small>
-                    <h6 class="fw-semibold">
-                        @(Model.Direccion ?? "No registrada")
-                    </h6>
-                </div>
-
-                <div class="col-md-6">
-                    <small class="text-muted">Fecha de registro</small>
-                    <h6 class="fw-semibold">
-                        @Model.FechaRegistro.ToLocalTime().ToString("dd/MM/yyyy hh:mm tt")
-                    </h6>
-                </div>
-
-            </div>
-
-            <hr class="my-4" />
-
-            <div class="d-flex justify-content-end gap-2">
-
-                <a asp-action="Index"
-                   class="btn btn-outline-secondary">
-                    Volver
-                </a>
-
-                <a asp-action="Edit"
-                   asp-route-id="@Model.Id"
-                   class="btn btn-success">
-                    <i class="bi bi-pencil"></i>
-                    Editar cliente
-                </a>
-
-            </div>
-
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-dorado px-3">
+                <i class="bi bi-pencil me-1"></i> Editar cliente
+            </a>
         </div>
     </div>
 </div>

@@ -4,126 +4,169 @@
     ViewData["Title"] = "Registrar cliente";
 }
 
-<div class="container py-4">
+<style>
+    .form-page {
+        color: #242424;
+    }
 
-    <div class="mb-4">
-        <a asp-action="Index" class="text-decoration-none text-success">
-            <i class="bi bi-arrow-left"></i> Volver a clientes
-        </a>
+    .form-header {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-left: 4px solid #a88736;
+        border-radius: 10px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
 
-        <h2 class="fw-bold mt-3 mb-1">Registrar nuevo cliente</h2>
-        <p class="text-muted">
-            Completa los datos para agregar un cliente al sistema.
-        </p>
+        .form-header h2 {
+            color: #242424;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .form-header p {
+            color: #777;
+            margin: 5px 0 0;
+        }
+
+    .form-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 10px;
+    }
+
+    .form-card-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #eeeae0;
+        font-weight: 600;
+    }
+
+    .form-label {
+        color: #444;
+        font-weight: 600;
+        font-size: .92rem;
+    }
+
+    .form-control {
+        border: 1px solid #dedbd2;
+        border-radius: 6px;
+        padding: 10px 12px;
+        color: #333;
+    }
+
+        .form-control:focus {
+            border-color: #a88736;
+            box-shadow: 0 0 0 .18rem #a8873622;
+        }
+
+    .btn-dorado {
+        background: #a88736;
+        color: #fff;
+        border: 1px solid #a88736;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+
+        .btn-dorado:hover {
+            background: #896b28;
+            color: #fff;
+        }
+
+    .btn-outline-dorado {
+        background: #fff;
+        color: #987526;
+        border: 1px solid #c8b477;
+        border-radius: 6px;
+    }
+
+        .btn-outline-dorado:hover {
+            background: #f7f3e8;
+            color: #765b20;
+        }
+
+    .text-danger {
+        color: #c03932 !important;
+    }
+
+    .form-check-input:checked {
+        background-color: #a88736;
+        border-color: #a88736;
+    }
+</style>
+
+<div class="form-page">
+    <div class="form-header">
+        <h2><i class="bi bi-person-plus me-2" style="color:#a88736;"></i>Registrar cliente</h2>
+        <p>Completa la información para agregar un nuevo cliente.</p>
     </div>
 
-    <div class="card shadow-sm border-0">
-        <div class="card-body p-4">
+    <div class="form-card">
+        <div class="form-card-header">
+            <i class="bi bi-person-vcard me-2" style="color:#a88736;"></i>Información del cliente
+        </div>
 
+        <div class="p-4">
             <form asp-action="Create" method="post">
-
-                <div asp-validation-summary="ModelOnly"
-                     class="text-danger mb-3"></div>
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
                 <div class="row g-3">
-
                     <div class="col-md-6">
-                        <label asp-for="Nombre" class="form-label">
-                            Nombre *
-                        </label>
-                        <input asp-for="Nombre"
-                               class="form-control"
-                               placeholder="Ingrese el nombre" />
-                        <span asp-validation-for="Nombre"
-                              class="text-danger"></span>
+                        <label asp-for="Nombre" class="form-label">Nombre</label>
+                        <input asp-for="Nombre" class="form-control" placeholder="Nombre del cliente" />
+                        <span asp-validation-for="Nombre" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="Apellidos" class="form-label">
-                            Apellidos *
-                        </label>
-                        <input asp-for="Apellidos"
-                               class="form-control"
-                               placeholder="Ingrese los apellidos" />
-                        <span asp-validation-for="Apellidos"
-                              class="text-danger"></span>
+                        <label asp-for="Apellidos" class="form-label">Apellidos</label>
+                        <input asp-for="Apellidos" class="form-control" placeholder="Apellidos del cliente" />
+                        <span asp-validation-for="Apellidos" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="Cedula" class="form-label">
-                            Cédula
-                        </label>
-                        <input asp-for="Cedula"
-                               class="form-control"
-                               placeholder="000-0000000-0" />
-                        <span asp-validation-for="Cedula"
-                              class="text-danger"></span>
+                        <label asp-for="Cedula" class="form-label">Cédula</label>
+                        <input asp-for="Cedula" class="form-control" placeholder="000-0000000-0" />
+                        <span asp-validation-for="Cedula" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="Telefono" class="form-label">
-                            Teléfono
-                        </label>
-                        <input asp-for="Telefono"
-                               class="form-control"
-                               placeholder="809-000-0000" />
-                        <span asp-validation-for="Telefono"
-                              class="text-danger"></span>
+                        <label asp-for="Telefono" class="form-label">Teléfono</label>
+                        <input asp-for="Telefono" class="form-control" placeholder="809-000-0000" />
+                        <span asp-validation-for="Telefono" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="Correo" class="form-label">
-                            Correo electrónico
-                        </label>
-                        <input asp-for="Correo"
-                               type="email"
-                               class="form-control"
-                               placeholder="correo@ejemplo.com" />
-                        <span asp-validation-for="Correo"
-                              class="text-danger"></span>
+                        <label asp-for="Correo" class="form-label">Correo electrónico</label>
+                        <input asp-for="Correo" class="form-control" type="email" placeholder="correo@ejemplo.com" />
+                        <span asp-validation-for="Correo" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="Direccion" class="form-label">
-                            Dirección
-                        </label>
-                        <input asp-for="Direccion"
-                               class="form-control"
-                               placeholder="Dirección del cliente" />
-                        <span asp-validation-for="Direccion"
-                              class="text-danger"></span>
+                        <label asp-for="Direccion" class="form-label">Dirección</label>
+                        <input asp-for="Direccion" class="form-control" placeholder="Dirección del cliente" />
+                        <span asp-validation-for="Direccion" class="text-danger"></span>
                     </div>
 
                     <div class="col-12">
-                        <div class="form-check form-switch mt-2">
-                            <input asp-for="Activo"
-                                   class="form-check-input"
-                                   type="checkbox" />
-                            <label asp-for="Activo"
-                                   class="form-check-label">
+                        <div class="form-check mt-2">
+                            <input asp-for="Activo" class="form-check-input" />
+                            <label asp-for="Activo" class="form-check-label fw-semibold">
                                 Cliente activo
                             </label>
                         </div>
+                        <span asp-validation-for="Activo" class="text-danger"></span>
                     </div>
-
                 </div>
 
-                <hr class="my-4" />
-
-                <div class="d-flex justify-content-end gap-2">
-                    <a asp-action="Index"
-                       class="btn btn-outline-secondary">
-                        Cancelar
+                <div class="d-flex flex-wrap gap-2 justify-content-end mt-4 pt-3 border-top">
+                    <a asp-action="Index" class="btn btn-outline-dorado px-3">
+                        <i class="bi bi-arrow-left me-1"></i> Volver
                     </a>
 
-                    <button type="submit" class="btn btn-success">
-                        <i class="bi bi-save"></i>
-                        Guardar cliente
+                    <button type="submit" class="btn btn-dorado px-3">
+                        <i class="bi bi-save me-1"></i> Guardar cliente
                     </button>
                 </div>
-
             </form>
-
         </div>
     </div>
 </div>
