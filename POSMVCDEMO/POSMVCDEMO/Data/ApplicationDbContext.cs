@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using PuntoVenta.Models;
 
 namespace PuntoVenta.Data;
@@ -14,6 +15,11 @@ public class ApplicationDbContext : DbContext
     public DbSet<Cliente> Clientes { get; set; }
     public DbSet<Productos> Productos { get; set; }
     public DbSet<MovimientoInventario> MovimientosInventario { get; set; }
+
+    // NUEVAS TABLAS DE VENTAS
+    public DbSet<Ventas> Ventas { get; set; }
+    public DbSet<DetalleVentas> DetallesVenta { get; set; }
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -34,6 +40,47 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Productos>()
             .HasIndex(p => p.CodigoBarras)
             .IsUnique();
-    }
 
+        // CONFIGURACIÓN DE VENTAS
+        modelBuilder.Entity<Ventas>()
+            .ToTable("Ventas");
+
+        modelBuilder.Entity<Ventas>()
+            .HasKey(v => v.Id);
+
+        modelBuilder.Entity<Ventas>()
+            .HasIndex(v => v.NumeroVenta)
+            .IsUnique();
+
+        modelBuilder.Entity<Ventas>()
+            .HasOne(v => v.Cliente)
+            .WithMany()
+            .HasForeignKey(v => v.ClienteId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // CONFIGURACIÓN DE DETALLES DE VENTA
+        modelBuilder.Entity<DetalleVentas>()
+            .ToTable("DetallesVenta");
+
+        modelBuilder.Entity<DetalleVentas>()
+            .HasKey(d => d.Id);
+
+        modelBuilder.Entity<DetalleVentas>()
+            .HasOne(d => d.Venta)
+            .WithMany(v => v.Detalles)
+            .HasForeignKey(d => d.VentaId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<DetalleVentas>()
+            .HasOne(d => d.Producto)
+            .WithMany()
+            .HasForeignKey(d => d.ProductoId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<DetalleVentas>()
+    .HasOne(d => d.Producto)
+    .WithMany()
+    .HasForeignKey(d => d.ProductoId)
+    .OnDelete(DeleteBehavior.Restrict);
+    }
 }

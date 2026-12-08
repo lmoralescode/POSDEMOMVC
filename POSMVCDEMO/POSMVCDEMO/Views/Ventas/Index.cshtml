@@ -1,0 +1,273 @@
+﻿@model IEnumerable<PuntoVenta.Models.Ventas>
+
+@{
+    ViewData["Title"] = "Historial de ventas";
+}
+
+<style>
+    .ventas-container {
+        padding: 25px;
+        background: #F7F7F5;
+        min-height: 100vh;
+    }
+
+    .ventas-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .ventas-subtitulo {
+        color: #888;
+        font-size: 13px;
+        letter-spacing: 1.5px;
+        font-weight: 600;
+    }
+
+    .ventas-titulo {
+        color: #252525;
+        font-size: 27px;
+        font-weight: 700;
+        margin: 5px 0;
+    }
+
+    .ventas-descripcion {
+        color: #777;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .btn-dorado {
+        background: #A88736;
+        color: white;
+        border: none;
+        padding: 11px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+        .btn-dorado:hover {
+            background: #896B27;
+            color: white;
+        }
+
+    .ventas-card {
+        background: white;
+        border: 1px solid #EAEAEA;
+        border-radius: 10px;
+        padding: 22px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.03);
+    }
+
+    .tabla-ventas {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+        .tabla-ventas thead th {
+            background: #F8F7F3;
+            color: #777;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .7px;
+            padding: 15px 12px;
+            border-bottom: 1px solid #EAEAEA;
+            white-space: nowrap;
+        }
+
+        .tabla-ventas tbody td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #F0F0F0;
+            color: #444;
+            vertical-align: middle;
+        }
+
+        .tabla-ventas tbody tr:hover {
+            background: #FCFBF8;
+        }
+
+    .numero-venta {
+        color: #987526;
+        font-weight: 700;
+    }
+
+    .total-venta {
+        font-weight: 700;
+        color: #252525;
+        white-space: nowrap;
+    }
+
+    .estado-venta {
+        background: #EAF5EC;
+        color: #327447;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .btn-detalle {
+        border: 1px solid #A88736;
+        color: #987526;
+        padding: 6px 12px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+        .btn-detalle:hover {
+            background: #A88736;
+            color: white;
+        }
+
+    .ventas-vacias {
+        text-align: center;
+        padding: 55px 15px;
+        color: #888;
+    }
+
+        .ventas-vacias h5 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+    .tabla-responsive {
+        overflow-x: auto;
+    }
+
+    @@media (max-width: 768px) {
+        .ventas-container {
+            padding: 15px;
+        }
+
+        .ventas-titulo {
+            font-size: 22px;
+        }
+
+        .ventas-card {
+            padding: 12px;
+        }
+    }
+</style>
+
+<div class="ventas-container">
+
+    <div class="ventas-header">
+        <div>
+            <div class="ventas-subtitulo">LA CAPRA / GESTIÓN COMERCIAL</div>
+            <h2 class="ventas-titulo">Historial de ventas</h2>
+            <p class="ventas-descripcion">
+                Consulta y administra las ventas registradas en el sistema.
+            </p>
+        </div>
+
+        <a asp-action="Create" class="btn-dorado">
+            + Nueva venta
+        </a>
+    </div>
+
+    @if (TempData["MensajeExito"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["MensajeExito"]
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="ventas-card">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0 fw-bold">Ventas registradas</h5>
+            <span class="text-muted small">
+                Total: @Model.Count() ventas
+            </span>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="tabla-responsive">
+                <table class="tabla-ventas">
+                    <thead>
+                        <tr>
+                            <th>Número de venta</th>
+                            <th>Cliente</th>
+                            <th>Fecha</th>
+                            <th>Método de pago</th>
+                            <th>Estado</th>
+                            <th class="text-end">Total</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var venta in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="numero-venta">
+                                        @venta.NumeroVenta
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @(venta.Cliente != null
+                                        ? venta.Cliente.NombreCompleto
+                                        : "Cliente general")
+                                </td>
+
+                                <td>
+                                    @venta.FechaVenta.ToString("dd/MM/yyyy HH:mm")
+                                </td>
+
+                                <td>
+                                    @venta.MetodoPago
+                                </td>
+
+                                <td>
+                                    <span class="estado-venta">
+                                        @venta.Estado
+                                    </span>
+                                </td>
+
+                                <td class="text-end total-venta">
+                                    @venta.Total.ToString("C2",
+                                        System.Globalization.CultureInfo.GetCultureInfo("es-DO"))
+                                </td>
+
+                                <td class="text-center">
+                                    <a asp-action="Details"
+                                       asp-route-id="@venta.Id"
+                                       class="btn-detalle">
+                                        Ver detalle
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="ventas-vacias">
+                <h5>No hay ventas registradas</h5>
+                <p class="mb-3">
+                    Cuando registres una venta, aparecerá en este listado.
+                </p>
+
+                <a asp-action="Create" class="btn-dorado">
+                    Registrar primera venta
+                </a>
+            </div>
+        }
+
+    </div>
+</div>

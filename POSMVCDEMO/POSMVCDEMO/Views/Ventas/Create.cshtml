@@ -1,0 +1,575 @@
+﻿@model PuntoVenta.ViewModels.VentaViewModel
+
+@{
+    ViewData["Title"] = "Registrar venta";
+
+    var productosJson = System.Text.Json.JsonSerializer.Serialize(
+        ((IEnumerable<PuntoVenta.Models.Productos>)ViewBag.ProductosDatos)
+        .Select(p => new
+        {
+            id = p.Id,
+            nombre = p.Nombre,
+            precio = p.PrecioVenta,
+            stock = p.Stock
+        })
+    );
+}
+
+<style>
+    .venta-container {
+        background: #F7F7F5;
+        min-height: 100vh;
+        padding: 25px;
+        color: #252525;
+    }
+
+    .venta-header {
+        background: white;
+        border: 1px solid #E8E5DC;
+        border-left: 4px solid #A88736;
+        border-radius: 10px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
+
+    .venta-subtitulo {
+        color: #987526;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+    }
+
+    .venta-titulo {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 7px 0;
+    }
+
+    .venta-descripcion {
+        color: #888;
+        margin-bottom: 0;
+        font-size: 14px;
+    }
+
+    .venta-card {
+        background: white;
+        border: 1px solid #E8E5DC;
+        border-radius: 10px;
+        padding: 23px;
+        margin-bottom: 20px;
+    }
+
+    .venta-card-titulo {
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+    .venta-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #555;
+        margin-bottom: 7px;
+    }
+
+    .form-control, .form-select {
+        border-color: #DEDCD5;
+        border-radius: 6px;
+        padding: 10px 12px;
+        font-size: 14px;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #A88736;
+            box-shadow: 0 0 0 .2rem rgba(168,135,54,.12);
+        }
+
+    .btn-dorado {
+        background: #A88736;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 10px 18px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .btn-dorado:hover {
+            background: #896B27;
+            color: white;
+        }
+
+    .btn-secundario {
+        background: white;
+        color: #555;
+        border: 1px solid #D8D8D8;
+        border-radius: 6px;
+        padding: 10px 18px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+        .btn-secundario:hover {
+            background: #F3F3F3;
+            color: #222;
+        }
+
+    .tabla-venta {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .tabla-venta th {
+            background: #F8F7F3;
+            color: #777;
+            padding: 13px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            white-space: nowrap;
+        }
+
+        .tabla-venta td {
+            padding: 13px;
+            border-bottom: 1px solid #EEEEEE;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+    .resumen-venta {
+        max-width: 380px;
+        margin-left: auto;
+        padding-top: 15px;
+    }
+
+    .resumen-fila {
+        display: flex;
+        justify-content: space-between;
+        padding: 9px 0;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .resumen-total {
+        border-top: 2px solid #A88736;
+        margin-top: 8px;
+        padding-top: 15px;
+        font-size: 21px;
+        font-weight: 800;
+        color: #252525;
+    }
+
+    .tabla-responsive {
+        overflow-x: auto;
+    }
+
+    @@media (max-width: 576px) {
+        .venta-container {
+            padding: 14px;
+        }
+
+        .venta-card {
+            padding: 15px;
+        }
+
+        .venta-titulo {
+            font-size: 22px;
+        }
+    }
+</style>
+
+<div class="venta-container">
+
+    <!-- ENCABEZADO -->
+    <div class="venta-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="venta-subtitulo">
+                    LA CAPRA / GESTIÓN COMERCIAL
+                </div>
+
+                <h2 class="venta-titulo">Registrar nueva venta</h2>
+
+                <p class="venta-descripcion">
+                    Registra productos, calcula los importes y procesa la venta.
+                </p>
+            </div>
+
+            <a asp-action="Index" class="btn-secundario">
+                Volver al historial
+            </a>
+        </div>
+    </div>
+
+    <form asp-action="Create" method="post" id="formVenta">
+
+        @Html.AntiForgeryToken()
+
+        <!-- ERRORES DE VALIDACIÓN -->
+        <div asp-validation-summary="All"
+             class="alert alert-danger"
+             role="alert"></div>
+
+        <!-- INFORMACIÓN GENERAL -->
+        <div class="venta-card">
+
+            <h5 class="venta-card-titulo">
+                <i class="bi bi-receipt me-2" style="color:#A88736;"></i>
+                Información de la venta
+            </h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label asp-for="ClienteId" class="venta-label">
+                        Cliente
+                    </label>
+
+                    <select asp-for="ClienteId"
+                            asp-items="ViewBag.Clientes"
+                            class="form-select">
+                        <option value="">Cliente general / Sin seleccionar</option>
+                    </select>
+
+                    <span asp-validation-for="ClienteId"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="MetodoPago" class="venta-label">
+                        Método de pago *
+                    </label>
+
+                    <select asp-for="MetodoPago" class="form-select">
+                        <option value="">Seleccione un método</option>
+                        <option value="Efectivo">Efectivo</option>
+                        <option value="Tarjeta">Tarjeta</option>
+                        <option value="Transferencia">Transferencia</option>
+                        <option value="Cheque">Cheque</option>
+                    </select>
+
+                    <span asp-validation-for="MetodoPago"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Observacion" class="venta-label">
+                        Observaciones
+                    </label>
+
+                    <textarea asp-for="Observacion"
+                              class="form-control"
+                              rows="2"
+                              placeholder="Observaciones adicionales de la venta..."></textarea>
+
+                    <span asp-validation-for="Observacion"
+                          class="text-danger small"></span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- SELECCIÓN DE PRODUCTOS -->
+        <div class="venta-card">
+
+            <h5 class="venta-card-titulo">
+                <i class="bi bi-box-seam me-2" style="color:#A88736;"></i>
+                Agregar productos
+            </h5>
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-7">
+                    <label class="venta-label">
+                        Producto
+                    </label>
+
+                    <select id="productoSeleccionado"
+                            asp-items="ViewBag.Productos"
+                            class="form-select">
+                        <option value="">Seleccione un producto</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="venta-label">
+                        Cantidad
+                    </label>
+
+                    <input type="number"
+                           id="cantidadSeleccionada"
+                           class="form-control"
+                           value="1"
+                           min="1"
+                           step="1" />
+                </div>
+
+                <div class="col-md-3">
+                    <button type="button"
+                            id="btnAgregarProducto"
+                            class="btn-dorado w-100">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Agregar producto
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- CARRITO -->
+        <div class="venta-card">
+
+            <h5 class="venta-card-titulo">
+                <i class="bi bi-cart3 me-2" style="color:#A88736;"></i>
+                Productos de la venta
+            </h5>
+
+            <div class="tabla-responsive">
+                <table class="tabla-venta">
+
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th class="text-center">Cantidad</th>
+                            <th class="text-end">Precio unitario</th>
+                            <th class="text-end">Importe</th>
+                            <th class="text-end">Acción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaProductos">
+                        <tr>
+                            <td colspan="5"
+                                class="text-center text-muted py-4">
+                                No hay productos agregados.
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+            <!-- TOTALES -->
+            <div class="resumen-venta">
+
+                <div class="resumen-fila">
+                    <span>Subtotal</span>
+                    <strong id="subtotalTexto">RD$0.00</strong>
+                </div>
+
+                <div class="resumen-fila">
+                    <span>ITBIS (18 %)</span>
+                    <strong id="itbisTexto">RD$0.00</strong>
+                </div>
+
+                <div class="resumen-fila resumen-total">
+                    <span>TOTAL</span>
+                    <span id="totalTexto">RD$0.00</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- BOTONES -->
+        <div class="d-flex justify-content-end gap-2 flex-wrap mb-4">
+
+            <a asp-action="Index" class="btn-secundario">
+                Cancelar
+            </a>
+
+            <button type="submit" class="btn-dorado">
+                <i class="bi bi-check-circle me-1"></i>
+                Registrar venta
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+    const productosDisponibles = @Html.Raw(productosJson);
+
+    const selectorProducto = document.getElementById('productoSeleccionado');
+    const campoCantidad = document.getElementById('cantidadSeleccionada');
+    const tabla = document.getElementById('tablaProductos');
+    const formulario = document.getElementById('formVenta');
+
+    const subtotalTexto = document.getElementById('subtotalTexto');
+    const itbisTexto = document.getElementById('itbisTexto');
+    const totalTexto = document.getElementById('totalTexto');
+    const botonAgregar = document.getElementById('btnAgregarProducto');
+
+    let productosVenta = [];
+
+    function formatoRD(valor) {
+        return new Intl.NumberFormat('es-DO', {
+            style: 'currency',
+            currency: 'DOP'
+        }).format(valor);
+    }
+
+    function agregarProducto() {
+
+        const id = Number(selectorProducto.value);
+        const cantidad = Number(campoCantidad.value);
+
+        const producto = productosDisponibles.find(p => p.id === id);
+
+        if (!producto) {
+            alert('Seleccione un producto.');
+            return;
+        }
+
+        if (!Number.isInteger(cantidad) || cantidad < 1) {
+            alert('Ingrese una cantidad válida.');
+            return;
+        }
+
+        const existente = productosVenta.find(p => p.id === id);
+
+        const cantidadTotal =
+            (existente ? existente.cantidad : 0) + cantidad;
+
+        if (cantidadTotal > producto.stock) {
+            alert(
+                'La cantidad supera las existencias disponibles. ' +
+                'Disponibles: ' + producto.stock
+            );
+            return;
+        }
+
+        if (existente) {
+            existente.cantidad += cantidad;
+        } else {
+            productosVenta.push({
+                id: producto.id,
+                nombre: producto.nombre,
+                precio: producto.precio,
+                cantidad: cantidad
+            });
+        }
+
+        campoCantidad.value = '1';
+
+        actualizarTabla();
+    }
+
+    function eliminarProducto(id) {
+
+        productosVenta = productosVenta.filter(p => p.id !== id);
+
+        actualizarTabla();
+    }
+
+    function actualizarTabla() {
+
+        tabla.replaceChildren();
+
+        let subtotal = 0;
+
+        productosVenta.forEach((producto, indice) => {
+
+            const importe = producto.precio * producto.cantidad;
+
+            subtotal += importe;
+
+            const fila = document.createElement('tr');
+
+            const celdaProducto = document.createElement('td');
+            celdaProducto.textContent = producto.nombre;
+
+            const inputProducto = document.createElement('input');
+            inputProducto.type = 'hidden';
+            inputProducto.name = `Detalles[${indice}].ProductoId`;
+            inputProducto.value = String(producto.id);
+
+            celdaProducto.appendChild(inputProducto);
+
+            const celdaCantidad = document.createElement('td');
+            celdaCantidad.className = 'text-center';
+            celdaCantidad.textContent = String(producto.cantidad);
+
+            const inputCantidad = document.createElement('input');
+            inputCantidad.type = 'hidden';
+            inputCantidad.name = `Detalles[${indice}].Cantidad`;
+            inputCantidad.value = String(producto.cantidad);
+
+            celdaCantidad.appendChild(inputCantidad);
+
+            const celdaPrecio = document.createElement('td');
+            celdaPrecio.className = 'text-end';
+            celdaPrecio.textContent = formatoRD(producto.precio);
+
+            const celdaSubtotal = document.createElement('td');
+            celdaSubtotal.className = 'text-end';
+            celdaSubtotal.textContent = formatoRD(importe);
+
+            const celdaAccion = document.createElement('td');
+            celdaAccion.className = 'text-end';
+
+            const botonEliminar = document.createElement('button');
+            botonEliminar.type = 'button';
+            botonEliminar.className = 'btn btn-sm btn-outline-danger';
+            botonEliminar.textContent = 'Eliminar';
+
+            botonEliminar.addEventListener('click', function () {
+                eliminarProducto(producto.id);
+            });
+
+            celdaAccion.appendChild(botonEliminar);
+
+            fila.append(
+                celdaProducto,
+                celdaCantidad,
+                celdaPrecio,
+                celdaSubtotal,
+                celdaAccion
+            );
+
+            tabla.appendChild(fila);
+        });
+
+        if (productosVenta.length === 0) {
+
+            const filaVacia = document.createElement('tr');
+            const celdaVacia = document.createElement('td');
+
+            celdaVacia.colSpan = 5;
+            celdaVacia.className = 'text-center text-muted py-4';
+            celdaVacia.textContent = 'No hay productos agregados.';
+
+            filaVacia.appendChild(celdaVacia);
+            tabla.appendChild(filaVacia);
+        }
+
+        subtotal = Math.round(subtotal * 100) / 100;
+
+        const itbis = Math.round(subtotal * 0.18 * 100) / 100;
+        const total = subtotal + itbis;
+
+        subtotalTexto.textContent = formatoRD(subtotal);
+        itbisTexto.textContent = formatoRD(itbis);
+        totalTexto.textContent = formatoRD(total);
+    }
+
+    botonAgregar.addEventListener('click', agregarProducto);
+
+    formulario.addEventListener('submit', function (evento) {
+
+        if (productosVenta.length === 0) {
+            evento.preventDefault();
+            alert('Debe agregar al menos un producto.');
+        }
+
+    });
+</script>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

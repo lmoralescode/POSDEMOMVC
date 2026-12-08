@@ -142,7 +142,6 @@
             margin: 0 auto;
         }
     }
-
 </style>
 
 <div class="container-fluid py-4 dashboard-page">
@@ -239,7 +238,7 @@
             <div class="dashboard-card">
                 <div class="d-flex justify-content-between">
                     <div>
-                        <div class="dashboard-description">Próximo módulo</div>
+                        <div class="dashboard-description">Gestión comercial</div>
                         <div class="dashboard-number">Ventas</div>
                     </div>
                     <div class="dashboard-icon">
@@ -247,12 +246,12 @@
                     </div>
                 </div>
                 <div class="dashboard-description mt-2">
-                    Registro y administración de ventas.
+                    Registro, consulta y administración de ventas.
                 </div>
-                <span class="badge mt-3"
-                      style="background:#f7f3e8;color:#987526;">
-                    Pendiente de desarrollo
-                </span>
+                <a asp-controller="Ventas" asp-action="Index"
+                   class="btn btn-sm btn-outline-secondary mt-3">
+                    Consultar ventas
+                </a>
             </div>
         </div>
 
@@ -294,6 +293,20 @@
                    class="dashboard-link">
                     <i class="bi bi-search"></i>
                     <span>Consultar inventario</span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+                <a asp-controller="Ventas" asp-action="Create"
+                   class="dashboard-link">
+                    <i class="bi bi-cart-plus"></i>
+                    <span>Registrar nueva venta</span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+                <a asp-controller="Ventas" asp-action="Index"
+                   class="dashboard-link">
+                    <i class="bi bi-receipt"></i>
+                    <span>Consultar historial de ventas</span>
                     <i class="bi bi-chevron-right"></i>
                 </a>
             </div>

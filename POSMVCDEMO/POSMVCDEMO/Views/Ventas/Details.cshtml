@@ -1,0 +1,358 @@
+﻿@model PuntoVenta.Models.Ventas
+
+@{
+    ViewData["Title"] = "Detalle de venta";
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
+}
+
+<style>
+    .detalle-container {
+        background: #F7F7F5;
+        min-height: 100vh;
+        padding: 25px;
+    }
+
+    .detalle-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .detalle-subtitulo {
+        color: #987526;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+    }
+
+    .detalle-titulo {
+        color: #252525;
+        font-size: 26px;
+        font-weight: 700;
+        margin: 5px 0;
+    }
+
+    .detalle-card {
+        background: white;
+        border: 1px solid #EAEAEA;
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.03);
+    }
+
+    .factura-numero {
+        color: #987526;
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .seccion-titulo {
+        font-size: 13px;
+        color: #987526;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 15px;
+    }
+
+    .dato-label {
+        color: #888;
+        font-size: 12px;
+        margin-bottom: 4px;
+    }
+
+    .dato-valor {
+        color: #292929;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .tabla-detalle {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .tabla-detalle th {
+            background: #F8F7F3;
+            color: #777;
+            padding: 13px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            white-space: nowrap;
+        }
+
+        .tabla-detalle td {
+            padding: 15px 13px;
+            border-bottom: 1px solid #EEEEEE;
+            font-size: 14px;
+            color: #444;
+        }
+
+    .resumen {
+        max-width: 380px;
+        margin-left: auto;
+    }
+
+    .resumen-fila {
+        display: flex;
+        justify-content: space-between;
+        padding: 9px 0;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .resumen-total {
+        border-top: 2px solid #A88736;
+        margin-top: 8px;
+        padding-top: 15px;
+        color: #252525;
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    .btn-dorado {
+        background: #A88736;
+        color: white;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .btn-dorado:hover {
+            background: #896B27;
+            color: white;
+        }
+
+    .btn-secundario {
+        border: 1px solid #D8D8D8;
+        color: #555;
+        padding: 10px 18px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 600;
+        background: white;
+    }
+
+        .btn-secundario:hover {
+            background: #F3F3F3;
+            color: #222;
+        }
+
+    .observacion {
+        background: #FAF9F6;
+        padding: 14px;
+        border-radius: 6px;
+        color: #555;
+        font-size: 13px;
+    }
+
+    .pie-factura {
+        text-align: center;
+        color: #999;
+        font-size: 12px;
+        padding-top: 20px;
+        border-top: 1px solid #EEE;
+        margin-top: 25px;
+    }
+
+    .tabla-responsive {
+        overflow-x: auto;
+    }
+
+    @@media print {
+        body {
+            background: white !important;
+        }
+
+        .detalle-container {
+            padding: 0;
+            background: white;
+        }
+
+        .no-imprimir {
+            display: none !important;
+        }
+
+        .detalle-card {
+            box-shadow: none;
+            border: 1px solid #DDD;
+            break-inside: avoid;
+        }
+
+        .tabla-detalle th {
+            background: #F0F0F0 !important;
+            print-color-adjust: exact;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .detalle-container {
+            padding: 15px;
+        }
+
+        .detalle-card {
+            padding: 15px;
+        }
+
+        .detalle-titulo {
+            font-size: 22px;
+        }
+    }
+</style>
+
+<div class="detalle-container">
+
+    <div class="detalle-header no-imprimir">
+        <div>
+            <div class="detalle-subtitulo">LA CAPRA / GESTIÓN COMERCIAL</div>
+            <h2 class="detalle-titulo">Detalle de venta</h2>
+            <p class="text-muted mb-0">
+                Consulta la información completa de esta operación.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-action="Index" class="btn-secundario">
+                Volver
+            </a>
+
+            <button type="button" onclick="window.print()"
+                    class="btn-dorado">
+                Imprimir factura
+            </button>
+        </div>
+    </div>
+
+    <div class="detalle-card">
+
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+            <div>
+                <div class="detalle-subtitulo">COMPROBANTE DE VENTA</div>
+                <div class="factura-numero">
+                    @Model.NumeroVenta
+                </div>
+            </div>
+
+            <div class="text-end">
+                <div class="dato-label">Estado de la venta</div>
+                <div class="dato-valor">@Model.Estado</div>
+            </div>
+        </div>
+
+        <hr />
+
+        <div class="row g-4 mb-4">
+
+            <div class="col-md-4">
+                <div class="seccion-titulo">Información del cliente</div>
+
+                <div class="dato-label">Nombre</div>
+                <div class="dato-valor">
+                    @(Model.Cliente != null
+                        ? Model.Cliente.NombreCompleto
+                        : "Cliente general")
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="seccion-titulo">Información de la venta</div>
+
+                <div class="dato-label">Fecha y hora</div>
+                <div class="dato-valor">
+                    @Model.FechaVenta.ToString("dd/MM/yyyy HH:mm")
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="seccion-titulo">Método de pago</div>
+
+                <div class="dato-valor">
+                    @Model.MetodoPago
+                </div>
+            </div>
+
+        </div>
+
+        <div class="seccion-titulo mt-4">Productos vendidos</div>
+
+        <div class="tabla-responsive">
+            <table class="tabla-detalle">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th class="text-center">Cantidad</th>
+                        <th class="text-end">Precio unitario</th>
+                        <th class="text-end">Importe</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var detalle in Model.Detalles)
+                    {
+                        <tr>
+                            <td>
+                                @(detalle.Producto?.Nombre ?? "Producto no disponible")
+                            </td>
+
+                            <td class="text-center">
+                                @detalle.Cantidad
+                            </td>
+
+                            <td class="text-end">
+                                @detalle.PrecioUnitario.ToString("C2", cultura)
+                            </td>
+
+                            <td class="text-end fw-semibold">
+                                @detalle.Subtotal.ToString("C2", cultura)
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="resumen mt-4">
+
+            <div class="resumen-fila">
+                <span>Subtotal</span>
+                <strong>@Model.Subtotal.ToString("C2", cultura)</strong>
+            </div>
+
+            <div class="resumen-fila">
+                <span>ITBIS (@Model.PorcentajeItbis.ToString("0.##")%)</span>
+                <strong>@Model.MontoItbis.ToString("C2", cultura)</strong>
+            </div>
+
+            <div class="resumen-fila resumen-total">
+                <span>TOTAL</span>
+                <span>@Model.Total.ToString("C2", cultura)</span>
+            </div>
+
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Observacion))
+        {
+            <div class="mt-4">
+                <div class="seccion-titulo">Observaciones</div>
+                <div class="observacion">
+                    @Model.Observacion
+                </div>
+            </div>
+        }
+
+        <div class="pie-factura">
+            Gracias por su compra.
+            <br />
+            LA CAPRA
+        </div>
+
+    </div>
+</div>
