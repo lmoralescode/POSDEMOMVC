@@ -12,19 +12,27 @@ public class ApplicationDbContext : DbContext
     }
 
     public DbSet<Cliente> Clientes { get; set; }
+    public DbSet<Productos> Productos { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.Entity<Cliente>(entity =>
-        {
-            entity.ToTable("Clientes");
+        // CONFIGURACIÓN DE CLIENTES
+        modelBuilder.Entity<Cliente>()
+            .ToTable("Clientes");
 
-            entity.HasKey(c => c.Id);
+        modelBuilder.Entity<Cliente>()
+            .HasKey(c => c.Id);
 
-            entity.HasIndex(c => c.Cedula)
-                .IsUnique();
-        });
+        modelBuilder.Entity<Cliente>()
+            .HasIndex(c => c.Cedula)
+            .IsUnique();
+
+        // CONFIGURACIÓN DE PRODUCTOS
+        modelBuilder.Entity<Productos>()
+            .HasIndex(p => p.CodigoBarras)
+            .IsUnique();
     }
+
 }
