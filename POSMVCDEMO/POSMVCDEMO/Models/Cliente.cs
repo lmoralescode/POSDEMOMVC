@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PuntoVenta.Models;
 
@@ -30,4 +31,7 @@ public class Cliente
     public DateTime FechaRegistro { get; set; } = DateTime.UtcNow;
 
     public bool Activo { get; set; } = true;
+
+    [NotMapped]
+    public string NombreCompleto => $"{Nombre} {Apellidos}";
 }
