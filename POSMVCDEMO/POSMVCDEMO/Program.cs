@@ -1,4 +1,28 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.Sqlite;
+using PuntoVenta.Data;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// CREAR CARPETA PARA LA BASE DE DATOS
+var carpetaDatos = Path.Combine(
+    builder.Environment.ContentRootPath,
+    "App_Data"
+);
+
+Directory.CreateDirectory(carpetaDatos);
+
+// CONFIGURAR RUTA DE SQLITE
+var conexion = new SqliteConnectionStringBuilder(
+    builder.Configuration.GetConnectionString("ConexionSQLite")
+)
+{
+    DataSource = Path.Combine(carpetaDatos, "PuntoVenta.db")
+}.ToString();
+
+// REGISTRAR CONTEXTO DE BASE DE DATOS
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlite(conexion));
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
