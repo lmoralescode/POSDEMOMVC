@@ -119,6 +119,30 @@
     .dashboard-alert-icon {
         font-size: 22px;
     }
+
+    .dashboard-logo {
+        width: clamp(180px, 25vw, 320px);
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+    }
+
+        .dashboard-logo img {
+            display: block;
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+    @@media (max-width: 576px) {
+        .dashboard-logo {
+            width: 190px;
+            margin: 0 auto;
+        }
+    }
+
 </style>
 
 <div class="container-fluid py-4 dashboard-page">
@@ -137,12 +161,10 @@
                 <p>Bienvenido a tu sistema de administración comercial.</p>
             </div>
 
-            <div class="text-md-end">
-                <span class="badge px-3 py-2"
-                      style="background:#f7f3e8;color:#987526;">
-                    <i class="bi bi-circle-fill me-1" style="font-size:8px;"></i>
-                    Sistema activo
-                </span>
+            <div class="dashboard-logo">
+                <img src="~/images/logo-lacapra-transparente.png"
+                     asp-append-version="true"
+                     alt="Logo LA CAPRA" />
             </div>
         </div>
     </div>

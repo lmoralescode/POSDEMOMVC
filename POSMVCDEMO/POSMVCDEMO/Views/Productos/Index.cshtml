@@ -1,425 +1,351 @@
-﻿@model IEnumerable<PuntoVenta.Models.Productos>
-
-@{
-    ViewData["Title"] = "Inventario de productos";
-
-    var productos = Model?.ToList() ?? new List<PuntoVenta.Models.Productos>();
-
-    var productosAgotados = productos.Count(p => p.Stock == 0);
-    var productosStockBajo = productos.Count(p => p.Stock > 0 && p.Stock <= p.StockMinimo);
-    var productosDisponibles = productos.Count(p => p.Stock > p.StockMinimo);
+﻿@{
+    ViewData["Title"] = "Panel principal";
 }
 
 <style>
-    .productos-page {
+    .dashboard-page {
         color: #242424;
     }
 
-    .productos-header {
+    .dashboard-header {
         background: #fff;
         border: 1px solid #e8e5dc;
         border-left: 4px solid #a88736;
         border-radius: 10px;
-        padding: 22px;
-        margin-bottom: 22px;
+        padding: 25px;
+        margin-bottom: 25px;
     }
 
-        .productos-header h2 {
-            color: #242424;
+        .dashboard-header h2 {
             font-weight: 700;
-            margin: 0;
+            margin-bottom: 5px;
         }
 
-        .productos-header p {
-            color: #777;
-            margin: 5px 0 0;
+        .dashboard-header p {
+            color: #888;
+            margin-bottom: 0;
         }
 
-    .productos-card {
+    .dashboard-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 10px;
+        padding: 20px;
+        height: 100%;
+        transition: .2s ease;
+    }
+
+        .dashboard-card:hover {
+            border-color: #c8b477;
+            transform: translateY(-2px);
+        }
+
+    .dashboard-icon {
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: #f7f3e8;
+        color: #a88736;
+        font-size: 22px;
+    }
+
+    .dashboard-number {
+        font-size: 28px;
+        font-weight: 700;
+        margin-top: 15px;
+        margin-bottom: 3px;
+    }
+
+    .dashboard-description {
+        color: #888;
+        font-size: 13px;
+    }
+
+    .dashboard-section {
         background: #fff;
         border: 1px solid #e8e5dc;
         border-radius: 10px;
         overflow: hidden;
     }
 
-    .productos-card-header {
-        padding: 16px 20px;
+    .dashboard-section-header {
+        padding: 17px 20px;
         border-bottom: 1px solid #eeeae0;
-        color: #242424;
         font-weight: 600;
     }
 
-    .btn-dorado {
-        background: #a88736;
-        color: #fff;
-        border: 1px solid #a88736;
-        border-radius: 6px;
-        font-weight: 600;
+    .dashboard-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px 20px;
+        text-decoration: none;
+        color: #333;
+        border-bottom: 1px solid #f0eee8;
+        transition: .2s;
     }
 
-        .btn-dorado:hover {
-            background: #896b28;
-            color: #fff;
+        .dashboard-link:last-child {
+            border-bottom: none;
         }
 
-    .btn-outline-dorado {
-        background: #fff;
-        color: #987526;
-        border: 1px solid #c8b477;
-        border-radius: 6px;
-    }
-
-        .btn-outline-dorado:hover {
-            background: #f7f3e8;
-            color: #765b20;
-        }
-
-    .productos-table {
-        margin: 0;
-    }
-
-        .productos-table thead th {
-            background: #f4f4f2;
-            color: #555;
-            font-size: .85rem;
-            font-weight: 600;
-            border-bottom: 1px solid #e8e5dc;
-            white-space: nowrap;
-            padding: 13px;
-        }
-
-        .productos-table td {
-            padding: 14px 13px;
-            vertical-align: middle;
-            border-color: #f0eee8;
-            color: #333;
-        }
-
-        .productos-table tbody tr:hover td {
+        .dashboard-link:hover {
             background: #faf9f6;
+            color: #987526;
         }
 
-    .precio-producto {
-        color: #987526;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    .texto-secundario {
-        color: #888;
-    }
-
-    .busqueda-input {
-        border: 1px solid #dedbd2;
-        border-radius: 6px;
-        padding: 10px 12px;
-    }
-
-        .busqueda-input:focus {
-            border-color: #a88736;
-            box-shadow: 0 0 0 .18rem #a8873622;
+        .dashboard-link i {
+            color: #a88736;
+            font-size: 19px;
         }
 
-    .badge-stock {
-        background: #e6f3eb;
-        color: #267448;
-    }
+        .dashboard-link .bi-chevron-right {
+            margin-left: auto;
+            color: #aaa;
+            font-size: 13px;
+        }
 
-    .badge-bajo {
-        background: #fff3d9;
-        color: #936b16;
-    }
-
-    .badge-agotado {
-        background: #fbe9e8;
-        color: #b43c36;
-    }
-
-    .badge-activo {
-        background: #e6f3eb;
-        color: #267448;
-    }
-
-    .badge-inactivo {
-        background: #eeeeee;
-        color: #666;
-    }
-
-    .resumen-stock {
+    .dashboard-alert {
         background: #fff;
         border: 1px solid #e8e5dc;
         border-radius: 10px;
-        padding: 18px;
+        padding: 20px;
         height: 100%;
     }
 
-        .resumen-stock .cantidad {
-            font-size: 1.8rem;
-            font-weight: 700;
-            margin-bottom: 2px;
-        }
-
-        .resumen-stock .descripcion {
-            color: #777;
-            font-size: .88rem;
-        }
-</style>
-
-<div class="productos-page">
-
-    <!-- ENCABEZADO -->
-    <div class="productos-header d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <div>
-            <h2>
-                <i class="bi bi-box-seam me-2" style="color:#a88736;"></i>
-                Inventario de productos
-            </h2>
-            <p>Administra tus productos, precios y existencias.</p>
-        </div>
-
-        <a asp-action="Create" class="btn btn-dorado px-3 py-2">
-            <i class="bi bi-plus-lg me-1"></i> Nuevo producto
-        </a>
-    </div>
-
-    <!-- MENSAJE -->
-    @if (TempData["Mensaje"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            @TempData["Mensaje"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-        </div>
+    .dashboard-alert-icon {
+        font-size: 22px;
     }
 
-    <!-- RESUMEN DE EXISTENCIAS -->
+    .dashboard-logo {
+        width: clamp(180px, 25vw, 320px);
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+    }
+
+        .dashboard-logo img {
+            display: block;
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+    @@media (max-width: 576px) {
+        .dashboard-logo {
+            width: 190px;
+            margin: 0 auto;
+        }
+    }
+
+</style>
+
+<div class="container-fluid py-4 dashboard-page">
+
+    <!-- ENCABEZADO -->
+    <div class="dashboard-header">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="text-uppercase small fw-semibold"
+                      style="color:#a88736;letter-spacing:2px;">
+                    SISTEMA DE PUNTO DE VENTA
+                </span>
+
+                <h2 class="mt-2">Panel principal</h2>
+
+                <p>Bienvenido a tu sistema de administración comercial.</p>
+            </div>
+
+            <div class="dashboard-logo">
+                <img src="~/images/logo-lacapra-transparente.png"
+                     asp-append-version="true"
+                     alt="Logo LA CAPRA" />
+            </div>
+        </div>
+    </div>
+
+    <!-- INDICADORES -->
     <div class="row g-3 mb-4">
 
-        <div class="col-md-4">
-            <div class="resumen-stock">
-                <div class="d-flex justify-content-between align-items-center">
+        <div class="col-md-6 col-xl-3">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between">
                     <div>
-                        <div class="descripcion">Productos disponibles</div>
-                        <div class="cantidad" style="color:#267448;">
-                            @productosDisponibles
-                        </div>
+                        <div class="dashboard-description">Gestión comercial</div>
+                        <div class="dashboard-number">Clientes</div>
                     </div>
-                    <i class="bi bi-check-circle fs-2" style="color:#267448;"></i>
+                    <div class="dashboard-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
                 </div>
-                <small class="texto-secundario">Existencias superiores al mínimo</small>
+                <div class="dashboard-description mt-2">
+                    Administración de clientes.
+                </div>
+                <a asp-controller="Clientes" asp-action="Index"
+                   class="btn btn-sm btn-outline-secondary mt-3">
+                    Consultar clientes
+                </a>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="resumen-stock">
-                <div class="d-flex justify-content-between align-items-center">
+        <div class="col-md-6 col-xl-3">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between">
                     <div>
-                        <div class="descripcion">Stock bajo</div>
-                        <div class="cantidad" style="color:#936b16;">
-                            @productosStockBajo
-                        </div>
+                        <div class="dashboard-description">Control comercial</div>
+                        <div class="dashboard-number">Productos</div>
                     </div>
-                    <i class="bi bi-exclamation-triangle fs-2" style="color:#936b16;"></i>
+                    <div class="dashboard-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
                 </div>
-                <small class="texto-secundario">Productos que necesitan reposición</small>
+                <div class="dashboard-description mt-2">
+                    Catálogo y existencias.
+                </div>
+                <a asp-controller="Productos" asp-action="Index"
+                   class="btn btn-sm btn-outline-secondary mt-3">
+                    Consultar inventario
+                </a>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="resumen-stock">
-                <div class="d-flex justify-content-between align-items-center">
+        <div class="col-md-6 col-xl-3">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between">
                     <div>
-                        <div class="descripcion">Productos agotados</div>
-                        <div class="cantidad" style="color:#b43c36;">
-                            @productosAgotados
-                        </div>
+                        <div class="dashboard-description">Movimientos</div>
+                        <div class="dashboard-number">Entradas y salidas</div>
                     </div>
-                    <i class="bi bi-x-circle fs-2" style="color:#b43c36;"></i>
+                    <div class="dashboard-icon">
+                        <i class="bi bi-arrow-left-right"></i>
+                    </div>
                 </div>
-                <small class="texto-secundario">Productos sin existencias</small>
+                <div class="dashboard-description mt-2">
+                    Control de movimientos del inventario.
+                </div>
+                <a asp-controller="MovimientosInventario" asp-action="Index"
+                   class="btn btn-sm btn-outline-secondary mt-3">
+                    Ver movimientos
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="dashboard-description">Próximo módulo</div>
+                        <div class="dashboard-number">Ventas</div>
+                    </div>
+                    <div class="dashboard-icon">
+                        <i class="bi bi-cart3"></i>
+                    </div>
+                </div>
+                <div class="dashboard-description mt-2">
+                    Registro y administración de ventas.
+                </div>
+                <span class="badge mt-3"
+                      style="background:#f7f3e8;color:#987526;">
+                    Pendiente de desarrollo
+                </span>
             </div>
         </div>
 
     </div>
 
-    <!-- BÚSQUEDA -->
-    <div class="productos-card mb-4">
-        <div class="productos-card-header">
-            <i class="bi bi-search me-2" style="color:#a88736;"></i>
-            Buscar productos
-        </div>
+    <!-- ALERTAS Y ACCESOS -->
+    <div class="row g-3">
 
-        <div class="p-3">
-            <form asp-action="Index" method="get" class="row g-2">
-
-                <div class="col-md-9">
-                    <input type="text" name="buscar" value="@ViewBag.Buscar"
-                           class="form-control busqueda-input"
-                           placeholder="Buscar por nombre, categoría o código de barras..." />
+        <div class="col-lg-7">
+            <div class="dashboard-section h-100">
+                <div class="dashboard-section-header">
+                    <i class="bi bi-lightning-charge me-2"
+                       style="color:#a88736;"></i>
+                    Accesos rápidos
                 </div>
 
-                <div class="col-md-3 d-flex gap-2">
-                    <button type="submit" class="btn btn-dorado flex-fill">
-                        <i class="bi bi-search me-1"></i> Buscar
-                    </button>
+                <a asp-controller="Clientes" asp-action="Create"
+                   class="dashboard-link">
+                    <i class="bi bi-person-plus"></i>
+                    <span>Registrar nuevo cliente</span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
 
-                    <a asp-action="Index" class="btn btn-outline-dorado">
-                        Limpiar
-                    </a>
+                <a asp-controller="Productos" asp-action="Create"
+                   class="dashboard-link">
+                    <i class="bi bi-plus-square"></i>
+                    <span>Registrar nuevo producto</span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+                <a asp-controller="MovimientosInventario" asp-action="Create"
+                   class="dashboard-link">
+                    <i class="bi bi-arrow-down-up"></i>
+                    <span>Registrar entrada o salida</span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+                <a asp-controller="Productos" asp-action="Index"
+                   class="dashboard-link">
+                    <i class="bi bi-search"></i>
+                    <span>Consultar inventario</span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="dashboard-section h-100">
+                <div class="dashboard-section-header">
+                    <i class="bi bi-bell me-2" style="color:#a88736;"></i>
+                    Control de inventario
                 </div>
 
-            </form>
+                <div class="p-4">
+                    <div class="dashboard-alert mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-exclamation-triangle dashboard-alert-icon"
+                               style="color:#a88736;"></i>
+                            <div>
+                                <div class="fw-semibold">Alertas de existencias</div>
+                                <div class="dashboard-description">
+                                    Consulta los productos con stock bajo o agotados.
+                                </div>
+                            </div>
+                        </div>
+
+                        <a asp-controller="Productos" asp-action="Index"
+                           class="btn btn-sm btn-outline-secondary mt-3">
+                            Revisar alertas
+                        </a>
+                    </div>
+
+                    <div class="dashboard-alert">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-clipboard-data dashboard-alert-icon"
+                               style="color:#a88736;"></i>
+                            <div>
+                                <div class="fw-semibold">Historial de inventario</div>
+                                <div class="dashboard-description">
+                                    Consulta las operaciones registradas.
+                                </div>
+                            </div>
+                        </div>
+
+                        <a asp-controller="MovimientosInventario" asp-action="Index"
+                           class="btn btn-sm btn-outline-secondary mt-3">
+                            Consultar historial
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
 
-    <!-- LISTADO -->
-    <div class="productos-card">
-
-        <div class="productos-card-header">
-            <i class="bi bi-list-ul me-2" style="color:#a88736;"></i>
-            Listado de productos
-            <span class="text-muted small ms-2">
-                (@productos.Count productos)
-            </span>
-        </div>
-
-        <div class="table-responsive">
-            <table class="table productos-table">
-
-                <thead>
-                    <tr>
-                        <th>Producto</th>
-                        <th>Categoría</th>
-                        <th>Código</th>
-                        <th>Precio compra</th>
-                        <th>Precio venta</th>
-                        <th>Existencia</th>
-                        <th>Estado de stock</th>
-                        <th>Estado</th>
-                        <th class="text-center">Acciones</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    @if (productos.Any())
-                    {
-                        @foreach (var item in productos)
-                        {
-                            <tr>
-
-                                <td>
-                                    <strong>@item.Nombre</strong>
-
-                                    @if (!string.IsNullOrWhiteSpace(item.Descripcion))
-                                    {
-                                        <div class="texto-secundario small">
-                                            @item.Descripcion
-                                        </div>
-                                    }
-                                </td>
-
-                                <td>@item.Categoria</td>
-
-                                <td>
-                                    @(string.IsNullOrWhiteSpace(item.CodigoBarras)
-                                        ? "—"
-                                        : item.CodigoBarras)
-                                </td>
-
-                                <td>
-                                    RD$ @item.PrecioCompra.ToString("N2")
-                                </td>
-
-                                <td class="precio-producto">
-                                    RD$ @item.PrecioVenta.ToString("N2")
-                                </td>
-
-                                <!-- EXISTENCIA -->
-                                <td>
-                                    <strong>@item.Stock</strong>
-                                    <small class="texto-secundario"> unidades</small>
-                                </td>
-
-                                <!-- ALERTA DE STOCK -->
-                                <td>
-                                    @if (item.Stock == 0)
-                                    {
-                                        <span class="badge badge-agotado px-3 py-2">
-                                            <i class="bi bi-x-circle me-1"></i>
-                                            Agotado
-                                        </span>
-                                    }
-                                    else if (item.Stock <= item.StockMinimo)
-                                    {
-                                        <span class="badge badge-bajo px-3 py-2">
-                                            <i class="bi bi-exclamation-triangle me-1"></i>
-                                            Stock bajo
-                                        </span>
-
-                                        <small class="d-block texto-secundario mt-1">
-                                            Mínimo: @item.StockMinimo
-                                        </small>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge badge-stock px-3 py-2">
-                                            <i class="bi bi-check-circle me-1"></i>
-                                            Disponible
-                                        </span>
-                                    }
-                                </td>
-
-                                <!-- ESTADO DEL PRODUCTO -->
-                                <td>
-                                    @if (item.Activo)
-                                    {
-                                        <span class="badge badge-activo">Activo</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge badge-inactivo">Inactivo</span>
-                                    }
-                                </td>
-
-                                <!-- ACCIONES -->
-                                <td class="text-center text-nowrap">
-
-                                    <a asp-action="Details" asp-route-id="@item.Id"
-                                       class="btn btn-sm btn-outline-secondary"
-                                       title="Ver detalles">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
-
-                                    <a asp-action="Edit" asp-route-id="@item.Id"
-                                       class="btn btn-sm btn-outline-warning"
-                                       title="Editar">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-
-                                    <a asp-action="Delete" asp-route-id="@item.Id"
-                                       class="btn btn-sm btn-outline-danger"
-                                       title="Eliminar">
-                                        <i class="bi bi-trash"></i>
-                                    </a>
-
-                                </td>
-
-                            </tr>
-                        }
-                    }
-                    else
-                    {
-                        <tr>
-                            <td colspan="9" class="text-center py-5 texto-secundario">
-                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
-                                No hay productos registrados.
-                            </td>
-                        </tr>
-                    }
-
-                </tbody>
-            </table>
-        </div>
     </div>
 
 </div>
