@@ -57,6 +57,9 @@ namespace POSMVCDEMO.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Cedula")
+                        .IsUnique();
+
                     b.ToTable("Clientes", (string)null);
                 });
 #pragma warning restore 612, 618

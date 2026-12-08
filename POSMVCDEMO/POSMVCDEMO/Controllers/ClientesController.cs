@@ -1,6 +1,229 @@
-﻿namespace POSMVCDEMO.Controllers
+﻿
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using PuntoVenta.Data;
+using PuntoVenta.Models;
+
+namespace PuntoVenta.Controllers;
+
+public class ClientesController : Controller
 {
-    public class ClientesController
+    private readonly ApplicationDbContext _context;
+
+    public ClientesController(ApplicationDbContext context)
     {
+        _context = context;
+    }
+
+    // LISTADO DE CLIENTES
+    public async Task<IActionResult> Index(string? buscar)
+    {
+        var consulta = _context.Clientes.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(buscar))
+        {
+            buscar = buscar.Trim();
+
+            consulta = consulta.Where(c =>
+                c.Nombre.Contains(buscar) ||
+                c.Apellidos.Contains(buscar) ||
+                (c.Cedula != null && c.Cedula.Contains(buscar)) ||
+                (c.Telefono != null && c.Telefono.Contains(buscar)) ||
+                (c.Correo != null && c.Correo.Contains(buscar)));
+        }
+
+        ViewData["Buscar"] = buscar;
+
+        var clientes = await consulta
+            .OrderBy(c => c.Nombre)
+            .ThenBy(c => c.Apellidos)
+            .ToListAsync();
+
+        return View(clientes);
+    }
+
+    // DETALLES DEL CLIENTE
+    public async Task<IActionResult> Details(int? id)
+    {
+        if (id == null)
+            return NotFound();
+
+        var cliente = await _context.Clientes
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == id);
+
+        if (cliente == null)
+            return NotFound();
+
+        return View(cliente);
+    }
+
+    // FORMULARIO PARA REGISTRAR CLIENTE
+    public IActionResult Create()
+    {
+        return View();
+    }
+
+    // GUARDAR CLIENTE
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(
+        [Bind("Nombre,Apellidos,Cedula,Telefono,Correo,Direccion,Activo")]
+        Cliente cliente)
+    {
+        NormalizarDatos(cliente);
+
+        if (!ModelState.IsValid)
+            return View(cliente);
+
+        if (await CedulaExiste(cliente.Cedula))
+        {
+            ModelState.AddModelError(
+                nameof(cliente.Cedula),
+                "Esta cédula ya está registrada."
+            );
+
+            return View(cliente);
+        }
+
+        cliente.FechaRegistro = DateTime.UtcNow;
+
+        _context.Clientes.Add(cliente);
+        await _context.SaveChangesAsync();
+
+        TempData["Mensaje"] = "Cliente registrado correctamente.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // FORMULARIO PARA EDITAR CLIENTE
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id == null)
+            return NotFound();
+
+        var cliente = await _context.Clientes.FindAsync(id);
+
+        if (cliente == null)
+            return NotFound();
+
+        return View(cliente);
+    }
+
+    // ACTUALIZAR CLIENTE
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(
+        int id,
+        [Bind("Id,Nombre,Apellidos,Cedula,Telefono,Correo,Direccion,Activo")]
+        Cliente cliente)
+    {
+        if (id != cliente.Id)
+            return NotFound();
+
+        NormalizarDatos(cliente);
+
+        if (!ModelState.IsValid)
+            return View(cliente);
+
+        var clienteExistente = await _context.Clientes.FindAsync(id);
+
+        if (clienteExistente == null)
+            return NotFound();
+
+        if (await CedulaExiste(cliente.Cedula, id))
+        {
+            ModelState.AddModelError(
+                nameof(cliente.Cedula),
+                "Esta cédula ya pertenece a otro cliente."
+            );
+
+            return View(cliente);
+        }
+
+        clienteExistente.Nombre = cliente.Nombre;
+        clienteExistente.Apellidos = cliente.Apellidos;
+        clienteExistente.Cedula = cliente.Cedula;
+        clienteExistente.Telefono = cliente.Telefono;
+        clienteExistente.Correo = cliente.Correo;
+        clienteExistente.Direccion = cliente.Direccion;
+        clienteExistente.Activo = cliente.Activo;
+
+        await _context.SaveChangesAsync();
+
+        TempData["Mensaje"] = "Cliente actualizado correctamente.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // CONFIRMAR ELIMINACIÓN
+    public async Task<IActionResult> Delete(int? id)
+    {
+        if (id == null)
+            return NotFound();
+
+        var cliente = await _context.Clientes
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == id);
+
+        if (cliente == null)
+            return NotFound();
+
+        return View(cliente);
+    }
+
+    // ELIMINAR CLIENTE
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var cliente = await _context.Clientes.FindAsync(id);
+
+        if (cliente == null)
+            return NotFound();
+
+        _context.Clientes.Remove(cliente);
+        await _context.SaveChangesAsync();
+
+        TempData["Mensaje"] = "Cliente eliminado correctamente.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // NORMALIZAR LOS DATOS
+    private static void NormalizarDatos(Cliente cliente)
+    {
+        cliente.Nombre = cliente.Nombre?.Trim() ?? string.Empty;
+        cliente.Apellidos = cliente.Apellidos?.Trim() ?? string.Empty;
+
+        cliente.Cedula = string.IsNullOrWhiteSpace(cliente.Cedula)
+            ? null
+            : cliente.Cedula.Trim();
+
+        cliente.Telefono = string.IsNullOrWhiteSpace(cliente.Telefono)
+            ? null
+            : cliente.Telefono.Trim();
+
+        cliente.Correo = string.IsNullOrWhiteSpace(cliente.Correo)
+            ? null
+            : cliente.Correo.Trim();
+
+        cliente.Direccion = string.IsNullOrWhiteSpace(cliente.Direccion)
+            ? null
+            : cliente.Direccion.Trim();
+    }
+
+    // COMPROBAR QUE LA CÉDULA NO ESTÉ REGISTRADA
+    private async Task<bool> CedulaExiste(string? cedula, int? excluirId = null)
+    {
+        if (string.IsNullOrWhiteSpace(cedula))
+            return false;
+
+        var cedulaNormalizada = cedula.Trim().ToLower();
+
+        return await _context.Clientes.AnyAsync(c =>
+            c.Cedula != null &&
+            c.Cedula.ToLower() == cedulaNormalizada &&
+            (excluirId == null || c.Id != excluirId));
     }
 }
