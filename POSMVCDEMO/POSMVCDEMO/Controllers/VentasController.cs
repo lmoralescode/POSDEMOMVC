@@ -1,11 +1,9 @@
-﻿
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using PuntoVenta.Data;
 using PuntoVenta.Models;
-using PuntoVenta.ViewModels;
-using System.ComponentModel.DataAnnotations;
+using PuntoVenta.Models.ViewModels;
 
 namespace PuntoVenta.Controllers;
 
@@ -43,17 +41,31 @@ public class VentasController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(VentaViewModel model)
     {
-        var detallesRecibidos = model.Detalles
-            ?? new List<DetalleVentaViewModel>();
+        model.Detalles ??= new List<DetalleVentaViewModel>();
 
-        if (!detallesRecibidos.Any())
+        // VALIDAR CLIENTE
+        if (model.ClienteId <= 0)
         {
             ModelState.AddModelError(
-                "",
-                "Debe agregar al menos un producto a la venta."
+                nameof(model.ClienteId),
+                "Debe seleccionar un cliente."
             );
         }
+        else
+        {
+            bool clienteExiste = await _context.Clientes
+                .AnyAsync(c => c.Id == model.ClienteId && c.Activo);
 
+            if (!clienteExiste)
+            {
+                ModelState.AddModelError(
+                    nameof(model.ClienteId),
+                    "El cliente seleccionado no está disponible."
+                );
+            }
+        }
+
+        // VALIDAR MÉTODO DE PAGO
         string[] metodosPago =
         {
             "Efectivo",
@@ -70,19 +82,38 @@ public class VentasController : Controller
             );
         }
 
-        if (model.ClienteId.HasValue)
+        // VALIDAR CONDICIÓN DE VENTA
+        string[] condicionesVenta =
         {
-            bool clienteExiste = await _context.Clientes
-                .AnyAsync(c =>
-                    c.Id == model.ClienteId.Value && c.Activo);
+            "Credito",
+            "Contado",
+            "Consignacion"
+        };
 
-            if (!clienteExiste)
-            {
-                ModelState.AddModelError(
-                    nameof(model.ClienteId),
-                    "El cliente seleccionado no está disponible."
-                );
-            }
+        if (!condicionesVenta.Contains(model.CondicionVenta))
+        {
+            ModelState.AddModelError(
+                nameof(model.CondicionVenta),
+                "Seleccione una condición de venta válida."
+            );
+        }
+
+        // VALIDAR DETALLES
+        if (!model.Detalles.Any())
+        {
+            ModelState.AddModelError(
+                "",
+                "Debe agregar al menos un producto a la venta."
+            );
+        }
+
+        if (model.Detalles.Any(d =>
+            d.ProductoId <= 0 || d.Cantidad <= 0))
+        {
+            ModelState.AddModelError(
+                "",
+                "Revise los productos y las cantidades ingresadas."
+            );
         }
 
         if (!ModelState.IsValid)
@@ -92,31 +123,20 @@ public class VentasController : Controller
         }
 
         // AGRUPAR PRODUCTOS REPETIDOS
-        var cantidades = detallesRecibidos
+        var cantidades = model.Detalles
             .GroupBy(d => d.ProductoId)
-                    .Select(g => new
+            .Select(g => new
             {
                 ProductoId = g.Key,
                 Cantidad = g.Sum(d => d.Cantidad)
             })
             .ToList();
 
-        if (cantidades.Any(d => d.Cantidad <= 0))
-        {
-            ModelState.AddModelError(
-                "",
-                "Las cantidades de los productos deben ser mayores que cero."
-            );
-
-            await CargarListas();
-            return View(model);
-        }
-
         var idsProductos = cantidades
             .Select(d => d.ProductoId)
             .ToList();
 
-        // OBTENER PRODUCTOS EXISTENTES
+        // OBTENER PRODUCTOS
         var productos = await _context.Productos
             .Where(p => idsProductos.Contains(p.Id))
             .ToListAsync();
@@ -162,7 +182,7 @@ public class VentasController : Controller
             return View(model);
         }
 
-        // CALCULAR SUBTOTAL E ITBIS
+        // CALCULAR IMPORTES EN EL SERVIDOR
         decimal subtotal = 0;
 
         foreach (var detalle in cantidades)
@@ -185,67 +205,81 @@ public class VentasController : Controller
 
         decimal total = subtotal + montoItbis;
 
-        // INICIAR TRANSACCIÓN
+        // TRANSACCIÓN
         await using var transaccion =
             await _context.Database.BeginTransactionAsync();
 
-        // CREAR VENTA
-        var venta = new Ventas
+        try
         {
-            NumeroVenta =
-                $"VTA-{DateTime.Now:yyyyMMddHHmmss}-" +
-                Guid.NewGuid().ToString("N")[..4].ToUpper(),
-
-            ClienteId = (int)model.ClienteId,
-            FechaVenta = DateTime.Now,
-            Subtotal = subtotal,
-            PorcentajeItbis = porcentajeItbis,
-            MontoItbis = montoItbis,
-            Total = total,
-            MetodoPago = model.MetodoPago,
-            Observacion = model.Observacion,
-            Estado = "Completada"
-        };
-
-        // CREAR DETALLES Y DESCONTAR INVENTARIO
-        foreach (var detalle in cantidades)
-        {
-            var producto = productos.First(
-                p => p.Id == detalle.ProductoId
-            );
-
-            decimal precioUnitario = producto.PrecioVenta;
-
-            decimal importe = Math.Round(
-                precioUnitario * detalle.Cantidad,
-                2
-            );
-
-            venta.Detalles.Add(new DetalleVentas
+            var venta = new Ventas
             {
-                ProductoId = producto.Id,
-                Cantidad = detalle.Cantidad,
-                PrecioUnitario = precioUnitario,
-                Subtotal = importe
-            });
+                NumeroVenta =
+                    $"VTA-{DateTime.Now:yyyyMMddHHmmss}-" +
+                    Guid.NewGuid().ToString("N")[..4].ToUpper(),
 
-            // DESCONTAR EXISTENCIAS
-            producto.Stock -= detalle.Cantidad;
+                ClienteId = model.ClienteId,
+                FechaVenta = DateTime.Now,
+                Subtotal = subtotal,
+                PorcentajeItbis = porcentajeItbis,
+                MontoItbis = montoItbis,
+                Total = total,
+                MetodoPago = model.MetodoPago,
+                CondicionVenta = model.CondicionVenta,
+                Observacion = model.Observacion,
+                Estado = "Completada"
+            };
+
+            // DETALLES Y DESCUENTO DE INVENTARIO
+            foreach (var detalle in cantidades)
+            {
+                var producto = productos.First(
+                    p => p.Id == detalle.ProductoId
+                );
+
+                decimal precioUnitario = producto.PrecioVenta;
+
+                decimal importe = Math.Round(
+                    precioUnitario * detalle.Cantidad,
+                    2
+                );
+
+                venta.Detalles.Add(new DetalleVentas
+                {
+                    ProductoId = producto.Id,
+                    Cantidad = detalle.Cantidad,
+                    PrecioUnitario = precioUnitario,
+                    Subtotal = importe
+                });
+
+                producto.Stock -= detalle.Cantidad;
+            }
+
+            _context.Ventas.Add(venta);
+
+            await _context.SaveChangesAsync();
+
+            await transaccion.CommitAsync();
+
+            TempData["MensajeExito"] =
+                "La venta se registró correctamente.";
+
+            return RedirectToAction(
+                nameof(Details),
+                new { id = venta.Id }
+            );
         }
+        catch
+        {
+            await transaccion.RollbackAsync();
 
-        _context.Ventas.Add(venta);
+            ModelState.AddModelError(
+                "",
+                "No fue posible registrar la venta. No se guardaron los cambios."
+            );
 
-        await _context.SaveChangesAsync();
-
-        await transaccion.CommitAsync();
-
-        TempData["MensajeExito"] =
-            "La venta se registró correctamente.";
-
-        return RedirectToAction(
-            nameof(Details),
-            new { id = venta.Id }
-        );
+            await CargarListas();
+            return View(model);
+        }
     }
 
     // DETALLES DE UNA VENTA
@@ -295,7 +329,6 @@ public class VentasController : Controller
             "Nombre"
         );
 
-        // INFORMACIÓN PARA EL CARRITO DE LA VISTA
         ViewBag.ProductosDatos = productos;
     }
 }

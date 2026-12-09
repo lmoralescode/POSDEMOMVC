@@ -11,7 +11,8 @@ public class Ventas
     [StringLength(30)]
     public string NumeroVenta { get; set; } = string.Empty;
 
-    public int? ClienteId { get; set; }
+    [Required(ErrorMessage = "Debe seleccionar un cliente.")]
+    public int ClienteId { get; set; }
 
     public Cliente? Cliente { get; set; }
 

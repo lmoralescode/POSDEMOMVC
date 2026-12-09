@@ -15,11 +15,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<Cliente> Clientes { get; set; }
     public DbSet<Productos> Productos { get; set; }
     public DbSet<MovimientoInventario> MovimientosInventario { get; set; }
-
-    // NUEVAS TABLAS DE VENTAS
     public DbSet<Ventas> Ventas { get; set; }
     public DbSet<DetalleVentas> DetallesVenta { get; set; }
-
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -56,7 +53,7 @@ public class ApplicationDbContext : DbContext
             .HasOne(v => v.Cliente)
             .WithMany()
             .HasForeignKey(v => v.ClienteId)
-            .OnDelete(DeleteBehavior.SetNull);
+            .OnDelete(DeleteBehavior.Restrict);
 
         // CONFIGURACIÓN DE DETALLES DE VENTA
         modelBuilder.Entity<DetalleVentas>()
@@ -76,11 +73,5 @@ public class ApplicationDbContext : DbContext
             .WithMany()
             .HasForeignKey(d => d.ProductoId)
             .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<DetalleVentas>()
-    .HasOne(d => d.Producto)
-    .WithMany()
-    .HasForeignKey(d => d.ProductoId)
-    .OnDelete(DeleteBehavior.Restrict);
     }
 }

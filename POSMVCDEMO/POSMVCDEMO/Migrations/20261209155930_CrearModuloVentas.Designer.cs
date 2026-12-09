@@ -11,8 +11,8 @@ using PuntoVenta.Data;
 namespace POSMVCDEMO.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261208214046_PermitirClienteNuloEnVentasAnteriores")]
-    partial class PermitirClienteNuloEnVentasAnteriores
+    [Migration("20261209155930_CrearModuloVentas")]
+    partial class CrearModuloVentas
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -183,7 +183,7 @@ namespace POSMVCDEMO.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int?>("ClienteId")
+                    b.Property<int>("ClienteId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("CondicionVenta")
@@ -270,7 +270,8 @@ namespace POSMVCDEMO.Migrations
                     b.HasOne("PuntoVenta.Models.Cliente", "Cliente")
                         .WithMany()
                         .HasForeignKey("ClienteId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Cliente");
                 });

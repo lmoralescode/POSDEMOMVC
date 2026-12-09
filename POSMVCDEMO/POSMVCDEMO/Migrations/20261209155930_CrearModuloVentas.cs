@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace POSMVCDEMO.Migrations
 {
     /// <inheritdoc />
-    public partial class CrearTablasVentas : Migration
+    public partial class CrearModuloVentas : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -18,13 +18,14 @@ namespace POSMVCDEMO.Migrations
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
                     NumeroVenta = table.Column<string>(type: "TEXT", maxLength: 30, nullable: false),
-                    ClienteId = table.Column<int>(type: "INTEGER", nullable: true),
+                    ClienteId = table.Column<int>(type: "INTEGER", nullable: false),
                     FechaVenta = table.Column<DateTime>(type: "TEXT", nullable: false),
                     Subtotal = table.Column<decimal>(type: "TEXT", nullable: false),
                     PorcentajeItbis = table.Column<decimal>(type: "TEXT", nullable: false),
                     MontoItbis = table.Column<decimal>(type: "TEXT", nullable: false),
                     Total = table.Column<decimal>(type: "TEXT", nullable: false),
                     MetodoPago = table.Column<string>(type: "TEXT", maxLength: 30, nullable: false),
+                    CondicionVenta = table.Column<string>(type: "TEXT", maxLength: 30, nullable: false),
                     Observacion = table.Column<string>(type: "TEXT", maxLength: 250, nullable: true),
                     Estado = table.Column<string>(type: "TEXT", maxLength: 30, nullable: false)
                 },
@@ -36,7 +37,7 @@ namespace POSMVCDEMO.Migrations
                         column: x => x.ClienteId,
                         principalTable: "Clientes",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
