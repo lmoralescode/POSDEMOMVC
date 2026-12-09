@@ -28,6 +28,7 @@ public class ClientesController : Controller
                 c.Nombre.Contains(buscar) ||
                 c.Apellidos.Contains(buscar) ||
                 (c.Cedula != null && c.Cedula.Contains(buscar)) ||
+                (c.RNC != null && c.RNC.Contains(buscar)) ||
                 (c.Telefono != null && c.Telefono.Contains(buscar)) ||
                 (c.Correo != null && c.Correo.Contains(buscar)));
         }
@@ -68,7 +69,7 @@ public class ClientesController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
-        [Bind("Nombre,Apellidos,Cedula,Telefono,Correo,Direccion,Activo")]
+        [Bind("Nombre,Apellidos,Cedula,RNC,Telefono,Correo,Direccion,Activo")]
         Cliente cliente)
     {
         NormalizarDatos(cliente);
@@ -115,7 +116,7 @@ public class ClientesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
         int id,
-        [Bind("Id,Nombre,Apellidos,Cedula,Telefono,Correo,Direccion,Activo")]
+        [Bind("Id,Nombre,Apellidos,Cedula,RNC,Telefono,Correo,Direccion,Activo")]
         Cliente cliente)
     {
         if (id != cliente.Id)
@@ -144,6 +145,7 @@ public class ClientesController : Controller
         clienteExistente.Nombre = cliente.Nombre;
         clienteExistente.Apellidos = cliente.Apellidos;
         clienteExistente.Cedula = cliente.Cedula;
+        clienteExistente.RNC = cliente.RNC;
         clienteExistente.Telefono = cliente.Telefono;
         clienteExistente.Correo = cliente.Correo;
         clienteExistente.Direccion = cliente.Direccion;
@@ -200,6 +202,10 @@ public class ClientesController : Controller
             ? null
             : cliente.Cedula.Trim();
 
+        cliente.RNC = string.IsNullOrWhiteSpace(cliente.RNC)
+            ? null
+            : cliente.RNC.Trim();
+
         cliente.Telefono = string.IsNullOrWhiteSpace(cliente.Telefono)
             ? null
             : cliente.Telefono.Trim();
@@ -214,7 +220,9 @@ public class ClientesController : Controller
     }
 
     // COMPROBAR QUE LA CÉDULA NO ESTÉ REGISTRADA
-    private async Task<bool> CedulaExiste(string? cedula, int? excluirId = null)
+    private async Task<bool> CedulaExiste(
+        string? cedula,
+        int? excluirId = null)
     {
         if (string.IsNullOrWhiteSpace(cedula))
             return false;

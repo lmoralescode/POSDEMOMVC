@@ -121,6 +121,17 @@
 
                 <div class="col-md-6">
                     <div class="detalle-item">
+                        <div class="detalle-label">RNC</div>
+                        <div class="detalle-value">
+                            @(string.IsNullOrWhiteSpace(Model.RNC)
+                                ? "No registrado"
+                                : Model.RNC)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detalle-item">
                         <div class="detalle-label">Teléfono</div>
                         <div class="detalle-value">@(string.IsNullOrWhiteSpace(Model.Telefono) ? "No registrado" : Model.Telefono)</div>
                     </div>

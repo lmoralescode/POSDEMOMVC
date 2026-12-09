@@ -186,7 +186,7 @@
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
             <div>
                 <div class="venta-subtitulo">
-                    LA CAPRA / GESTIÓN COMERCIAL
+                            GESTIÓN COMERCIAL
                 </div>
 
                 <h2 class="venta-titulo">Registrar nueva venta</h2>
@@ -267,6 +267,50 @@
 
                     <span asp-validation-for="CondicionVenta"
                           class="text-danger small"></span>
+                </div>
+
+                <!-- PLAZO PARA CRÉDITO -->
+                <div class="col-md-6"
+                     id="contenedorPlazoCredito"
+                     style="display:none;">
+
+                    <label asp-for="PlazoCreditoDias" class="venta-label">
+                        Plazo de crédito *
+                    </label>
+
+                    <select asp-for="PlazoCreditoDias"
+                            class="form-select"
+                            id="PlazoCreditoDias">
+                        <option value="">Seleccione el plazo</option>
+                        <option value="30">30 días</option>
+                        <option value="45">45 días</option>
+                        <option value="60">60 días</option>
+                    </select>
+
+                    <span asp-validation-for="PlazoCreditoDias"
+                          class="text-danger small"></span>
+                </div>
+
+                <!-- FECHA MANUAL PARA CONSIGNACIÓN -->
+                <div class="col-md-6"
+                     id="contenedorFechaVencimiento"
+                     style="display:none;">
+
+                    <label asp-for="FechaVencimiento" class="venta-label">
+                        Fecha de vencimiento de consignación *
+                    </label>
+
+                    <input asp-for="FechaVencimiento"
+                           type="date"
+                           class="form-control"
+                           id="FechaVencimiento" />
+
+                    <span asp-validation-for="FechaVencimiento"
+                          class="text-danger small"></span>
+
+                    <small class="text-muted">
+                        Seleccione la fecha en que debe liquidarse la consignación.
+                    </small>
                 </div>
 
                 <div class="col-12">

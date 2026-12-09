@@ -18,6 +18,9 @@ public class Ventas
 
     public DateTime FechaVenta { get; set; } = DateTime.Now;
 
+    // FECHA DE VENCIMIENTO DE LA CUENTA
+    public DateTime? FechaVencimiento { get; set; }
+
     public decimal Subtotal { get; set; }
 
     public decimal PorcentajeItbis { get; set; } = 18m;
@@ -34,12 +37,19 @@ public class Ventas
     [StringLength(30)]
     public string CondicionVenta { get; set; } = string.Empty;
 
+    public int? PlazoCreditoDias { get; set; }
+
     [StringLength(250)]
     public string? Observacion { get; set; }
 
     [StringLength(30)]
     public string Estado { get; set; } = "Completada";
 
+    // DETALLES DE LA VENTA
     public ICollection<DetalleVentas> Detalles { get; set; }
         = new List<DetalleVentas>();
+
+    // HISTORIAL DE ABONOS
+    public ICollection<AbonoVenta> Abonos { get; set; }
+        = new List<AbonoVenta>();
 }

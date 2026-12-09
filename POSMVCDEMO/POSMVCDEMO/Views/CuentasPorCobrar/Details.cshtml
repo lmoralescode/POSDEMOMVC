@@ -1,0 +1,376 @@
+﻿@model PuntoVenta.Models.Ventas
+
+@{
+    ViewData["Title"] = "Detalle de cuenta por cobrar";
+
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
+
+    decimal totalAbonado = Convert.ToDecimal(ViewBag.TotalAbonado);
+    decimal saldoPendiente = Convert.ToDecimal(ViewBag.SaldoPendiente);
+}
+
+<style>
+    .detalle-cxc-page {
+        background: #F7F7F5;
+        min-height: 100vh;
+        padding: 25px 0;
+        color: #242424;
+    }
+
+    .detalle-cxc-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.035);
+        margin-bottom: 20px;
+    }
+
+    .detalle-cxc-header {
+        border-left: 4px solid #A88736;
+        padding-left: 14px;
+        margin-bottom: 22px;
+    }
+
+    .detalle-cxc-title {
+        font-size: 24px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .detalle-cxc-subtitle {
+        color: #777;
+        font-size: 13px;
+        margin-top: 5px;
+    }
+
+    .detalle-cxc-label {
+        color: #777;
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .detalle-cxc-value {
+        font-size: 15px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .detalle-cxc-total {
+        background: #faf8f1;
+        border: 1px solid #eee7d5;
+        border-radius: 10px;
+        padding: 17px;
+        height: 100%;
+    }
+
+        .detalle-cxc-total.saldo {
+            border-left: 4px solid #A88736;
+        }
+
+        .detalle-cxc-total.abonado {
+            border-left: 4px solid #39845a;
+        }
+
+        .detalle-cxc-total.original {
+            border-left: 4px solid #555;
+        }
+
+    .detalle-cxc-amount {
+        font-size: 22px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .btn-cxc {
+        background: #A88736;
+        border: 1px solid #A88736;
+        color: #fff;
+        border-radius: 7px;
+        padding: 9px 17px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+        .btn-cxc:hover {
+            background: #92742e;
+            color: #fff;
+        }
+
+    .btn-cxc-light {
+        background: #fff;
+        border: 1px solid #A88736;
+        color: #8d702e;
+        border-radius: 7px;
+        padding: 8px 15px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+        .btn-cxc-light:hover {
+            background: #f8f4e9;
+            color: #72591f;
+        }
+
+    .detalle-cxc-table thead th {
+        background: #f8f7f3;
+        color: #555;
+        font-size: 12px;
+        text-transform: uppercase;
+        border-bottom: 1px solid #e8e5dc;
+        white-space: nowrap;
+    }
+
+    .detalle-cxc-table td {
+        padding: 12px 10px;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .cxc-badge {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 5px 10px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .badge-credito {
+        background: #edf1f8;
+        color: #405d8b;
+    }
+
+    .badge-consignacion {
+        background: #f6f0df;
+        color: #8b6d27;
+    }
+
+    .badge-pagado {
+        background: #e7f4eb;
+        color: #287344;
+    }
+
+    .badge-parcial {
+        background: #eaf2fb;
+        color: #416a96;
+    }
+
+    .badge-pendiente {
+        background: #fff0e5;
+        color: #a65d25;
+    }
+
+    @@media (max-width: 767px) {
+        .detalle-cxc-card {
+            padding: 16px;
+        }
+
+        .detalle-cxc-title {
+            font-size: 21px;
+        }
+    }
+</style>
+
+<div class="detalle-cxc-page">
+    <div class="container">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div class="detalle-cxc-header mb-0">
+                <h1 class="detalle-cxc-title">Detalle de cuenta</h1>
+                <div class="detalle-cxc-subtitle">
+                    Información financiera y movimientos de pago.
+                </div>
+            </div>
+
+            <a asp-action="Index" class="btn-cxc-light">
+                Volver a cuentas
+            </a>
+        </div>
+
+        @if (TempData["MensajeExito"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                @TempData["MensajeExito"]
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <!-- INFORMACIÓN DEL CONDUCE -->
+        <div class="detalle-cxc-card">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+                <div>
+                    <div class="detalle-cxc-label">Número de conduce</div>
+                    <div class="detalle-cxc-value fs-5">
+                        @Model.NumeroVenta
+                    </div>
+                </div>
+
+                <div>
+                    @if (Model.CondicionVenta == "Credito")
+                    {
+                        <span class="cxc-badge badge-credito">Crédito</span>
+                    }
+                    else
+                    {
+                        <span class="cxc-badge badge-consignacion">Consignación</span>
+                    }
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12 col-md-4">
+                    <div class="detalle-cxc-label">Cliente</div>
+                    <div class="detalle-cxc-value">
+                        @Model.Cliente?.NombreCompleto
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-4">
+                    <div class="detalle-cxc-label">Fecha de venta</div>
+                    <div class="detalle-cxc-value">
+                        @Model.FechaVenta.ToString("dd/MM/yyyy")
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-4">
+                    <div class="detalle-cxc-label">Plazo de crédito</div>
+                    <div class="detalle-cxc-value">
+                        @(Model.PlazoCreditoDias.HasValue
+                            ? $"{Model.PlazoCreditoDias} días"
+                            : "No aplica")
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESUMEN FINANCIERO -->
+        <div class="row g-3 mb-3">
+
+            <div class="col-12 col-md-4">
+                <div class="detalle-cxc-total original">
+                    <div class="detalle-cxc-label">Total original del conduce</div>
+                    <p class="detalle-cxc-amount">
+                        RD$ @Model.Total.ToString("N2", cultura)
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="detalle-cxc-total abonado">
+                    <div class="detalle-cxc-label">Total abonado</div>
+                    <p class="detalle-cxc-amount text-success">
+                        RD$ @totalAbonado.ToString("N2", cultura)
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="detalle-cxc-total saldo">
+                    <div class="detalle-cxc-label">Saldo pendiente</div>
+                    <p class="detalle-cxc-amount">
+                        RD$ @saldoPendiente.ToString("N2", cultura)
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ESTADO Y ACCIÓN -->
+        <div class="detalle-cxc-card">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <div class="detalle-cxc-label">Estado de la cuenta</div>
+
+                    @if (saldoPendiente <= 0)
+                    {
+                        <span class="cxc-badge badge-pagado">Pagado</span>
+                    }
+                    else if (totalAbonado > 0)
+                    {
+                        <span class="cxc-badge badge-parcial">Pago parcial</span>
+                    }
+                    else
+                    {
+                        <span class="cxc-badge badge-pendiente">Pendiente</span>
+                    }
+                </div>
+
+                @if (saldoPendiente > 0)
+                {
+                    <a asp-action="RegistrarAbono"
+                       asp-route-id="@Model.Id"
+                       class="btn-cxc">
+                        Registrar abono
+                    </a>
+                }
+                else
+                {
+                    <span class="text-success fw-semibold">
+                        Esta cuenta está saldada.
+                    </span>
+                }
+            </div>
+        </div>
+
+        <!-- HISTORIAL DE ABONOS -->
+        <div class="detalle-cxc-card">
+            <h5 class="fw-bold mb-3">Historial de abonos</h5>
+
+            <div class="table-responsive">
+                <table class="table detalle-cxc-table">
+                    <thead>
+                        <tr>
+                            <th>Número de recibo</th>
+                            <th>Fecha</th>
+                            <th>Método de pago</th>
+                            <th>Observación</th>
+                            <th class="text-end">Monto</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model.Abonos.Any())
+                        {
+                            @foreach (var abono in Model.Abonos.OrderByDescending(a => a.FechaAbono))
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        @abono.NumeroRecibo
+                                    </td>
+
+                                    <td>
+                                        @abono.FechaAbono.ToString("dd/MM/yyyy hh:mm tt")
+                                    </td>
+
+                                    <td>@abono.MetodoPago</td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(abono.Observacion)
+                                            ? "—"
+                                            : abono.Observacion)
+                                    </td>
+
+                                    <td class="text-end text-success fw-bold">
+                                        RD$ @abono.Monto.ToString("N2", cultura)
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    Todavía no se han registrado abonos para esta cuenta.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>

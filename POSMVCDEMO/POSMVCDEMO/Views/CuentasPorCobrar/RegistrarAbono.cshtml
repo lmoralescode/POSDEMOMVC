@@ -1,0 +1,238 @@
+﻿@model PuntoVenta.Models.ViewModels.RegistrarAbonoViewModel
+
+@{
+    ViewData["Title"] = "Registrar abono";
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
+}
+
+<style>
+    .abono-page {
+        background: #F7F7F5;
+        min-height: 100vh;
+        padding: 30px 0;
+        color: #242424;
+    }
+
+    .abono-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.035);
+    }
+
+    .abono-header {
+        border-left: 4px solid #A88736;
+        padding-left: 14px;
+        margin-bottom: 25px;
+    }
+
+    .abono-title {
+        font-size: 24px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .abono-subtitle {
+        color: #777;
+        font-size: 13px;
+        margin-top: 5px;
+    }
+
+    .abono-label {
+        color: #777;
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .abono-value {
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .abono-saldo {
+        background: #faf8f1;
+        border: 1px solid #eee7d5;
+        border-left: 4px solid #A88736;
+        border-radius: 9px;
+        padding: 18px;
+        margin: 20px 0;
+    }
+
+        .abono-saldo strong {
+            display: block;
+            font-size: 26px;
+            color: #242424;
+        }
+
+    .abono-page .form-control,
+    .abono-page .form-select {
+        border-color: #dedbd2;
+        border-radius: 7px;
+        min-height: 43px;
+    }
+
+        .abono-page .form-control:focus,
+        .abono-page .form-select:focus {
+            border-color: #A88736;
+            box-shadow: 0 0 0 .18rem rgba(168,135,54,.13);
+        }
+
+    .btn-abono {
+        background: #A88736;
+        border: 1px solid #A88736;
+        color: #fff;
+        border-radius: 7px;
+        padding: 10px 19px;
+        font-weight: 600;
+    }
+
+        .btn-abono:hover {
+            background: #92742e;
+            border-color: #92742e;
+            color: #fff;
+        }
+
+    .btn-abono-light {
+        background: #fff;
+        border: 1px solid #A88736;
+        color: #8d702e;
+        border-radius: 7px;
+        padding: 10px 19px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .btn-abono-light:hover {
+            background: #f8f4e9;
+            color: #72591f;
+        }
+</style>
+
+<div class="abono-page">
+    <div class="container">
+
+        <div class="abono-card">
+
+            <div class="abono-header">
+                <h1 class="abono-title">Registrar abono</h1>
+                <div class="abono-subtitle">
+                    Registra el pago recibido y actualiza el saldo del cliente.
+                </div>
+            </div>
+
+            <div asp-validation-summary="ModelOnly"
+                 class="alert alert-danger"></div>
+
+            <!-- INFORMACIÓN DE LA CUENTA -->
+            <div class="row g-4">
+
+                <div class="col-12 col-md-6">
+                    <div class="abono-label">Número de conduce</div>
+                    <div class="abono-value">@Model.NumeroVenta</div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <div class="abono-label">Cliente</div>
+                    <div class="abono-value">@Model.NombreCliente</div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <div class="abono-label">Total original</div>
+                    <div class="abono-value">
+                        RD$ @Model.TotalVenta.ToString("N2", cultura)
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <div class="abono-label">Total abonado anteriormente</div>
+                    <div class="abono-value text-success">
+                        RD$ @Model.TotalAbonado.ToString("N2", cultura)
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="abono-saldo">
+                <div class="abono-label">SALDO ACTUAL PENDIENTE</div>
+                <strong>
+                    RD$ @Model.SaldoPendiente.ToString("N2", cultura)
+                </strong>
+            </div>
+
+            <!-- FORMULARIO -->
+            <form asp-action="RegistrarAbono" method="post">
+
+                <input type="hidden" asp-for="VentaId" />
+
+                <div class="row g-3">
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Monto" class="form-label fw-semibold">
+                            Monto del abono (RD$)
+                        </label>
+
+                        <input asp-for="Monto"
+                               type="number"
+                               step="0.01"
+                               min="0.01"
+                               max="@Model.SaldoPendiente.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                               class="form-control"
+                               placeholder="Introduzca el monto del abono" />
+
+                        <span asp-validation-for="Monto"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="MetodoPago" class="form-label fw-semibold">
+                            Método de pago
+                        </label>
+
+                        <select asp-for="MetodoPago" class="form-select">
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Tarjeta">Tarjeta</option>
+                            <option value="Transferencia">Transferencia</option>
+                            <option value="Cheque">Cheque</option>
+                        </select>
+
+                        <span asp-validation-for="MetodoPago"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Observacion" class="form-label fw-semibold">
+                            Observación (opcional)
+                        </label>
+
+                        <textarea asp-for="Observacion"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Escriba alguna observación sobre este pago"></textarea>
+
+                        <span asp-validation-for="Observacion"
+                              class="text-danger small"></span>
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-end flex-wrap gap-2 mt-4">
+
+                    <a asp-action="Details"
+                       asp-route-id="@Model.VentaId"
+                       class="btn-abono-light">
+                        Cancelar
+                    </a>
+
+                    <button type="submit" class="btn-abono">
+                        Guardar abono
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+</div>

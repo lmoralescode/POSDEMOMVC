@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Historial de ventas";
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
 }
 
 <style>
@@ -9,6 +10,7 @@
         padding: 25px;
         background: #F7F7F5;
         min-height: 100vh;
+        color: #252525;
     }
 
     .ventas-header {
@@ -21,14 +23,13 @@
     }
 
     .ventas-subtitulo {
-        color: #888;
-        font-size: 13px;
+        color: #987526;
+        font-size: 12px;
         letter-spacing: 1.5px;
-        font-weight: 600;
+        font-weight: 700;
     }
 
     .ventas-titulo {
-        color: #252525;
         font-size: 27px;
         font-weight: 700;
         margin: 5px 0;
@@ -38,6 +39,14 @@
         color: #777;
         margin: 0;
         font-size: 14px;
+    }
+
+    .ventas-card {
+        background: white;
+        border: 1px solid #EAEAEA;
+        border-radius: 10px;
+        padding: 22px;
+        margin-bottom: 20px;
     }
 
     .btn-dorado {
@@ -55,12 +64,37 @@
             color: white;
         }
 
-    .ventas-card {
+    .btn-secundario {
         background: white;
-        border: 1px solid #EAEAEA;
-        border-radius: 10px;
-        padding: 22px;
-        box-shadow: 0 3px 12px rgba(0,0,0,.03);
+        color: #555;
+        border: 1px solid #D8D8D8;
+        padding: 10px 17px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .filtro-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #555;
+        margin-bottom: 6px;
+    }
+
+    .form-control, .form-select {
+        border-color: #DEDCD5;
+        border-radius: 6px;
+        padding: 10px;
+        font-size: 13px;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #A88736;
+            box-shadow: 0 0 0 .2rem rgba(168,135,54,.12);
+        }
+
+    .tabla-responsive {
+        overflow-x: auto;
     }
 
     .tabla-ventas {
@@ -69,20 +103,19 @@
         font-size: 14px;
     }
 
-        .tabla-ventas thead th {
+        .tabla-ventas th {
             background: #F8F7F3;
             color: #777;
             font-size: 11px;
             text-transform: uppercase;
-            letter-spacing: .7px;
-            padding: 15px 12px;
-            border-bottom: 1px solid #EAEAEA;
+            letter-spacing: .5px;
+            padding: 14px 12px;
             white-space: nowrap;
         }
 
-        .tabla-ventas tbody td {
-            padding: 16px 12px;
-            border-bottom: 1px solid #F0F0F0;
+        .tabla-ventas td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #EEEEEE;
             color: #444;
             vertical-align: middle;
         }
@@ -98,7 +131,6 @@
 
     .total-venta {
         font-weight: 700;
-        color: #252525;
         white-space: nowrap;
     }
 
@@ -129,17 +161,8 @@
 
     .ventas-vacias {
         text-align: center;
-        padding: 55px 15px;
+        padding: 45px 15px;
         color: #888;
-    }
-
-        .ventas-vacias h5 {
-            color: #333;
-            margin-bottom: 8px;
-        }
-
-    .tabla-responsive {
-        overflow-x: auto;
     }
 
     @@media (max-width: 768px) {
@@ -147,12 +170,12 @@
             padding: 15px;
         }
 
-        .ventas-titulo {
-            font-size: 22px;
+        .ventas-card {
+            padding: 14px;
         }
 
-        .ventas-card {
-            padding: 12px;
+        .ventas-titulo {
+            font-size: 22px;
         }
     }
 </style>
@@ -161,7 +184,7 @@
 
     <div class="ventas-header">
         <div>
-            <div class="ventas-subtitulo">LA CAPRA / GESTIÓN COMERCIAL</div>
+            <div class="ventas-subtitulo">GESTIÓN COMERCIAL</div>
             <h2 class="ventas-titulo">Historial de ventas</h2>
             <p class="ventas-descripcion">
                 Consulta y administra las ventas registradas en el sistema.
@@ -182,12 +205,83 @@
         </div>
     }
 
+    <!-- FILTROS -->
     <div class="ventas-card">
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-3">Buscar y filtrar ventas</h5>
+
+        <form asp-action="Index" method="get">
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-4">
+                    <label class="filtro-label">Número de venta o cliente</label>
+                    <input type="text"
+                           name="buscar"
+                           value="@ViewBag.Buscar"
+                           class="form-control"
+                           placeholder="Escriba para buscar..." />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="filtro-label">Desde</label>
+                    <input type="date"
+                           name="desde"
+                           value="@ViewBag.Desde"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="filtro-label">Hasta</label>
+                    <input type="date"
+                           name="hasta"
+                           value="@ViewBag.Hasta"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="filtro-label">Condición</label>
+                    <select name="condicion" class="form-select">
+                        <option value="">Todas</option>
+                        <option value="Credito"
+                                selected="@(ViewBag.Condicion as string == "Credito")">
+                            Crédito
+                        </option>
+                        <option value="Contado"
+                                selected="@(ViewBag.Condicion as string == "Contado")">
+                            Contado
+                        </option>
+                        <option value="Consignacion"
+                                selected="@(ViewBag.Condicion as string == "Consignacion")">
+                            Consignación
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn-dorado w-100">
+                        Buscar
+                    </button>
+                </div>
+
+                <div class="col-12">
+                    <a asp-action="Index" class="btn-secundario">
+                        Limpiar filtros
+                    </a>
+                </div>
+
+            </div>
+
+        </form>
+    </div>
+
+    <!-- TABLA -->
+    <div class="ventas-card">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
             <h5 class="mb-0 fw-bold">Ventas registradas</h5>
             <span class="text-muted small">
-                Total: @Model.Count() ventas
+                Resultados: @Model.Count()
             </span>
         </div>
 
@@ -195,11 +289,13 @@
         {
             <div class="tabla-responsive">
                 <table class="tabla-ventas">
+
                     <thead>
                         <tr>
-                            <th>Número de venta</th>
+                            <th>Número</th>
                             <th>Cliente</th>
                             <th>Fecha</th>
+                            <th>Condición</th>
                             <th>Método de pago</th>
                             <th>Estado</th>
                             <th class="text-end">Total</th>
@@ -220,16 +316,16 @@
                                 <td>
                                     @(venta.Cliente != null
                                         ? venta.Cliente.NombreCompleto
-                                        : "Cliente general")
+                                        : "Cliente no disponible")
                                 </td>
 
                                 <td>
                                     @venta.FechaVenta.ToString("dd/MM/yyyy HH:mm")
                                 </td>
 
-                                <td>
-                                    @venta.MetodoPago
-                                </td>
+                                <td>@venta.CondicionVenta</td>
+
+                                <td>@venta.MetodoPago</td>
 
                                 <td>
                                     <span class="estado-venta">
@@ -238,8 +334,7 @@
                                 </td>
 
                                 <td class="text-end total-venta">
-                                    @venta.Total.ToString("C2",
-                                        System.Globalization.CultureInfo.GetCultureInfo("es-DO"))
+                                    @venta.Total.ToString("C2", cultura)
                                 </td>
 
                                 <td class="text-center">
@@ -252,22 +347,21 @@
                             </tr>
                         }
                     </tbody>
+
                 </table>
             </div>
         }
         else
         {
             <div class="ventas-vacias">
-                <h5>No hay ventas registradas</h5>
-                <p class="mb-3">
-                    Cuando registres una venta, aparecerá en este listado.
-                </p>
-
-                <a asp-action="Create" class="btn-dorado">
-                    Registrar primera venta
+                <h5>No se encontraron ventas</h5>
+                <p>No hay resultados que coincidan con los filtros seleccionados.</p>
+                <a asp-action="Index" class="btn-secundario">
+                    Limpiar búsqueda
                 </a>
             </div>
         }
 
     </div>
+
 </div>

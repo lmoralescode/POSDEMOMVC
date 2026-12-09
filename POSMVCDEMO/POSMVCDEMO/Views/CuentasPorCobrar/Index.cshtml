@@ -1,0 +1,510 @@
+﻿@model PuntoVenta.Models.ViewModels.CuentaPorCobrarViewModel
+
+@{
+    ViewData["Title"] = "Cuentas por Cobrar";
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
+}
+
+<style>
+    .cxc-page {
+        background: #F7F7F5;
+        min-height: 100vh;
+        padding: 25px 0;
+        color: #242424;
+    }
+
+    .cxc-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .cxc-title {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .cxc-subtitle {
+        color: #777;
+        margin-top: 5px;
+        font-size: 14px;
+    }
+
+    .cxc-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+        padding: 20px;
+        height: 100%;
+        box-shadow: 0 3px 12px rgba(0,0,0,.035);
+    }
+
+        .cxc-card.total {
+            border-left: 4px solid #A88736;
+        }
+
+        .cxc-card.credito {
+            border-left: 4px solid #526D9B;
+        }
+
+        .cxc-card.consignacion {
+            border-left: 4px solid #A88736;
+        }
+
+        .cxc-card.cantidad {
+            border-left: 4px solid #555;
+        }
+
+    .cxc-label {
+        color: #777;
+        font-size: 13px;
+        margin-bottom: 9px;
+    }
+
+    .cxc-amount {
+        font-size: 25px;
+        font-weight: 700;
+        margin: 0;
+        color: #242424;
+    }
+
+    .cxc-section {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 22px;
+    }
+
+    .cxc-section-title {
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .cxc-page .form-control,
+    .cxc-page .form-select {
+        border-color: #dedbd2;
+        border-radius: 7px;
+        min-height: 42px;
+    }
+
+        .cxc-page .form-control:focus,
+        .cxc-page .form-select:focus {
+            border-color: #A88736;
+            box-shadow: 0 0 0 .18rem rgba(168,135,54,.13);
+        }
+
+    .btn-cxc {
+        background: #A88736;
+        border: 1px solid #A88736;
+        color: #fff;
+        border-radius: 7px;
+        padding: 9px 17px;
+        font-weight: 600;
+    }
+
+        .btn-cxc:hover {
+            background: #92742e;
+            border-color: #92742e;
+            color: #fff;
+        }
+
+    .btn-cxc-light {
+        background: #fff;
+        border: 1px solid #A88736;
+        color: #8d702e;
+        border-radius: 7px;
+        padding: 7px 13px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 36px;
+        min-width: 105px;
+        white-space: nowrap;
+        line-height: 1;
+        transition: all .2s ease;
+    }
+
+    /* ALINEACIÓN DE LA COLUMNA ACCIONES */
+    .cxc-actions {
+        text-align: center;
+        vertical-align: middle;
+        white-space: nowrap;
+        min-width: 125px;
+    }
+
+    /* BOTONES DE BUSQUEDA Y FILTROS */
+    .cxc-filter-buttons {
+        display: flex;
+        gap: 8px;
+        width: 100%;
+    }
+
+        .cxc-filter-buttons .btn-cxc {
+            flex: 1;
+            min-width: 0;
+            padding: 9px 8px;
+            white-space: nowrap;
+        }
+
+        .cxc-filter-buttons .btn-cxc-light {
+            flex: 1;
+            min-width: 0;
+            padding: 9px 8px;
+            white-space: nowrap;
+        }
+
+    .cxc-table thead th:last-child {
+        text-align: center;
+    }
+
+        .btn-cxc-light:hover {
+            background: #f8f4e9;
+            color: #72591f;
+            border-color: #92742e;
+        }
+
+        .btn-cxc-light:hover {
+            background: #f8f4e9;
+            color: #72591f;
+        }
+
+    .cxc-table {
+        vertical-align: middle;
+        margin-bottom: 0;
+    }
+
+        .cxc-table thead th {
+            background: #f8f7f3;
+            color: #555;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+            border-bottom: 1px solid #e8e5dc;
+            padding: 13px 10px;
+            white-space: nowrap;
+        }
+
+        .cxc-table tbody td {
+            padding: 13px 10px;
+            border-color: #efede7;
+            font-size: 13px;
+        }
+
+        .cxc-table tbody tr:hover {
+            background: #fcfbf8;
+        }
+
+    .cxc-badge {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 5px 10px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .badge-credito {
+        background: #edf1f8;
+        color: #405d8b;
+    }
+
+    .badge-consignacion {
+        background: #f6f0df;
+        color: #8b6d27;
+    }
+
+    .badge-pendiente {
+        background: #fff0e5;
+        color: #a65d25;
+    }
+
+    .badge-parcial {
+        background: #eaf2fb;
+        color: #416a96;
+    }
+
+    .badge-pagado {
+        background: #e7f4eb;
+        color: #287344;
+    }
+
+    .cxc-empty {
+        padding: 35px 15px;
+        text-align: center;
+        color: #777;
+    }
+
+    @@media (max-width: 767px) {
+        .cxc-page {
+            padding: 15px 0;
+        }
+
+        .cxc-title {
+            font-size: 22px;
+        }
+
+        .cxc-amount {
+            font-size: 21px;
+        }
+
+        .cxc-section {
+            padding: 14px;
+        }
+    }
+</style>
+
+<div class="cxc-page">
+    <div class="container-fluid">
+
+        <div class="cxc-header">
+            <div>
+                <h1 class="cxc-title">Cuentas por Cobrar</h1>
+                <div class="cxc-subtitle">
+                    Control de ventas pendientes de Crédito y Consignación.
+                </div>
+            </div>
+        </div>
+
+        @if (TempData["MensajeExito"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                @TempData["MensajeExito"]
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <!-- TARJETAS DE RESUMEN -->
+        <div class="row g-3">
+
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="cxc-card total">
+                    <div class="cxc-label">Total pendiente por cobrar</div>
+                    <p class="cxc-amount">
+                        RD$ @Model.TotalPendiente.ToString("N2", cultura)
+                    </p>
+                    <small class="text-muted">Crédito + Consignación</small>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="cxc-card credito">
+                    <div class="cxc-label">Crédito pendiente</div>
+                    <p class="cxc-amount">
+                        RD$ @Model.TotalCredito.ToString("N2", cultura)
+                    </p>
+                    <small class="text-muted">Saldo de ventas a crédito</small>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="cxc-card consignacion">
+                    <div class="cxc-label">Consignación pendiente</div>
+                    <p class="cxc-amount">
+                        RD$ @Model.TotalConsignacion.ToString("N2", cultura)
+                    </p>
+                    <small class="text-muted">Saldo de ventas en consignación</small>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="cxc-card cantidad">
+                    <div class="cxc-label">Cuentas pendientes</div>
+                    <p class="cxc-amount">@Model.CantidadCuentas</p>
+                    <small class="text-muted">Cuentas con saldo mayor que cero</small>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FILTROS -->
+        <div class="cxc-section">
+            <div class="cxc-section-title">Buscar y filtrar cuentas</div>
+
+            <form asp-action="Index" method="get">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">Buscar cliente o conduce</label>
+                        <input type="text"
+                               name="buscar"
+                               value="@Model.Buscar"
+                               class="form-control"
+                               placeholder="Nombre del cliente o número de conduce" />
+                    </div>
+
+                    <div class="col-12 col-md-2">
+                        <label class="form-label">Condición</label>
+                        <select name="condicion" class="form-select">
+                            <option value="Todas"
+                                    selected="@(Model.Condicion == "Todas" ? "selected" : null)">
+                                Todas
+                            </option>
+                            <option value="Credito"
+                                    selected="@(Model.Condicion == "Credito" ? "selected" : null)">
+                                Crédito
+                            </option>
+                            <option value="Consignacion"
+                                    selected="@(Model.Condicion == "Consignacion" ? "selected" : null)">
+                                Consignación
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-2">
+                        <label class="form-label">Desde</label>
+                        <input type="date"
+                               name="desde"
+                               value="@(Model.Desde?.ToString("yyyy-MM-dd"))"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-12 col-md-2">
+                        <label class="form-label">Hasta</label>
+                        <input type="date"
+                               name="hasta"
+                               value="@(Model.Hasta?.ToString("yyyy-MM-dd"))"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-12 col-md-2">
+                        <div class="cxc-filter-buttons">
+                            <button type="submit" class="btn-cxc">
+                                Buscar
+                            </button>
+
+                            <a asp-action="Index" class="btn-cxc-light">
+                                Limpiar
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+
+        <!-- TABLA DE CUENTAS -->
+        <div class="cxc-section">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div class="cxc-section-title mb-0">
+                    Cuentas pendientes
+                </div>
+
+                <span class="text-muted small">
+                    @Model.Cuentas.Count cuenta(s) encontradas
+                </span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table cxc-table">
+                    <thead>
+                        <tr>
+                            <th>Conduce</th>
+                            <th>Cliente</th>
+                            <th>Fecha</th>
+                            <th>Condición</th>
+                            <th>Total</th>
+                            <th>Abonado</th>
+                            <th>Saldo pendiente</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model.Cuentas.Any())
+                        {
+                            @foreach (var cuenta in Model.Cuentas)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        @cuenta.NumeroVenta
+                                    </td>
+
+                                    <td>@cuenta.NombreCliente</td>
+
+                                    <td>
+                                        @cuenta.FechaVenta.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        @if (cuenta.CondicionVenta == "Credito")
+                                        {
+                                            <span class="cxc-badge badge-credito">
+                                                Crédito
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="cxc-badge badge-consignacion">
+                                                Consignación
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        RD$ @cuenta.TotalVenta.ToString("N2", cultura)
+                                    </td>
+
+                                    <td class="text-success">
+                                        RD$ @cuenta.TotalAbonado.ToString("N2", cultura)
+                                    </td>
+
+                                    <td class="fw-bold">
+                                        RD$ @cuenta.SaldoPendiente.ToString("N2", cultura)
+                                    </td>
+
+                                    <td>
+                                        @if (cuenta.EstadoCuenta == "Pagado")
+                                        {
+                                            <span class="cxc-badge badge-pagado">Pagado</span>
+                                        }
+                                        else if (cuenta.EstadoCuenta == "Parcial")
+                                        {
+                                            <span class="cxc-badge badge-parcial">Parcial</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="cxc-badge badge-pendiente">Pendiente</span>
+                                        }
+                                    </td>
+
+                                    <td class="cxc-actions">
+                                        <a asp-action="Details"
+                                           asp-route-id="@cuenta.VentaId"
+                                           class="btn-cxc-light">
+                                            <i class="bi bi-eye me-1"></i>
+                                            Ver cuenta
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="9">
+                                    <div class="cxc-empty">
+                                        <strong>No se encontraron cuentas.</strong>
+                                        <div class="small mt-1">
+                                            No hay ventas pendientes con los filtros seleccionados.
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>

@@ -129,6 +129,12 @@
                     </div>
 
                     <div class="col-md-6">
+                        <label asp-for="RNC" class="form-label">RNC</label>
+                        <input asp-for="RNC" class="form-control" placeholder="Ingrese el RNC" />
+                        <span asp-validation-for="RNC" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
                         <label asp-for="Telefono" class="form-label">Teléfono</label>
                         <input asp-for="Telefono" class="form-control" placeholder="809-000-0000" />
                         <span asp-validation-for="Telefono" class="text-danger"></span>

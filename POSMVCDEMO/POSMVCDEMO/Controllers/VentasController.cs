@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using PuntoVenta.Data;
@@ -16,13 +17,56 @@ public class VentasController : Controller
         _context = context;
     }
 
-    // HISTORIAL DE VENTAS
-    public async Task<IActionResult> Index()
+    // HISTORIAL DE VENTAS CON BÚSQUEDA Y FILTROS
+    public async Task<IActionResult> Index(
+        string? buscar,
+        DateTime? desde,
+        DateTime? hasta,
+        string? condicion)
     {
-        var ventas = await _context.Ventas
+        var consulta = _context.Ventas
             .Include(v => v.Cliente)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(buscar))
+        {
+            buscar = buscar.Trim();
+
+            consulta = consulta.Where(v =>
+                v.NumeroVenta.Contains(buscar) ||
+                (v.Cliente != null &&
+                 v.Cliente.Nombre.Contains(buscar))
+            );
+        }
+
+        if (desde.HasValue)
+        {
+            consulta = consulta.Where(v =>
+                v.FechaVenta >= desde.Value.Date);
+        }
+
+        if (hasta.HasValue)
+        {
+            var fechaLimite = hasta.Value.Date.AddDays(1);
+
+            consulta = consulta.Where(v =>
+                v.FechaVenta < fechaLimite);
+        }
+
+        if (!string.IsNullOrWhiteSpace(condicion))
+        {
+            consulta = consulta.Where(v =>
+                v.CondicionVenta == condicion);
+        }
+
+        var ventas = await consulta
             .OrderByDescending(v => v.FechaVenta)
             .ToListAsync();
+
+        ViewBag.Buscar = buscar;
+        ViewBag.Desde = desde?.ToString("yyyy-MM-dd");
+        ViewBag.Hasta = hasta?.ToString("yyyy-MM-dd");
+        ViewBag.Condicion = condicion;
 
         return View(ventas);
     }
@@ -96,6 +140,60 @@ public class VentasController : Controller
                 nameof(model.CondicionVenta),
                 "Seleccione una condición de venta válida."
             );
+        }
+
+        // VALIDAR PLAZO Y FECHA DE VENCIMIENTO
+        DateTime fechaVenta = DateTime.Now;
+        DateTime? fechaVencimiento = null;
+
+        if (model.CondicionVenta == "Credito")
+        {
+            int[] plazosPermitidos = { 30, 45, 60 };
+
+            if (!model.PlazoCreditoDias.HasValue ||
+                !plazosPermitidos.Contains(model.PlazoCreditoDias.Value))
+            {
+                ModelState.AddModelError(
+                    nameof(model.PlazoCreditoDias),
+                    "Seleccione un plazo de crédito válido: 30, 45 o 60 días."
+                );
+            }
+            else
+            {
+                fechaVencimiento = fechaVenta.Date.AddDays(
+                    model.PlazoCreditoDias.Value
+                );
+            }
+
+            model.FechaVencimiento = null;
+        }
+        else if (model.CondicionVenta == "Consignacion")
+        {
+            model.PlazoCreditoDias = null;
+
+            if (!model.FechaVencimiento.HasValue)
+            {
+                ModelState.AddModelError(
+                    nameof(model.FechaVencimiento),
+                    "Debe seleccionar la fecha de vencimiento de la consignación."
+                );
+            }
+            else if (model.FechaVencimiento.Value.Date < fechaVenta.Date)
+            {
+                ModelState.AddModelError(
+                    nameof(model.FechaVencimiento),
+                    "La fecha de vencimiento no puede ser anterior a la fecha de venta."
+                );
+            }
+            else
+            {
+                fechaVencimiento = model.FechaVencimiento.Value.Date;
+            }
+        }
+        else
+        {
+            model.PlazoCreditoDias = null;
+            model.FechaVencimiento = null;
         }
 
         // VALIDAR DETALLES
@@ -218,13 +316,15 @@ public class VentasController : Controller
                     Guid.NewGuid().ToString("N")[..4].ToUpper(),
 
                 ClienteId = model.ClienteId,
-                FechaVenta = DateTime.Now,
+                FechaVenta = fechaVenta,
+                FechaVencimiento = fechaVencimiento,
                 Subtotal = subtotal,
                 PorcentajeItbis = porcentajeItbis,
                 MontoItbis = montoItbis,
                 Total = total,
                 MetodoPago = model.MetodoPago,
                 CondicionVenta = model.CondicionVenta,
+                PlazoCreditoDias = model.PlazoCreditoDias,
                 Observacion = model.Observacion,
                 Estado = "Completada"
             };

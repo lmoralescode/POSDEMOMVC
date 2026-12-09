@@ -1,0 +1,630 @@
+﻿@model PuntoVenta.Models.ViewModels.VencimientoViewModel
+
+@{
+    ViewData["Title"] = "Vencimientos";
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
+}
+
+<style>
+    .ven-container {
+        background: #F7F7F5;
+        min-height: 100vh;
+        padding: 25px;
+        color: #252525;
+    }
+
+    .ven-header {
+        background: white;
+        border: 1px solid #E8E5DC;
+        border-left: 4px solid #A88736;
+        border-radius: 10px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
+
+    .ven-subtitulo {
+        color: #987526;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+    }
+
+    .ven-titulo {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 7px 0;
+    }
+
+    .ven-descripcion {
+        color: #888;
+        margin-bottom: 0;
+        font-size: 14px;
+    }
+
+    .ven-card {
+        background: white;
+        border: 1px solid #E8E5DC;
+        border-radius: 10px;
+        padding: 20px;
+        height: 100%;
+    }
+
+    .ven-card-label {
+        color: #777;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 9px;
+    }
+
+    .ven-card-valor {
+        font-size: 25px;
+        font-weight: 800;
+        color: #252525;
+        margin-bottom: 5px;
+    }
+
+    .ven-card-detalle {
+        color: #999;
+        font-size: 12px;
+    }
+
+    .ven-card-icono {
+        width: 42px;
+        height: 42px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #F7F3E8;
+        color: #A88736;
+        font-size: 19px;
+    }
+
+    .ven-panel {
+        background: white;
+        border: 1px solid #E8E5DC;
+        border-radius: 10px;
+        padding: 22px;
+        margin-bottom: 20px;
+    }
+
+    .ven-panel-titulo {
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .ven-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #555;
+        margin-bottom: 6px;
+    }
+
+    .ven-container .form-control,
+    .ven-container .form-select {
+        border-color: #DEDCD5;
+        border-radius: 6px;
+        padding: 9px 11px;
+        font-size: 13px;
+    }
+
+        .ven-container .form-control:focus,
+        .ven-container .form-select:focus {
+            border-color: #A88736;
+            box-shadow: 0 0 0 .2rem rgba(168,135,54,.12);
+        }
+
+    .ven-btn {
+        background: #A88736;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 9px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+        .ven-btn:hover {
+            background: #896B27;
+            color: white;
+        }
+
+    .ven-btn-secundario {
+        background: white;
+        color: #555;
+        border: 1px solid #D8D8D8;
+        border-radius: 6px;
+        padding: 9px 15px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .ven-btn-secundario:hover {
+            background: #F3F3F3;
+            color: #222;
+        }
+
+    .ven-tabla {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .ven-tabla th {
+            background: #F8F7F3;
+            color: #777;
+            padding: 13px 12px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            white-space: nowrap;
+        }
+
+        .ven-tabla td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #EEEEEE;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        .ven-tabla tbody tr:hover {
+            background: #FCFBF8;
+        }
+
+    .ven-badge {
+        display: inline-block;
+        padding: 6px 9px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .ven-vencida {
+        background: #FCE8E6;
+        color: #B42318;
+    }
+
+    .ven-proxima {
+        background: #FFF3D6;
+        color: #946200;
+    }
+
+    .ven-pendiente {
+        background: #EAF0F7;
+        color: #315B82;
+    }
+
+    .ven-pagada {
+        background: #E5F4EA;
+        color: #247344;
+    }
+
+    .ven-condicion {
+        color: #806326;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    .ven-acciones {
+        display: flex;
+        justify-content: center;
+    }
+
+    .ven-tabla-responsive {
+        overflow-x: auto;
+    }
+
+    .ven-vacio {
+        text-align: center;
+        padding: 45px 15px;
+        color: #888;
+    }
+
+        .ven-vacio i {
+            font-size: 35px;
+            color: #C7B78E;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+    @@media (max-width: 576px) {
+        .ven-container {
+            padding: 14px;
+        }
+
+        .ven-header,
+        .ven-panel {
+            padding: 16px;
+        }
+
+        .ven-titulo {
+            font-size: 22px;
+        }
+
+        .ven-card-valor {
+            font-size: 21px;
+        }
+    }
+</style>
+
+<div class="ven-container">
+
+    <!-- ENCABEZADO -->
+    <div class="ven-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+                <div class="ven-subtitulo">
+                            GESTIÓN COMERCIAL
+                </div>
+
+                <h2 class="ven-titulo">Control de vencimientos</h2>
+
+                <p class="ven-descripcion">
+                    Seguimiento de cuentas a crédito y consignaciones pendientes de pago.
+                </p>
+            </div>
+
+            <a asp-controller="CuentasPorCobrar"
+               asp-action="Index"
+               class="ven-btn-secundario">
+                <i class="bi bi-wallet2 me-1"></i>
+                Cuentas por cobrar
+            </a>
+
+        </div>
+    </div>
+
+    <!-- INDICADORES -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6 col-xl-3">
+            <div class="ven-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="ven-card-label">Saldo pendiente</div>
+                        <div class="ven-card-valor">
+                            @Model.TotalPendiente.ToString("C2", cultura)
+                        </div>
+                        <div class="ven-card-detalle">
+                            Total de las cuentas mostradas
+                        </div>
+                    </div>
+
+                    <div class="ven-card-icono">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="ven-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="ven-card-label">Saldo vencido</div>
+                        <div class="ven-card-valor text-danger">
+                            @Model.TotalVencido.ToString("C2", cultura)
+                        </div>
+                        <div class="ven-card-detalle">
+                            @Model.CantidadVencidas cuentas vencidas
+                        </div>
+                    </div>
+
+                    <div class="ven-card-icono"
+                         style="background:#FCE8E6;color:#B42318;">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="ven-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="ven-card-label">Próximas a vencer</div>
+                        <div class="ven-card-valor" style="color:#946200;">
+                            @Model.TotalProximoVencer.ToString("C2", cultura)
+                        </div>
+                        <div class="ven-card-detalle">
+                            @Model.CantidadProximas cuentas próximas
+                        </div>
+                    </div>
+
+                    <div class="ven-card-icono"
+                         style="background:#FFF3D6;color:#946200;">
+                        <i class="bi bi-calendar-event"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="ven-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="ven-card-label">Cuentas pagadas</div>
+                        <div class="ven-card-valor text-success">
+                            @Model.CantidadPagadas
+                        </div>
+                        <div class="ven-card-detalle">
+                            Cuentas saldadas completamente
+                        </div>
+                    </div>
+
+                    <div class="ven-card-icono"
+                         style="background:#E5F4EA;color:#247344;">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FILTROS -->
+    <div class="ven-panel">
+
+        <h5 class="ven-panel-titulo">
+            <i class="bi bi-funnel me-2" style="color:#A88736;"></i>
+            Buscar y filtrar vencimientos
+        </h5>
+
+        <form asp-action="Index" method="get">
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-lg-3 col-md-6">
+                    <label class="ven-label">Buscar</label>
+                    <input type="text"
+                           name="buscar"
+                           value="@Model.Buscar"
+                           class="form-control"
+                           placeholder="Conduce o cliente..." />
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <label class="ven-label">Condición</label>
+                    <select name="condicion" class="form-select">
+                        <option value="Todas"
+                                selected="@(Model.Condicion == "Todas")">
+                            Todas
+                        </option>
+
+                        <option value="Credito"
+                                selected="@(Model.Condicion == "Credito")">
+                            Crédito
+                        </option>
+
+                        <option value="Consignacion"
+                                selected="@(Model.Condicion == "Consignacion")">
+                            Consignación
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <label class="ven-label">Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="Todos"
+                                selected="@(Model.Estado == "Todos")">
+                            Todos
+                        </option>
+
+                        <option value="Vencida"
+                                selected="@(Model.Estado == "Vencida")">
+                            Vencidas
+                        </option>
+
+                        <option value="Próxima a vencer"
+                                selected="@(Model.Estado == "Próxima a vencer")">
+                            Próximas
+                        </option>
+
+                        <option value="Pendiente"
+                                selected="@(Model.Estado == "Pendiente")">
+                            Pendientes
+                        </option>
+
+                        <option value="Pagada"
+                                selected="@(Model.Estado == "Pagada")">
+                            Pagadas
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <label class="ven-label">Desde</label>
+                    <input type="date"
+                           name="desde"
+                           value="@Model.Desde?.ToString("yyyy-MM-dd")"
+                           class="form-control" />
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <label class="ven-label">Hasta</label>
+                    <input type="date"
+                           name="hasta"
+                           value="@Model.Hasta?.ToString("yyyy-MM-dd")"
+                           class="form-control" />
+                </div>
+
+                <div class="col-lg-1 col-md-6">
+                    <button type="submit" class="ven-btn w-100">
+                        <i class="bi bi-search me-1"></i>
+                        Buscar
+                    </button>
+                </div>
+
+                <div class="col-12">
+                    <a asp-action="Index"
+                       class="ven-btn-secundario">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        Limpiar filtros
+                    </a>
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+
+    <!-- TABLA DE VENCIMIENTOS -->
+    <div class="ven-panel">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+            <h5 class="ven-panel-titulo mb-0">
+                <i class="bi bi-calendar3 me-2" style="color:#A88736;"></i>
+                Detalle de vencimientos
+            </h5>
+
+            <span class="text-muted small">
+                @Model.Vencimientos.Count registros
+            </span>
+
+        </div>
+
+        <div class="ven-tabla-responsive">
+
+            <table class="ven-tabla">
+
+                <thead>
+                    <tr>
+                        <th>Conduce</th>
+                        <th>Cliente</th>
+                        <th>Condición</th>
+                        <th>Fecha venta</th>
+                        <th>Vencimiento</th>
+                        <th>Total</th>
+                        <th>Abonado</th>
+                        <th>Saldo</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acción</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.Vencimientos.Any())
+                    {
+                        @foreach (var item in Model.Vencimientos)
+                        {
+                            var claseEstado = item.Estado switch
+                            {
+                                "Vencida" => "ven-vencida",
+                                "Próxima a vencer" => "ven-proxima",
+                                "Pagada" => "ven-pagada",
+                                _ => "ven-pendiente"
+                            };
+
+                            <tr>
+                                <td>
+                                    <strong>@item.NumeroVenta</strong>
+                                </td>
+
+                                <td>
+                                    @item.NombreCliente
+                                </td>
+
+                                <td>
+                                    <span class="ven-condicion">
+                                        @item.CondicionVenta
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @item.FechaVenta.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td>
+                                    @item.FechaVencimiento?.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td>
+                                    @item.TotalVenta.ToString("C2", cultura)
+                                </td>
+
+                                <td class="text-success">
+                                    @item.TotalAbonado.ToString("C2", cultura)
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        @item.SaldoPendiente.ToString("C2", cultura)
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <span class="ven-badge @claseEstado">
+                                        @item.Estado
+                                    </span>
+
+                                    @if (item.Estado == "Vencida" &&
+                                         item.DiasRestantes.HasValue)
+                                    {
+                                        <div class="small text-danger mt-1">
+                                            @Math.Abs(item.DiasRestantes.Value) días de atraso
+                                        </div>
+                                    }
+                                    else if (item.Estado == "Próxima a vencer" &&
+                                             item.DiasRestantes.HasValue)
+                                    {
+                                        <div class="small text-muted mt-1">
+                                            En @item.DiasRestantes días
+                                        </div>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="ven-acciones">
+                                        <a asp-controller="CuentasPorCobrar"
+                                           asp-action="Details"
+                                           asp-route-id="@item.VentaId"
+                                           class="ven-btn">
+                                            <i class="bi bi-eye"></i>
+                                            Ver cuenta
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="10">
+                                <div class="ven-vacio">
+                                    <i class="bi bi-calendar-check"></i>
+
+                                    <strong>No hay vencimientos para mostrar.</strong>
+
+                                    <p class="mb-0 mt-2">
+                                        Prueba cambiando los filtros de búsqueda.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace PuntoVenta.Models.ViewModels;
@@ -13,6 +14,12 @@ public class VentaViewModel
 
     [Required(ErrorMessage = "Debe seleccionar una condición de venta.")]
     public string CondicionVenta { get; set; } = string.Empty;
+
+    public int? PlazoCreditoDias { get; set; }
+
+    // FECHA MANUAL PARA VENTAS EN CONSIGNACIÓN
+    [DataType(DataType.Date)]
+    public DateTime? FechaVencimiento { get; set; }
 
     [StringLength(250)]
     public string? Observacion { get; set; }

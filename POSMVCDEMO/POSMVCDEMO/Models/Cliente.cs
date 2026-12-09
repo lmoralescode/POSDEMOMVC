@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PuntoVenta.Models;
@@ -17,6 +18,9 @@ public class Cliente
 
     [StringLength(20)]
     public string? Cedula { get; set; }
+
+    [StringLength(20)]
+    public string? RNC { get; set; }
 
     [StringLength(20)]
     public string? Telefono { get; set; }

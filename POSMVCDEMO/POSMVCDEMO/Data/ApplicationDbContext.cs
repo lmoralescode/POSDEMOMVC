@@ -13,10 +13,16 @@ public class ApplicationDbContext : DbContext
     }
 
     public DbSet<Cliente> Clientes { get; set; }
+
     public DbSet<Productos> Productos { get; set; }
+
     public DbSet<MovimientoInventario> MovimientosInventario { get; set; }
+
     public DbSet<Ventas> Ventas { get; set; }
+
     public DbSet<DetalleVentas> DetallesVenta { get; set; }
+
+    public DbSet<AbonoVenta> AbonosVenta { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -72,6 +78,26 @@ public class ApplicationDbContext : DbContext
             .HasOne(d => d.Producto)
             .WithMany()
             .HasForeignKey(d => d.ProductoId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // CONFIGURACIÓN DE ABONOS
+        modelBuilder.Entity<AbonoVenta>()
+            .ToTable("AbonosVenta");
+
+        modelBuilder.Entity<AbonoVenta>()
+            .HasKey(a => a.Id);
+
+        modelBuilder.Entity<AbonoVenta>()
+            .HasIndex(a => a.NumeroRecibo)
+            .IsUnique();
+
+        modelBuilder.Entity<AbonoVenta>()
+            .HasIndex(a => a.VentaId);
+
+        modelBuilder.Entity<AbonoVenta>()
+            .HasOne(a => a.Venta)
+            .WithMany(v => v.Abonos)
+            .HasForeignKey(a => a.VentaId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

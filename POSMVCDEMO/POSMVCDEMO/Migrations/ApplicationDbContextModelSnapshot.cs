@@ -17,6 +17,45 @@ namespace POSMVCDEMO.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.0");
 
+            modelBuilder.Entity("PuntoVenta.Models.AbonoVenta", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("FechaAbono")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MetodoPago")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Monto")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NumeroRecibo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Observacion")
+                        .HasMaxLength(250)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VentaId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NumeroRecibo")
+                        .IsUnique();
+
+                    b.HasIndex("VentaId");
+
+                    b.ToTable("AbonosVenta", (string)null);
+                });
+
             modelBuilder.Entity("PuntoVenta.Models.Cliente", b =>
                 {
                     b.Property<int>("Id")
@@ -49,6 +88,10 @@ namespace POSMVCDEMO.Migrations
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RNC")
+                        .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Telefono")
@@ -193,6 +236,9 @@ namespace POSMVCDEMO.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("FechaVencimiento")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("FechaVenta")
                         .HasColumnType("TEXT");
 
@@ -213,6 +259,9 @@ namespace POSMVCDEMO.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("PlazoCreditoDias")
+                        .HasColumnType("INTEGER");
+
                     b.Property<decimal>("PorcentajeItbis")
                         .HasColumnType("TEXT");
 
@@ -230,6 +279,17 @@ namespace POSMVCDEMO.Migrations
                         .IsUnique();
 
                     b.ToTable("Ventas", (string)null);
+                });
+
+            modelBuilder.Entity("PuntoVenta.Models.AbonoVenta", b =>
+                {
+                    b.HasOne("PuntoVenta.Models.Ventas", "Venta")
+                        .WithMany("Abonos")
+                        .HasForeignKey("VentaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Venta");
                 });
 
             modelBuilder.Entity("PuntoVenta.Models.DetalleVentas", b =>
@@ -275,6 +335,8 @@ namespace POSMVCDEMO.Migrations
 
             modelBuilder.Entity("PuntoVenta.Models.Ventas", b =>
                 {
+                    b.Navigation("Abonos");
+
                     b.Navigation("Detalles");
                 });
 #pragma warning restore 612, 618

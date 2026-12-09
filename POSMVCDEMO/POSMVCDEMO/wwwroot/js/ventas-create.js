@@ -236,4 +236,53 @@ if (
         }
 
     });
+
+    // Controlar los campos según la condición de venta.
+    const condicionVenta = document.getElementById("CondicionVenta");
+
+    const contenedorPlazo = document.getElementById("contenedorPlazoCredito");
+    const plazoCredito = document.getElementById("PlazoCreditoDias");
+
+    const contenedorFecha = document.getElementById("contenedorFechaVencimiento");
+    const fechaVencimiento = document.getElementById("FechaVencimiento");
+
+    if (condicionVenta instanceof HTMLSelectElement) {
+
+        const actualizarCamposVencimiento = () => {
+
+            const esCredito = condicionVenta.value === "Credito";
+            const esConsignacion = condicionVenta.value === "Consignacion";
+
+            // Crédito: mostrar plazo de 30, 45 o 60 días.
+            if (
+                contenedorPlazo instanceof HTMLElement &&
+                plazoCredito instanceof HTMLSelectElement
+            ) {
+                contenedorPlazo.style.display = esCredito ? "block" : "none";
+                plazoCredito.required = esCredito;
+
+                if (!esCredito) {
+                    plazoCredito.value = "";
+                }
+            }
+
+            // Consignación: mostrar fecha de vencimiento manual.
+            if (
+                contenedorFecha instanceof HTMLElement &&
+                fechaVencimiento instanceof HTMLInputElement
+            ) {
+                contenedorFecha.style.display = esConsignacion ? "block" : "none";
+                fechaVencimiento.required = esConsignacion;
+
+                if (!esConsignacion) {
+                    fechaVencimiento.value = "";
+                }
+            }
+        };
+
+        condicionVenta.addEventListener("change", actualizarCamposVencimiento);
+
+        // Ejecutar al cargar la pantalla.
+        actualizarCamposVencimiento();
+    }
 }
