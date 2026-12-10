@@ -32,8 +32,30 @@ public class VencimientosController : Controller
             : estado;
 
         var hoy = DateTime.Today;
-        var limiteProximo = hoy.AddDays(7);
 
+        // RECUPERAR FECHAS DE VENTAS ANTIGUAS A CRÉDITO
+        var ventasCreditoSinFecha = await _context.Ventas
+            .Where(v =>
+                v.CondicionVenta == "Credito" &&
+                v.FechaVencimiento == null &&
+                (v.PlazoCreditoDias == 30 ||
+                 v.PlazoCreditoDias == 45 ||
+                 v.PlazoCreditoDias == 60))
+            .ToListAsync();
+
+        foreach (var venta in ventasCreditoSinFecha)
+        {
+            venta.FechaVencimiento = venta.FechaVenta.Date.AddDays(
+                venta.PlazoCreditoDias!.Value
+            );
+        }
+
+        if (ventasCreditoSinFecha.Any())
+        {
+            await _context.SaveChangesAsync();
+        }
+
+        // CONSULTA DE VENCIMIENTOS
         var consulta = _context.Ventas
             .AsNoTracking()
             .Include(v => v.Cliente)
@@ -172,5 +194,91 @@ public class VencimientosController : Controller
         };
 
         return View(model);
+    }
+
+    // MOSTRAR FORMULARIO PARA ACTUALIZAR VENCIMIENTO
+    [HttpGet]
+    public async Task<IActionResult> Actualizar(int id)
+    {
+        var venta = await _context.Ventas
+            .Include(v => v.Cliente)
+            .FirstOrDefaultAsync(v => v.Id == id);
+
+        if (venta == null)
+        {
+            return NotFound();
+        }
+
+        if (venta.CondicionVenta != "Credito" &&
+            venta.CondicionVenta != "Consignacion")
+        {
+            return BadRequest("Esta venta no requiere fecha de vencimiento.");
+        }
+
+        var model = new ActualizarVencimientoViewModel
+        {
+            VentaId = venta.Id,
+            NumeroVenta = venta.NumeroVenta,
+            NombreCliente = venta.Cliente?.NombreCompleto ?? "Cliente",
+            FechaVenta = venta.FechaVenta,
+            FechaVencimiento = venta.FechaVencimiento
+        };
+
+        return View(model);
+    }
+
+    // GUARDAR FECHA DE VENCIMIENTO
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Actualizar(
+        ActualizarVencimientoViewModel model)
+    {
+        var venta = await _context.Ventas
+            .FirstOrDefaultAsync(v => v.Id == model.VentaId);
+
+        if (venta == null)
+        {
+            return NotFound();
+        }
+
+        if (venta.CondicionVenta != "Credito" &&
+            venta.CondicionVenta != "Consignacion")
+        {
+            return BadRequest("Esta venta no requiere fecha de vencimiento.");
+        }
+
+        if (model.FechaVencimiento.HasValue &&
+            model.FechaVencimiento.Value.Date < venta.FechaVenta.Date)
+        {
+            ModelState.AddModelError(
+                nameof(model.FechaVencimiento),
+                "La fecha de vencimiento no puede ser anterior a la fecha de venta."
+            );
+        }
+
+        if (!ModelState.IsValid)
+        {
+            var cliente = await _context.Ventas
+                .Where(v => v.Id == model.VentaId)
+                .Select(v => v.Cliente != null
+                    ? v.Cliente.NombreCompleto
+                    : "Cliente")
+                .FirstOrDefaultAsync();
+
+            model.NumeroVenta = venta.NumeroVenta;
+            model.NombreCliente = cliente ?? "Cliente";
+            model.FechaVenta = venta.FechaVenta;
+
+            return View(model);
+        }
+
+        venta.FechaVencimiento = model.FechaVencimiento!.Value.Date;
+
+        await _context.SaveChangesAsync();
+
+        TempData["MensajeExito"] =
+            "La fecha de vencimiento se actualizó correctamente.";
+
+        return RedirectToAction(nameof(Index));
     }
 }

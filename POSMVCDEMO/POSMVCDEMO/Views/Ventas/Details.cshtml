@@ -554,6 +554,7 @@
                     </span>
                 </div>
 
+
                 @if (Model.CondicionVenta == "Credito" &&
                      Model.PlazoCreditoDias.HasValue)
                 {
@@ -562,6 +563,24 @@
                         @Model.PlazoCreditoDias días
                     </div>
                 }
+
+                @if (Model.CondicionVenta == "Credito" ||
+                     Model.CondicionVenta == "Consignacion")
+                {
+                    <div class="dato-label mt-2">Fecha de vencimiento</div>
+
+                    <div class="dato-valor">
+                        @if (Model.FechaVencimiento.HasValue)
+                        {
+                            @Model.FechaVencimiento.Value.ToString("dd/MM/yyyy")
+                        }
+                        else
+                        {
+                            <span class="text-danger">No registrada</span>
+                        }
+                    </div>
+                }
+
             </div>
 
             <div class="informacion-bloque">

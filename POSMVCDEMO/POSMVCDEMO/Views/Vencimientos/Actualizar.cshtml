@@ -1,0 +1,168 @@
+﻿@model PuntoVenta.Models.ViewModels.ActualizarVencimientoViewModel
+
+@{
+    ViewData["Title"] = "Actualizar vencimiento";
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
+}
+
+<style>
+    .vencimiento-page {
+        color: #242424;
+    }
+
+    .vencimiento-header {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-left: 4px solid #a88736;
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
+
+    .vencimiento-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.035);
+    }
+
+    .dato-label {
+        color: #777;
+        font-size: .82rem;
+        margin-bottom: 5px;
+    }
+
+    .dato-valor {
+        font-weight: 600;
+        color: #242424;
+    }
+
+    .form-control {
+        border: 1px solid #ddd8ca;
+        border-radius: 8px;
+        padding: 11px 12px;
+    }
+
+        .form-control:focus {
+            border-color: #a88736;
+            box-shadow: 0 0 0 .2rem rgba(168,135,54,.15);
+        }
+
+    .btn-oro {
+        background: #a88736;
+        color: #fff;
+        border: 1px solid #a88736;
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-weight: 600;
+    }
+
+        .btn-oro:hover {
+            background: #8e702b;
+            color: #fff;
+        }
+
+    .btn-volver {
+        background: #fff;
+        color: #444;
+        border: 1px solid #ddd8ca;
+        border-radius: 8px;
+        padding: 10px 20px;
+        text-decoration: none;
+    }
+
+        .btn-volver:hover {
+            background: #f7f6f2;
+            color: #242424;
+        }
+</style>
+
+<div class="container-fluid vencimiento-page">
+
+    <div class="vencimiento-header">
+        <h4 class="mb-1">Actualizar fecha de vencimiento</h4>
+        <div class="text-muted">
+            Asigna o corrige la fecha de vencimiento de esta cuenta.
+        </div>
+    </div>
+
+    <div class="vencimiento-card">
+
+        <h5 class="mb-4">Información de la venta</h5>
+
+        <div class="row g-4 mb-4">
+
+            <div class="col-md-4">
+                <div class="dato-label">Número de conduce</div>
+                <div class="dato-valor">@Model.NumeroVenta</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="dato-label">Cliente</div>
+                <div class="dato-valor">@Model.NombreCliente</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="dato-label">Fecha de venta</div>
+                <div class="dato-valor">
+                    @Model.FechaVenta.ToString("dd/MM/yyyy")
+                </div>
+            </div>
+
+        </div>
+
+        <hr class="mb-4" />
+
+        <form asp-action="Actualizar" method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="VentaId" />
+
+            <div class="row">
+
+                <div class="col-md-6 col-lg-5">
+
+                    <label asp-for="FechaVencimiento" class="form-label fw-semibold">
+                        Fecha de vencimiento
+                    </label>
+
+                    <input asp-for="FechaVencimiento"
+                           type="date"
+                           class="form-control" />
+
+                    <span asp-validation-for="FechaVencimiento"
+                          class="text-danger small"></span>
+
+                    <div class="form-text">
+                        La fecha no puede ser anterior a la fecha de venta.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+
+                <button type="submit" class="btn btn-oro">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Guardar fecha
+                </button>
+
+                <a asp-action="Index" class="btn-volver">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Volver
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
