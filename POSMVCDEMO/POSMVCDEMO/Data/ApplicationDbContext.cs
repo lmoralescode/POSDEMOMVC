@@ -31,6 +31,10 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<DetalleCompra> DetallesCompra { get; set; }
 
+    public DbSet<CuentaPorPagar> CuentasPorPagar { get; set; }
+
+    public DbSet<AbonoCuentaPorPagar> AbonosCuentasPorPagar { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -44,6 +48,10 @@ public class ApplicationDbContext : DbContext
 
         modelBuilder.Entity<Cliente>()
             .HasIndex(c => c.Cedula)
+            .IsUnique();
+
+        modelBuilder.Entity<Cliente>()
+            .HasIndex(c => c.CodigoCliente)
             .IsUnique();
 
         // CONFIGURACIÓN DE PRODUCTOS
@@ -114,6 +122,10 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Proveedor>()
             .HasKey(p => p.Id);
 
+        modelBuilder.Entity<Proveedor>()
+            .HasIndex(p => p.CodigoProveedor)
+            .IsUnique();
+
         // CONFIGURACIÓN DE COMPRAS
         modelBuilder.Entity<Compra>()
             .ToTable("Compras");
@@ -135,6 +147,13 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<DetalleCompra>()
             .ToTable("DetallesCompra");
 
+        // RELACIÓN ENTRE COMPRAS Y MOVIMIENTOS DE INVENTARIO
+        modelBuilder.Entity<MovimientoInventario>()
+            .HasOne(m => m.Compra)
+            .WithMany(c => c.MovimientosInventario)
+            .HasForeignKey(m => m.CompraId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         modelBuilder.Entity<DetalleCompra>()
             .HasKey(d => d.Id);
 
@@ -148,6 +167,27 @@ public class ApplicationDbContext : DbContext
             .HasOne(d => d.Producto)
             .WithMany()
             .HasForeignKey(d => d.ProductoId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // COMPRA - CUENTA POR PAGAR (UNO A UNO)
+        modelBuilder.Entity<Compra>()
+            .HasOne(c => c.CuentaPorPagar)
+            .WithOne(cp => cp.Compra)
+            .HasForeignKey<CuentaPorPagar>(cp => cp.CompraId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // CUENTA POR PAGAR - PROVEEDOR
+        modelBuilder.Entity<CuentaPorPagar>()
+            .HasOne(cp => cp.Proveedor)
+            .WithMany()
+            .HasForeignKey(cp => cp.ProveedorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // CUENTA POR PAGAR - ABONOS
+        modelBuilder.Entity<AbonoCuentaPorPagar>()
+            .HasOne(a => a.CuentaPorPagar)
+            .WithMany(cp => cp.Abonos)
+            .HasForeignKey(a => a.CuentaPorPagarId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

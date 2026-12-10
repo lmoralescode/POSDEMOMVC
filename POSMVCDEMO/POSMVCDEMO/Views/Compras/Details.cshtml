@@ -1,0 +1,268 @@
+﻿@model PuntoVenta.Models.Compra
+
+@{
+    ViewData["Title"] = "Detalle de compra";
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
+}
+
+<style>
+    .detalle-page {
+        color: #242424;
+    }
+
+    .detalle-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .detalle-header h2 {
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .detalle-subtitle {
+        color: #777;
+        margin-top: 5px;
+    }
+
+    .detalle-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 20px;
+    }
+
+    .detalle-card h5 {
+        font-weight: 700;
+        margin-bottom: 18px;
+        color: #242424;
+    }
+
+    .dato-label {
+        color: #777;
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+
+    .dato-valor {
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .texto-dorado {
+        color: #a88736;
+    }
+
+    .tabla-detalle th {
+        background: #f8f7f3;
+        white-space: nowrap;
+    }
+
+    .total-box {
+        max-width: 350px;
+        margin-left: auto;
+    }
+
+    .total-linea {
+        display: flex;
+        justify-content: space-between;
+        padding: 7px 0;
+    }
+
+    .total-final {
+        border-top: 1px solid #e8e5dc;
+        margin-top: 8px;
+        padding-top: 12px;
+        font-size: 20px;
+        font-weight: 700;
+        color: #a88736;
+    }
+
+    .btn-dorado {
+        background: #a88736;
+        color: white;
+        border: none;
+    }
+
+    .btn-dorado:hover {
+        background: #92732c;
+        color: white;
+    }
+</style>
+
+<div class="container-fluid detalle-page">
+
+    <div class="detalle-header">
+        <div>
+            <h2>Detalle de compra</h2>
+            <div class="detalle-subtitle">
+                Información completa de la compra registrada.
+            </div>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Volver a compras
+        </a>
+    </div>
+
+    <div class="detalle-card">
+        <h5>Información general</h5>
+
+        <div class="row">
+            <div class="col-md-3">
+                <div class="dato-label">Número de compra</div>
+                <div class="dato-valor texto-dorado">
+                    @Model.NumeroCompra
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="dato-label">Número de documento</div>
+                <div class="dato-valor">
+                    @(string.IsNullOrWhiteSpace(Model.NumeroDocumento)
+                        ? "No especificado"
+                        : Model.NumeroDocumento)
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="dato-label">Fecha de compra</div>
+                <div class="dato-valor">
+                    @Model.FechaCompra.ToString("dd/MM/yyyy")
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="dato-label">Estado</div>
+                <div class="dato-valor">
+                    @Model.Estado
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="dato-label">Proveedor</div>
+                <div class="dato-valor">
+                    @(Model.Proveedor?.Nombre ?? "No disponible")
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="dato-label">Condición de pago</div>
+                <div class="dato-valor">
+                    @(Model.CondicionPago == "Credito" ? "Crédito" : "Contado")
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="dato-label">Fecha de vencimiento</div>
+                <div class="dato-valor">
+                    @(Model.FechaVencimiento.HasValue
+                        ? Model.FechaVencimiento.Value.ToString("dd/MM/yyyy")
+                        : "No aplica")
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="detalle-card">
+        <h5>Productos de la compra</h5>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle tabla-detalle">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th class="text-end">Cantidad</th>
+                        <th class="text-end">Precio unitario</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Detalles != null && Model.Detalles.Any())
+                    {
+                        @foreach (var detalle in Model.Detalles)
+                        {
+                            <tr>
+                                <td>
+                                    @(detalle.Producto?.Nombre ?? "Producto no disponible")
+                                </td>
+                                <td class="text-end">
+                                    @detalle.Cantidad
+                                </td>
+                                <td class="text-end">
+                                    @detalle.PrecioUnitario.ToString("C2", cultura)
+                                </td>
+                                <td class="text-end">
+                                    @detalle.Subtotal.ToString("C2", cultura)
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">
+                                No hay productos registrados en esta compra.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="total-box">
+            <div class="total-linea">
+                <span>Subtotal</span>
+                <strong>@Model.Subtotal.ToString("C2", cultura)</strong>
+            </div>
+
+            <div class="total-linea">
+                <span>ITBIS (@Model.PorcentajeItbis%)</span>
+                <strong>@Model.MontoItbis.ToString("C2", cultura)</strong>
+            </div>
+
+            <div class="total-linea total-final">
+                <span>Total</span>
+                <span>@Model.Total.ToString("C2", cultura)</span>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Observacion))
+    {
+        <div class="detalle-card">
+            <h5>Observaciones</h5>
+            <p class="mb-0">@Model.Observacion</p>
+        </div>
+    }
+
+    @if (Model.CondicionPago == "Credito" && Model.CuentaPorPagar != null)
+    {
+        <div class="detalle-card">
+            <h5>Información de cuenta por pagar</h5>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="dato-label">Monto original</div>
+                    <div class="dato-valor">
+                        @Model.CuentaPorPagar.MontoOriginal.ToString("C2", cultura)
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="dato-label">Estado de la cuenta</div>
+                    <div class="dato-valor">
+                        @Model.CuentaPorPagar.Estado
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    }
+</div>

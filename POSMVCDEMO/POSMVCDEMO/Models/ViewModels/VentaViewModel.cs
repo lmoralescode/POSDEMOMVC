@@ -16,6 +16,7 @@ public class VentaViewModel
     public string CondicionVenta { get; set; } = string.Empty;
 
     public int? PlazoCreditoDias { get; set; }
+    public bool AplicaItbis { get; set; } = true;
 
     // FECHA MANUAL PARA VENTAS EN CONSIGNACIÓN
     [DataType(DataType.Date)]

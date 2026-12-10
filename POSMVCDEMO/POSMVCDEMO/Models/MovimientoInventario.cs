@@ -1,6 +1,5 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PuntoVenta.Models;
 
@@ -12,6 +11,11 @@ public class MovimientoInventario
     public int ProductoId { get; set; }
 
     public Productos? Producto { get; set; }
+
+    // RELACIÓN OPCIONAL CON LA COMPRA
+    public int? CompraId { get; set; }
+
+    public Compra? Compra { get; set; }
 
     [Required(ErrorMessage = "El tipo de movimiento es obligatorio.")]
     [StringLength(20)]

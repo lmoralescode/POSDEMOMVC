@@ -25,6 +25,7 @@ public class ClientesController : Controller
             buscar = buscar.Trim();
 
             consulta = consulta.Where(c =>
+                (c.CodigoCliente != null && c.CodigoCliente.Contains(buscar)) ||
                 c.Nombre.Contains(buscar) ||
                 c.Apellidos.Contains(buscar) ||
                 (c.Cedula != null && c.Cedula.Contains(buscar)) ||
@@ -88,11 +89,18 @@ public class ClientesController : Controller
         }
 
         cliente.FechaRegistro = DateTime.UtcNow;
+        cliente.CodigoCliente = null;
 
         _context.Clientes.Add(cliente);
         await _context.SaveChangesAsync();
 
-        TempData["Mensaje"] = "Cliente registrado correctamente.";
+        // GENERAR CÓDIGO AUTOMÁTICO
+        cliente.CodigoCliente = $"CL-{cliente.Id:D7}";
+
+        await _context.SaveChangesAsync();
+
+        TempData["Mensaje"] =
+            $"Cliente registrado correctamente. Código: {cliente.CodigoCliente}";
 
         return RedirectToAction(nameof(Index));
     }

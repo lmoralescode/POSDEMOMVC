@@ -1,0 +1,262 @@
+﻿@model PuntoVenta.Models.AbonoCuentaPorPagar
+
+@{
+    ViewData["Title"] = "Registrar abono";
+
+    var cuenta = (PuntoVenta.Models.CuentaPorPagar)ViewBag.Cuenta;
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
+}
+
+<style>
+    .abono-page {
+        color: #242424;
+    }
+
+    .abono-header {
+        margin-bottom: 25px;
+    }
+
+        .abono-header h2 {
+            font-weight: 700;
+        }
+
+        .abono-header p {
+            color: #777;
+            margin-bottom: 0;
+        }
+
+    .abono-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+    }
+
+    .abono-info {
+        background: #f8f7f3;
+        border-radius: 10px;
+        padding: 18px;
+        margin-bottom: 25px;
+    }
+
+    .info-label {
+        font-size: 13px;
+        color: #777;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .saldo-destacado {
+        color: #a88736;
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .form-label {
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .form-control,
+    .form-select {
+        border-color: #e1ded5;
+        padding: 10px 12px;
+    }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #a88736;
+            box-shadow: 0 0 0 0.15rem rgba(168, 135, 54, .15);
+        }
+
+    .btn-dorado {
+        background: #a88736;
+        color: #fff;
+        border: 1px solid #a88736;
+    }
+
+        .btn-dorado:hover {
+            background: #92732b;
+            color: #fff;
+        }
+</style>
+
+<div class="container-fluid abono-page">
+
+    <div class="abono-header">
+        <h2>
+            <i class="bi bi-cash-coin" style="color:#a88736;"></i>
+            Registrar abono
+        </h2>
+        <p>Registra un pago parcial o total al proveedor.</p>
+    </div>
+
+    <div class="abono-card">
+
+        <div class="abono-info">
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <div class="info-label">Proveedor</div>
+                    <div class="info-value">
+                        @cuenta.Proveedor?.Nombre
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="info-label">Número de compra</div>
+                    <div class="info-value">
+                        @cuenta.Compra?.NumeroCompra
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="info-label">Fecha de vencimiento</div>
+                    <div class="info-value">
+                        @cuenta.FechaVencimiento.ToString("dd/MM/yyyy")
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-label">Monto original</div>
+                    <div class="info-value">
+                        @cuenta.MontoOriginal.ToString("C2", cultura)
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-label">Saldo pendiente</div>
+                    <div class="saldo-destacado">
+                        @cuenta.SaldoPendiente.ToString("C2", cultura)
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <form asp-action="RegistrarAbono"
+              asp-route-id="@cuenta.Id"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   asp-for="CuentaPorPagarId" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label asp-for="Monto" class="form-label">
+                        Monto del abono (RD$)
+                    </label>
+
+                    <input asp-for="Monto"
+                           type="number"
+                           step="0.01"
+                           min="0.01"
+                           max="@cuenta.SaldoPendiente"
+                           class="form-control"
+                           placeholder="0.00" />
+
+                    <span asp-validation-for="Monto"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="FechaPago" class="form-label">
+                        Fecha del pago
+                    </label>
+
+                    <input asp-for="FechaPago"
+                           type="date"
+                           class="form-control" />
+
+                    <span asp-validation-for="FechaPago"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="MetodoPago" class="form-label">
+                        Método de pago
+                    </label>
+
+                    <select asp-for="MetodoPago" class="form-select">
+                        <option value="Efectivo">Efectivo</option>
+                        <option value="Transferencia">Transferencia</option>
+                        <option value="Cheque">Cheque</option>
+                        <option value="Tarjeta">Tarjeta</option>
+                        <option value="Depósito">Depósito</option>
+                    </select>
+
+                    <span asp-validation-for="MetodoPago"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="NumeroReferencia" class="form-label">
+                        Número de referencia
+                    </label>
+
+                    <input asp-for="NumeroReferencia"
+                           class="form-control"
+                           placeholder="Número de transferencia o cheque" />
+
+                    <span asp-validation-for="NumeroReferencia"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Observacion" class="form-label">
+                        Observaciones
+                    </label>
+
+                    <textarea asp-for="Observacion"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Observaciones adicionales..."></textarea>
+
+                    <span asp-validation-for="Observacion"
+                          class="text-danger small"></span>
+                </div>
+
+            </div>
+
+            <hr class="my-4" />
+
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+
+                <a asp-action="Detalle"
+                   asp-route-id="@cuenta.Id"
+                   class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i>
+                    Cancelar
+                </a>
+
+                <button type="submit" class="btn btn-dorado">
+                    <i class="bi bi-check-circle"></i>
+                    Guardar abono
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

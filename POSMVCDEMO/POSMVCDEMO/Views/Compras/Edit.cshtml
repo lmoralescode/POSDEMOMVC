@@ -116,6 +116,26 @@
         color: #a88736;
         font-weight: 700;
     }
+
+    .itbis-switch {
+        transform: scale(.85);
+        transform-origin: right center;
+    }
+
+        .itbis-switch .form-check-input {
+            cursor: pointer;
+        }
+
+            .itbis-switch .form-check-input:checked {
+                background-color: #a88736;
+                border-color: #a88736;
+            }
+
+            .itbis-switch .form-check-input:focus {
+                border-color: #a88736;
+                box-shadow: 0 0 0 .15rem rgba(168, 135, 54, .15);
+            }
+
 </style>
 
 <div class="compra-page">
@@ -198,23 +218,6 @@
                            value="@Model.FechaCompra.ToString("yyyy-MM-dd")" />
 
                     <span asp-validation-for="FechaCompra"
-                          class="text-danger small"></span>
-                </div>
-
-                <div class="col-md-4">
-                    <label asp-for="PorcentajeItbis" class="form-label">
-                        ITBIS (%)
-                    </label>
-
-                    <input asp-for="PorcentajeItbis"
-                           type="number"
-                           step="0.01"
-                           min="0"
-                           max="100"
-                           class="form-control"
-                           id="porcentajeItbis" />
-
-                    <span asp-validation-for="PorcentajeItbis"
                           class="text-danger small"></span>
                 </div>
 
@@ -344,6 +347,22 @@
                         <div class="d-flex justify-content-between mb-2">
                             <span>ITBIS:</span>
                             <strong id="montoItbis">RD$ 0.00</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+
+                            <small class="text-muted">
+                                Aplicar ITBIS (18 %)
+                            </small>
+
+                            <div class="form-check form-switch itbis-switch mb-0">
+                                <input asp-for="AplicaItbis"
+                                       class="form-check-input"
+                                       type="checkbox"
+                                       role="switch"
+                                       id="AplicaItbis" />
+                            </div>
+
                         </div>
 
                         <hr />

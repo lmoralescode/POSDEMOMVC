@@ -1,0 +1,259 @@
+﻿@model PuntoVenta.Models.CuentaPorPagar
+
+@{
+    ViewData["Title"] = "Detalle de cuenta por pagar";
+
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
+
+    var totalAbonado = Model.Abonos.Sum(a => a.Monto);
+
+    var vencida = Model.SaldoPendiente > 0 &&
+        Model.FechaVencimiento.Date < DateTime.Today;
+
+    var estadoActual = Model.SaldoPendiente <= 0
+        ? "Pagada"
+        : vencida ? "Vencida" : "Pendiente";
+}
+
+<style>
+    .detalle-page {
+        color: #242424;
+    }
+
+    .detalle-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+        .detalle-header h2 {
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .detalle-header p {
+            color: #777;
+            margin: 5px 0 0;
+        }
+
+    .detalle-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 20px;
+    }
+
+    .detalle-label {
+        font-size: 13px;
+        color: #777;
+        margin-bottom: 5px;
+    }
+
+    .detalle-value {
+        font-weight: 600;
+        font-size: 16px;
+    }
+
+    .saldo-destacado {
+        font-size: 27px;
+        color: #a88736;
+        font-weight: 700;
+    }
+
+    .btn-dorado {
+        background: #a88736;
+        color: #fff;
+        border: 1px solid #a88736;
+    }
+
+        .btn-dorado:hover {
+            background: #92732b;
+            color: #fff;
+        }
+
+    .estado {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .estado-pendiente {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .estado-vencida {
+        background: #f8d7da;
+        color: #842029;
+    }
+
+    .estado-pagada {
+        background: #d1e7dd;
+        color: #0f5132;
+    }
+</style>
+
+<div class="container-fluid detalle-page">
+
+    <div class="detalle-header">
+        <div>
+            <h2>Detalle de cuenta por pagar</h2>
+            <p>Información de la deuda y sus abonos registrados.</p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+
+    <div class="detalle-card">
+
+        <div class="row g-4">
+
+            <div class="col-md-6">
+                <div class="detalle-label">Proveedor</div>
+                <div class="detalle-value">
+                    @Model.Proveedor?.Nombre
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="detalle-label">Número de compra</div>
+                <div class="detalle-value">
+                    @Model.Compra?.NumeroCompra
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="detalle-label">Fecha de emisión</div>
+                <div class="detalle-value">
+                    @Model.FechaEmision.ToString("dd/MM/yyyy")
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="detalle-label">Fecha de vencimiento</div>
+                <div class="detalle-value">
+                    @Model.FechaVencimiento.ToString("dd/MM/yyyy")
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="detalle-label">Estado</div>
+                <div class="detalle-value">
+                    @if (estadoActual == "Pagada")
+                    {
+                        <span class="estado estado-pagada">Pagada</span>
+                    }
+                    else if (estadoActual == "Vencida")
+                    {
+                        <span class="estado estado-vencida">Vencida</span>
+                    }
+                    else
+                    {
+                        <span class="estado estado-pendiente">Pendiente</span>
+                    }
+                </div>
+            </div>
+
+        </div>
+
+        <hr class="my-4" />
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="detalle-label">Monto original</div>
+                <div class="detalle-value">
+                    @Model.MontoOriginal.ToString("C2", cultura)
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="detalle-label">Total abonado</div>
+                <div class="detalle-value">
+                    @totalAbonado.ToString("C2", cultura)
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="detalle-label">Saldo pendiente</div>
+                <div class="saldo-destacado">
+                    @Model.SaldoPendiente.ToString("C2", cultura)
+                </div>
+            </div>
+
+        </div>
+
+        @if (Model.SaldoPendiente > 0)
+        {
+            <hr class="my-4" />
+
+            <a asp-action="RegistrarAbono"
+               asp-route-id="@Model.Id"
+               class="btn btn-dorado">
+                <i class="bi bi-cash-coin"></i> Registrar abono
+            </a>
+        }
+
+    </div>
+
+    <div class="detalle-card">
+
+        <h5 class="fw-bold mb-3">Historial de abonos</h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Método de pago</th>
+                        <th>Referencia</th>
+                        <th>Observación</th>
+                        <th class="text-end">Monto</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (!Model.Abonos.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                Todavía no se han registrado abonos.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var abono in Model.Abonos.OrderByDescending(a => a.FechaPago))
+                        {
+                            <tr>
+                                <td>@abono.FechaPago.ToString("dd/MM/yyyy")</td>
+                                <td>@abono.MetodoPago</td>
+                                <td>@(abono.NumeroReferencia ?? "-")</td>
+                                <td>@(abono.Observacion ?? "-")</td>
+                                <td class="text-end fw-semibold">
+                                    @abono.Monto.ToString("C2", cultura)
+                                </td>
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

@@ -296,4 +296,24 @@ public class CuentasPorCobrarController : Controller
             return View(model);
         }
     }
+
+
+    // DETALLE DE UNA CUENTA POR PAGAR
+    public async Task<IActionResult> Detalle(int id)
+    {
+        var cuenta = await _context.CuentasPorPagar
+            .AsNoTracking()
+            .Include(c => c.Compra)
+            .Include(c => c.Proveedor)
+            .Include(c => c.Abonos)
+            .FirstOrDefaultAsync(c => c.Id == id);
+
+        if (cuenta == null)
+        {
+            return NotFound();
+        }
+
+        return View(cuenta);
+    }
+
 }

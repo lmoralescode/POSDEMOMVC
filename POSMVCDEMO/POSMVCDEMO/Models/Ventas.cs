@@ -24,6 +24,7 @@ public class Ventas
     public decimal Subtotal { get; set; }
 
     public decimal PorcentajeItbis { get; set; } = 18m;
+    public bool AplicaItbis { get; set; } = true;
 
     public decimal MontoItbis { get; set; }
 

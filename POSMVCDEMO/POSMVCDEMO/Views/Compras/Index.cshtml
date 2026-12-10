@@ -71,6 +71,26 @@
         font-weight: 600;
     }
 
+    .condicion-contado {
+        background: #e8f4ec;
+        color: #287044;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: .8rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .condicion-credito {
+        background: #fff3cd;
+        color: #856404;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: .8rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
     .mensaje-exito {
         border-left: 4px solid #198754;
     }
@@ -109,6 +129,18 @@
         .btn-editar:hover {
             background: #a88736;
             border-color: #a88736;
+            color: #fff;
+        }
+
+    .btn-ver {
+        border-color: #6c757d;
+        color: #495057;
+        white-space: nowrap;
+    }
+
+        .btn-ver:hover {
+            background: #6c757d;
+            border-color: #6c757d;
             color: #fff;
         }
 </style>
@@ -198,6 +230,7 @@
                         <th>Fecha</th>
                         <th>Proveedor</th>
                         <th>Documento</th>
+                        <th>Condición de pago</th>
                         <th class="text-end">Subtotal</th>
                         <th class="text-end">ITBIS</th>
                         <th class="text-end">Total</th>
@@ -234,6 +267,21 @@
                                         : compra.NumeroDocumento)
                                 </td>
 
+                                <td class="text-center">
+                                    @if (compra.CondicionPago == "Credito")
+                                    {
+                                        <span class="condicion-credito">
+                                            Crédito
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="condicion-contado">
+                                            Contado
+                                        </span>
+                                    }
+                                </td>
+
                                 <td class="text-end">
                                     @compra.Subtotal.ToString("C2", cultura)
                                 </td>
@@ -253,13 +301,25 @@
                                 </td>
 
                                 <td class="text-center">
-                                    <a asp-action="Edit"
-                                       asp-route-id="@compra.Id"
-                                       class="btn btn-sm btn-editar"
-                                       title="Modificar compra">
-                                        <i class="bi bi-pencil-square me-1"></i>
-                                        Modificar
-                                    </a>
+                                    <div class="d-flex justify-content-center gap-1">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@compra.Id"
+                                           class="btn btn-sm btn-ver"
+                                           title="Ver detalle">
+                                            <i class="bi bi-eye me-1"></i>
+                                            Ver
+                                        </a>
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@compra.Id"
+                                           class="btn btn-sm btn-editar"
+                                           title="Modificar compra">
+                                            <i class="bi bi-pencil-square me-1"></i>
+                                            Modificar
+                                        </a>
+
+                                    </div>
                                 </td>
 
                             </tr>
@@ -268,7 +328,7 @@
                     else
                     {
                         <tr>
-                            <td colspan="9" class="text-center py-5">
+                            <td colspan="10" class="text-center py-5">
 
                                 <i class="bi bi-inbox fs-1 text-muted"></i>
 

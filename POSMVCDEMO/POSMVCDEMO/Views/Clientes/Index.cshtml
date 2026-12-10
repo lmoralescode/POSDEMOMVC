@@ -117,12 +117,22 @@
     .texto-secundario {
         color: #888;
     }
+
+    .codigo-cliente {
+        color: #987526;
+        font-weight: 700;
+        white-space: nowrap;
+    }
 </style>
 
 <div class="clientes-page">
+
     <div class="clientes-header d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-            <h2><i class="bi bi-people me-2" style="color:#a88736;"></i>Gestión de clientes</h2>
+            <h2>
+                <i class="bi bi-people me-2" style="color:#a88736;"></i>
+                Gestión de clientes
+            </h2>
             <p>Administra la información y los datos de tus clientes.</p>
         </div>
 
@@ -141,17 +151,19 @@
 
     <div class="clientes-card mb-4">
         <div class="clientes-card-header">
-            <i class="bi bi-search me-2" style="color:#a88736;"></i>Buscar clientes
+            <i class="bi bi-search me-2" style="color:#a88736;"></i>
+            Buscar clientes
         </div>
 
         <div class="p-3">
             <form asp-action="Index" method="get" class="row g-2">
+
                 <div class="col-md-9">
                     <input type="text"
                            name="buscar"
                            value="@ViewData["Buscar"]"
                            class="form-control busqueda-input"
-                           placeholder="Buscar por nombre, cédula, teléfono o correo..." />
+                           placeholder="Buscar por código, nombre, cédula, teléfono o correo..." />
                 </div>
 
                 <div class="col-md-3 d-flex gap-2">
@@ -161,20 +173,30 @@
 
                     <a asp-action="Index" class="btn btn-outline-dorado">Limpiar</a>
                 </div>
+
             </form>
         </div>
     </div>
 
     <div class="clientes-card">
+
         <div class="clientes-card-header d-flex justify-content-between align-items-center">
-            <span><i class="bi bi-list-ul me-2" style="color:#a88736;"></i>Listado de clientes</span>
-            <span class="badge text-bg-light">@((Model ?? Enumerable.Empty<PuntoVenta.Models.Cliente>()).Count()) registros</span>
+            <span>
+                <i class="bi bi-list-ul me-2" style="color:#a88736;"></i>
+                Listado de clientes
+            </span>
+
+            <span class="badge text-bg-light">
+                @((Model ?? Enumerable.Empty<PuntoVenta.Models.Cliente>()).Count()) registros
+            </span>
         </div>
 
         <div class="table-responsive">
             <table class="table clientes-table">
+
                 <thead>
                     <tr>
+                        <th>Código</th>
                         <th>Cliente</th>
                         <th>Cédula</th>
                         <th>Teléfono</th>
@@ -191,14 +213,26 @@
                         {
                             <tr>
                                 <td>
+                                    <span class="codigo-cliente">
+                                        @(item.CodigoCliente ?? "Pendiente")
+                                    </span>
+                                </td>
+
+                                <td>
                                     <strong>@item.NombreCompleto</strong>
                                 </td>
 
-                                <td>@(string.IsNullOrWhiteSpace(item.Cedula) ? "—" : item.Cedula)</td>
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(item.Cedula) ? "—" : item.Cedula)
+                                </td>
 
-                                <td>@(string.IsNullOrWhiteSpace(item.Telefono) ? "—" : item.Telefono)</td>
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(item.Telefono) ? "—" : item.Telefono)
+                                </td>
 
-                                <td>@(string.IsNullOrWhiteSpace(item.Correo) ? "—" : item.Correo)</td>
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(item.Correo) ? "—" : item.Correo)
+                                </td>
 
                                 <td>
                                     @if (item.Activo)
@@ -212,20 +246,28 @@
                                 </td>
 
                                 <td class="text-center text-nowrap">
-                                    <a asp-action="Details" asp-route-id="@item.Id"
-                                       class="btn btn-sm btn-outline-secondary" title="Ver detalles">
+
+                                    <a asp-action="Details"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-outline-secondary"
+                                       title="Ver detalles">
                                         <i class="bi bi-eye"></i>
                                     </a>
 
-                                    <a asp-action="Edit" asp-route-id="@item.Id"
-                                       class="btn btn-sm btn-outline-warning" title="Editar">
+                                    <a asp-action="Edit"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-outline-warning"
+                                       title="Editar">
                                         <i class="bi bi-pencil"></i>
                                     </a>
 
-                                    <a asp-action="Delete" asp-route-id="@item.Id"
-                                       class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                    <a asp-action="Delete"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-outline-danger"
+                                       title="Eliminar">
                                         <i class="bi bi-trash"></i>
                                     </a>
+
                                 </td>
                             </tr>
                         }
@@ -233,13 +275,14 @@
                     else
                     {
                         <tr>
-                            <td colspan="6" class="text-center py-5 texto-secundario">
+                            <td colspan="7" class="text-center py-5 texto-secundario">
                                 <i class="bi bi-people fs-2 d-block mb-2"></i>
                                 No hay clientes registrados.
                             </td>
                         </tr>
                     }
                 </tbody>
+
             </table>
         </div>
     </div>

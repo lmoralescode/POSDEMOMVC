@@ -21,11 +21,18 @@ public class Compra
 
     public DateTime FechaCompra { get; set; } = DateTime.Today;
 
+    [Required]
+    [StringLength(20)]
+    public string CondicionPago { get; set; } = "Contado";
+
+    public DateTime? FechaVencimiento { get; set; }
+
     [Range(0, 999999999)]
     public decimal Subtotal { get; set; }
 
     [Range(0, 999999999)]
     public decimal PorcentajeItbis { get; set; }
+    public bool AplicaItbis { get; set; } = true;
 
     [Range(0, 999999999)]
     public decimal MontoItbis { get; set; }
@@ -43,4 +50,9 @@ public class Compra
 
     public ICollection<DetalleCompra> Detalles { get; set; }
         = new List<DetalleCompra>();
+
+    public ICollection<MovimientoInventario> MovimientosInventario { get; set; }
+        = new List<MovimientoInventario>();
+
+    public CuentaPorPagar? CuentaPorPagar { get; set; }
 }

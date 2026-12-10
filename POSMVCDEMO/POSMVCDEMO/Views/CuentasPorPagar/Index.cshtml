@@ -1,0 +1,378 @@
+﻿@model IEnumerable<PuntoVenta.Models.CuentaPorPagar>
+
+@{
+    ViewData["Title"] = "Cuentas por pagar";
+
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
+
+    var totalDeudas = Model.Sum(c => c.MontoOriginal);
+    var totalPendiente = Model.Sum(c => c.SaldoPendiente);
+    var totalPagado = Model.Sum(c => c.MontoOriginal - c.SaldoPendiente);
+    var cuentasVencidas = Model.Count(c => c.SaldoPendiente > 0 &&
+        c.FechaVencimiento.Date < DateTime.Today);
+}
+
+<style>
+    .cuentas-page {
+        color: #242424;
+    }
+
+    .cuentas-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+        .cuentas-header h2 {
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .cuentas-header p {
+            color: #777;
+            margin: 5px 0 0;
+        }
+
+    .cuentas-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+        padding: 20px;
+        height: 100%;
+    }
+
+        .cuentas-card .card-label {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .cuentas-card .card-value {
+            font-size: 25px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .cuentas-card .card-icon {
+            color: #a88736;
+            font-size: 23px;
+        }
+
+    .filtro-card,
+    .tabla-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .btn-dorado {
+        background: #a88736;
+        color: #fff;
+        border: 1px solid #a88736;
+    }
+
+        .btn-dorado:hover {
+            background: #92732b;
+            color: #fff;
+        }
+
+    .btn-sincronizar {
+        background: #fff;
+        color: #a88736;
+        border: 1px solid #a88736;
+        font-weight: 600;
+    }
+
+        .btn-sincronizar:hover {
+            background: #a88736;
+            color: #fff;
+        }
+
+    .tabla-card table th {
+        color: #666;
+        font-size: 12px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .tabla-card table td {
+        vertical-align: middle;
+        font-size: 14px;
+    }
+
+    .estado {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .estado-pendiente {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .estado-vencida {
+        background: #f8d7da;
+        color: #842029;
+    }
+
+    .estado-pagada {
+        background: #d1e7dd;
+        color: #0f5132;
+    }
+
+    .saldo {
+        font-weight: 700;
+        color: #a88736;
+    }
+
+    @@media (max-width: 768px) {
+        .cuentas-card .card-value {
+            font-size: 21px;
+        }
+    }
+</style>
+
+<div class="container-fluid cuentas-page">
+
+    <div class="cuentas-header">
+        <div>
+            <h2>
+                <i class="bi bi-wallet2" style="color:#a88736;"></i>
+                Cuentas por pagar
+            </h2>
+            <p>Control de deudas pendientes con proveedores.</p>
+        </div>
+
+        <div>
+            <form asp-controller="Compras"
+                  asp-action="SincronizarCuentasPorPagar"
+                  method="post"
+                  onsubmit="return confirm('¿Deseas sincronizar las compras a crédito que todavía no tienen una cuenta por pagar?');">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit" class="btn btn-sincronizar">
+                    <i class="bi bi-arrow-repeat"></i>
+                    Sincronizar compras pendientes
+                </button>
+            </form>
+        </div>
+    </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="cuentas-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="card-label">Total de deudas</div>
+                        <p class="card-value">
+                            @totalDeudas.ToString("C2", cultura)
+                        </p>
+                    </div>
+                    <i class="bi bi-file-earmark-text card-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="cuentas-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="card-label">Saldo pendiente</div>
+                        <p class="card-value">
+                            @totalPendiente.ToString("C2", cultura)
+                        </p>
+                    </div>
+                    <i class="bi bi-cash-stack card-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="cuentas-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="card-label">Total pagado</div>
+                        <p class="card-value">
+                            @totalPagado.ToString("C2", cultura)
+                        </p>
+                    </div>
+                    <i class="bi bi-check-circle card-icon"></i>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="filtro-card">
+
+        <form asp-action="Index" method="get">
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-6">
+                    <label class="form-label">Buscar</label>
+                    <input type="text"
+                           name="buscar"
+                           value="@ViewBag.Buscar"
+                           class="form-control"
+                           placeholder="Proveedor o número de compra..." />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="Pendiente" selected="@(ViewBag.Estado?.ToString() == "Pendiente")">Pendiente</option>
+                        <option value="Vencida" selected="@(ViewBag.Estado?.ToString() == "Vencida")">Vencida</option>
+                        <option value="Pagada" selected="@(ViewBag.Estado?.ToString() == "Pagada")">Pagada</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-dorado">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        Limpiar
+                    </a>
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+
+    <div class="tabla-card">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0 fw-bold">Listado de cuentas</h5>
+            <span class="text-muted small">
+                @Model.Count() cuentas encontradas
+            </span>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Compra</th>
+                        <th>Proveedor</th>
+                        <th>Fecha emisión</th>
+                        <th>Vencimiento</th>
+                        <th>Monto original</th>
+                        <th>Saldo pendiente</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-muted">
+                                No hay cuentas por pagar registradas.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var cuenta in Model)
+                        {
+                            var vencida = cuenta.SaldoPendiente > 0 &&
+                                cuenta.FechaVencimiento.Date < DateTime.Today;
+
+                            var estadoActual = cuenta.SaldoPendiente <= 0
+                                ? "Pagada"
+                                : vencida ? "Vencida" : "Pendiente";
+
+                            <tr>
+                                <td class="fw-semibold">
+                                    @cuenta.Compra?.NumeroCompra
+                                </td>
+
+                                <td>
+                                    @cuenta.Proveedor?.Nombre
+                                </td>
+
+                                <td>
+                                    @cuenta.FechaEmision.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td>
+                                    @cuenta.FechaVencimiento.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td>
+                                    @cuenta.MontoOriginal.ToString("C2", cultura)
+                                </td>
+
+                                <td class="saldo">
+                                    @cuenta.SaldoPendiente.ToString("C2", cultura)
+                                </td>
+
+                                <td>
+                                    @if (estadoActual == "Pagada")
+                                    {
+                                        <span class="estado estado-pagada">Pagada</span>
+                                    }
+                                    else if (estadoActual == "Vencida")
+                                    {
+                                        <span class="estado estado-vencida">Vencida</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="estado estado-pendiente">Pendiente</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <a asp-action="Detalle"
+                                       asp-route-id="@cuenta.Id"
+                                       class="btn btn-sm btn-outline-dark">
+                                        <i class="bi bi-eye"></i> Ver
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>

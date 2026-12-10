@@ -7,6 +7,9 @@ public class Proveedor
 {
     public int Id { get; set; }
 
+    [StringLength(15)]
+    public string? CodigoProveedor { get; set; }
+
     [Required(ErrorMessage = "El nombre del proveedor es obligatorio")]
     [StringLength(150)]
     public string Nombre { get; set; } = string.Empty;

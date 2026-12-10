@@ -17,6 +17,41 @@ namespace POSMVCDEMO.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.0");
 
+            modelBuilder.Entity("PuntoVenta.Models.AbonoCuentaPorPagar", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CuentaPorPagarId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("FechaPago")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MetodoPago")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Monto")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NumeroReferencia")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Observacion")
+                        .HasMaxLength(250)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CuentaPorPagarId");
+
+                    b.ToTable("AbonosCuentasPorPagar");
+                });
+
             modelBuilder.Entity("PuntoVenta.Models.AbonoVenta", b =>
                 {
                     b.Property<int>("Id")
@@ -74,6 +109,10 @@ namespace POSMVCDEMO.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("CodigoCliente")
+                        .HasMaxLength(15)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Correo")
                         .HasMaxLength(150)
                         .HasColumnType("TEXT");
@@ -103,6 +142,9 @@ namespace POSMVCDEMO.Migrations
                     b.HasIndex("Cedula")
                         .IsUnique();
 
+                    b.HasIndex("CodigoCliente")
+                        .IsUnique();
+
                     b.ToTable("Clientes", (string)null);
                 });
 
@@ -111,6 +153,14 @@ namespace POSMVCDEMO.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
+
+                    b.Property<bool>("AplicaItbis")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CondicionPago")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Estado")
                         .IsRequired()
@@ -121,6 +171,9 @@ namespace POSMVCDEMO.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("FechaRegistro")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("FechaVencimiento")
                         .HasColumnType("TEXT");
 
                     b.Property<decimal>("MontoItbis")
@@ -159,6 +212,45 @@ namespace POSMVCDEMO.Migrations
                     b.HasIndex("ProveedorId");
 
                     b.ToTable("Compras", (string)null);
+                });
+
+            modelBuilder.Entity("PuntoVenta.Models.CuentaPorPagar", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CompraId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("FechaEmision")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("FechaVencimiento")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("MontoOriginal")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ProveedorId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("SaldoPendiente")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompraId")
+                        .IsUnique();
+
+                    b.HasIndex("ProveedorId");
+
+                    b.ToTable("CuentasPorPagar");
                 });
 
             modelBuilder.Entity("PuntoVenta.Models.DetalleCompra", b =>
@@ -230,6 +322,9 @@ namespace POSMVCDEMO.Migrations
                     b.Property<int>("Cantidad")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("CompraId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("TEXT");
 
@@ -246,6 +341,8 @@ namespace POSMVCDEMO.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CompraId");
 
                     b.HasIndex("ProductoId");
 
@@ -311,6 +408,10 @@ namespace POSMVCDEMO.Migrations
                     b.Property<bool>("Activo")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("CodigoProveedor")
+                        .HasMaxLength(15)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Contacto")
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
@@ -341,6 +442,9 @@ namespace POSMVCDEMO.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CodigoProveedor")
+                        .IsUnique();
+
                     b.ToTable("Proveedores", (string)null);
                 });
 
@@ -348,6 +452,9 @@ namespace POSMVCDEMO.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("AplicaItbis")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("ClienteId")
@@ -408,6 +515,17 @@ namespace POSMVCDEMO.Migrations
                     b.ToTable("Ventas", (string)null);
                 });
 
+            modelBuilder.Entity("PuntoVenta.Models.AbonoCuentaPorPagar", b =>
+                {
+                    b.HasOne("PuntoVenta.Models.CuentaPorPagar", "CuentaPorPagar")
+                        .WithMany("Abonos")
+                        .HasForeignKey("CuentaPorPagarId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CuentaPorPagar");
+                });
+
             modelBuilder.Entity("PuntoVenta.Models.AbonoVenta", b =>
                 {
                     b.HasOne("PuntoVenta.Models.Ventas", "Venta")
@@ -426,6 +544,25 @@ namespace POSMVCDEMO.Migrations
                         .HasForeignKey("ProveedorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Proveedor");
+                });
+
+            modelBuilder.Entity("PuntoVenta.Models.CuentaPorPagar", b =>
+                {
+                    b.HasOne("PuntoVenta.Models.Compra", "Compra")
+                        .WithOne("CuentaPorPagar")
+                        .HasForeignKey("PuntoVenta.Models.CuentaPorPagar", "CompraId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PuntoVenta.Models.Proveedor", "Proveedor")
+                        .WithMany()
+                        .HasForeignKey("ProveedorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Compra");
 
                     b.Navigation("Proveedor");
                 });
@@ -470,11 +607,18 @@ namespace POSMVCDEMO.Migrations
 
             modelBuilder.Entity("PuntoVenta.Models.MovimientoInventario", b =>
                 {
+                    b.HasOne("PuntoVenta.Models.Compra", "Compra")
+                        .WithMany("MovimientosInventario")
+                        .HasForeignKey("CompraId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("PuntoVenta.Models.Productos", "Producto")
                         .WithMany()
                         .HasForeignKey("ProductoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Compra");
 
                     b.Navigation("Producto");
                 });
@@ -492,7 +636,16 @@ namespace POSMVCDEMO.Migrations
 
             modelBuilder.Entity("PuntoVenta.Models.Compra", b =>
                 {
+                    b.Navigation("CuentaPorPagar");
+
                     b.Navigation("Detalles");
+
+                    b.Navigation("MovimientosInventario");
+                });
+
+            modelBuilder.Entity("PuntoVenta.Models.CuentaPorPagar", b =>
+                {
+                    b.Navigation("Abonos");
                 });
 
             modelBuilder.Entity("PuntoVenta.Models.Ventas", b =>

@@ -25,6 +25,8 @@ public class ProveedoresController : Controller
             buscar = buscar.Trim();
 
             consulta = consulta.Where(p =>
+                (p.CodigoProveedor != null &&
+                 p.CodigoProveedor.Contains(buscar)) ||
                 p.Nombre.Contains(buscar) ||
                 (p.RNC != null && p.RNC.Contains(buscar)) ||
                 (p.Telefono != null && p.Telefono.Contains(buscar)));
@@ -52,15 +54,26 @@ public class ProveedoresController : Controller
         if (!ModelState.IsValid)
             return View(proveedor);
 
+        // EL CÓDIGO SE GENERA AUTOMÁTICAMENTE
+        proveedor.CodigoProveedor = null;
+
         proveedor.FechaRegistro = DateTime.UtcNow;
         proveedor.Activo = true;
 
         _context.Proveedores.Add(proveedor);
 
+        // PRIMER GUARDADO PARA OBTENER EL ID
+        await _context.SaveChangesAsync();
+
+        // GENERAR CÓDIGO DEL PROVEEDOR
+        proveedor.CodigoProveedor =
+            $"PRO-{proveedor.Id:D7}";
+
+        // SEGUNDO GUARDADO PARA REGISTRAR EL CÓDIGO
         await _context.SaveChangesAsync();
 
         TempData["MensajeExito"] =
-            "El proveedor se registró correctamente.";
+            $"El proveedor se registró correctamente. Código: {proveedor.CodigoProveedor}";
 
         return RedirectToAction(nameof(Index));
     }

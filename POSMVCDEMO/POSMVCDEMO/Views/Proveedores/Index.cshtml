@@ -47,6 +47,12 @@
         vertical-align: middle;
     }
 
+    .codigo-proveedor {
+        color: #92732b;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
     .estado-activo {
         background: #e8f4ec;
         color: #267344;
@@ -68,13 +74,18 @@
     .acciones {
         display: flex;
         gap: 6px;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
     }
+
+        .acciones .btn {
+            white-space: nowrap;
+        }
 </style>
 
 <div class="proveedores-page">
 
     <div class="proveedores-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+
         <div>
             <h3 class="mb-1">Proveedores</h3>
             <p class="text-muted mb-0">
@@ -86,11 +97,15 @@
             <i class="bi bi-plus-lg me-1"></i>
             Nuevo proveedor
         </a>
+
     </div>
 
     @if (TempData["MensajeExito"] != null)
     {
-        <div class="alert alert-success alert-dismissible fade show" role="alert" id="mensajeExito">
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert"
+             id="mensajeExito">
+
             @TempData["MensajeExito"]
 
             <button type="button"
@@ -98,6 +113,7 @@
                     data-bs-dismiss="alert"
                     aria-label="Cerrar">
             </button>
+
         </div>
     }
 
@@ -110,7 +126,7 @@
                        name="buscar"
                        value="@ViewBag.Buscar"
                        class="form-control"
-                       placeholder="Buscar por nombre, RNC o teléfono..." />
+                       placeholder="Buscar por código, nombre, RNC o teléfono..." />
             </div>
 
             <div class="col-auto">
@@ -129,10 +145,12 @@
         </form>
 
         <div class="table-responsive">
+
             <table class="table table-hover align-middle">
 
                 <thead>
                     <tr>
+                        <th>Código</th>
                         <th>Proveedor</th>
                         <th>RNC</th>
                         <th>Contacto</th>
@@ -144,11 +162,19 @@
                 </thead>
 
                 <tbody>
+
                     @if (Model.Any())
                     {
                         @foreach (var proveedor in Model)
                         {
                             <tr>
+
+                                <td>
+                                    <span class="codigo-proveedor">
+                                        @(proveedor.CodigoProveedor ?? "Pendiente")
+                                    </span>
+                                </td>
+
                                 <td>
                                     <strong>@proveedor.Nombre</strong>
                                 </td>
@@ -178,8 +204,11 @@
                                         <a asp-action="Edit"
                                            asp-route-id="@proveedor.Id"
                                            class="btn btn-sm btn-outline-secondary"
-                                           title="Editar proveedor">
-                                            <i class="bi bi-pencil"></i>
+                                           title="Modificar proveedor">
+
+                                            <i class="bi bi-pencil me-1"></i>
+                                            Modificar
+
                                         </a>
 
                                         <form asp-action="CambiarEstado"
@@ -193,33 +222,44 @@
                                                     class="btn btn-sm @(proveedor.Activo ? "btn-outline-danger" : "btn-outline-success")"
                                                     title="@(proveedor.Activo ? "Desactivar" : "Activar") proveedor">
 
-                                                <i class="bi @(proveedor.Activo ? "bi-person-x" : "bi-person-check")"></i>
+                                                <i class="bi @(proveedor.Activo ? "bi-person-x" : "bi-person-check") me-1"></i>
+
+                                                @(proveedor.Activo ? "Desactivar" : "Activar")
+
                                             </button>
 
                                         </form>
 
                                     </div>
                                 </td>
+
                             </tr>
                         }
                     }
                     else
                     {
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-5">
+                            <td colspan="8" class="text-center text-muted py-5">
+
                                 <i class="bi bi-truck fs-2 d-block mb-2"></i>
+
                                 No se encontraron proveedores registrados.
+
                             </td>
                         </tr>
                     }
+
                 </tbody>
 
             </table>
+
         </div>
 
         <div class="text-muted small mt-3">
-            Total de proveedores encontrados: <strong>@Model.Count()</strong>
+            Total de proveedores encontrados:
+            <strong>@Model.Count()</strong>
         </div>
 
     </div>
+
 </div>

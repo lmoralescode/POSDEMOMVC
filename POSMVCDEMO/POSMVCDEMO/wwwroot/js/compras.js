@@ -1,20 +1,49 @@
 ﻿
 document.addEventListener("DOMContentLoaded", function () {
 
+    // ELEMENTOS DEL FORMULARIO
     const tabla = document.getElementById("detalleCompra");
     const botonAgregar = document.getElementById("agregarProducto");
-    const porcentajeItbis = document.getElementById("porcentajeItbis");
+    const aplicaItbis = document.getElementById("AplicaItbis");
 
-    if (!tabla || !botonAgregar || !porcentajeItbis) {
+    if (!tabla || !botonAgregar) {
         return;
     }
 
+    // CONDICIÓN DE PAGO
+    const condicionPago = document.getElementById("CondicionPago");
+    const contenedorFecha = document.getElementById("contenedorFechaVencimiento");
+    const fechaVencimiento = document.getElementById("FechaVencimiento");
+
+    function actualizarCondicionPago() {
+
+        if (!condicionPago || !contenedorFecha || !fechaVencimiento) {
+            return;
+        }
+
+        if (condicionPago.value === "Credito") {
+            contenedorFecha.style.display = "block";
+            fechaVencimiento.required = true;
+        } else {
+            contenedorFecha.style.display = "none";
+            fechaVencimiento.required = false;
+            fechaVencimiento.value = "";
+        }
+    }
+
+    if (condicionPago) {
+        condicionPago.addEventListener("change", actualizarCondicionPago);
+        actualizarCondicionPago();
+    }
+
+    // PRODUCTOS DISPONIBLES
     const productosJson = document.getElementById("productos-json");
 
     const productos = productosJson
         ? JSON.parse(productosJson.textContent)
         : [];
 
+    // FORMATO DE MONEDA DOMINICANA
     const formatoMoneda = new Intl.NumberFormat("es-DO", {
         style: "currency",
         currency: "DOP",
@@ -22,10 +51,10 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     function obtenerProductosDisponibles() {
-
         return productos;
     }
 
+    // ACTUALIZAR ÍNDICES DE LOS DETALLES
     function actualizarNombres() {
 
         const filas = tabla.querySelectorAll(".fila-producto");
@@ -43,6 +72,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    // CALCULAR SUBTOTALES E ITBIS
     function calcularTotales() {
 
         let subtotalGeneral = 0;
@@ -67,7 +97,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 formatoMoneda.format(subtotal);
         });
 
-        const porcentaje = parseFloat(porcentajeItbis.value) || 0;
+        // APLICAR O NO EL ITBIS DEL 18 %
+        const porcentaje = aplicaItbis && aplicaItbis.checked ? 18 : 0;
 
         const itbis = subtotalGeneral * porcentaje / 100;
 
@@ -83,6 +114,7 @@ document.addEventListener("DOMContentLoaded", function () {
             formatoMoneda.format(total);
     }
 
+    // AGREGAR UNA NUEVA FILA
     function agregarFila() {
 
         const index = tabla.querySelectorAll(".fila-producto").length;
@@ -145,12 +177,12 @@ document.addEventListener("DOMContentLoaded", function () {
         tabla.appendChild(fila);
 
         actualizarNombres();
-
         calcularTotales();
     }
 
     botonAgregar.addEventListener("click", agregarFila);
 
+    // SELECCIONAR PRODUCTO Y CARGAR SU COSTO
     tabla.addEventListener("change", function (evento) {
 
         if (evento.target.classList.contains("producto")) {
@@ -168,6 +200,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
+    // RECALCULAR CUANDO CAMBIA CANTIDAD O COSTO
     tabla.addEventListener("input", function (evento) {
 
         if (
@@ -178,6 +211,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
+    // ELIMINAR PRODUCTO
     tabla.addEventListener("click", function (evento) {
 
         const boton = evento.target.closest(".eliminar-producto");
@@ -196,13 +230,15 @@ document.addEventListener("DOMContentLoaded", function () {
         boton.closest(".fila-producto").remove();
 
         actualizarNombres();
-
         calcularTotales();
     });
 
-    porcentajeItbis.addEventListener("input", calcularTotales);
+    // RECALCULAR AL ACTIVAR O DESACTIVAR EL ITBIS
+    if (aplicaItbis) {
+        aplicaItbis.addEventListener("change", calcularTotales);
+    }
 
-    // Inicializar cálculos de las filas existentes.
+    // INICIALIZAR LAS FILAS EXISTENTES
     tabla.querySelectorAll(".fila-producto").forEach(fila => {
 
         const productoSelect = fila.querySelector(".producto");
@@ -218,6 +254,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
+    actualizarNombres();
     calcularTotales();
 
 });

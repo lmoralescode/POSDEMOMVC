@@ -294,12 +294,10 @@ public class VentasController : Controller
 
         subtotal = Math.Round(subtotal, 2);
 
-        decimal porcentajeItbis = 18m;
+        decimal porcentajeItbis = model.AplicaItbis ? 18m : 0m;
 
         decimal montoItbis = Math.Round(
-            subtotal * porcentajeItbis / 100m,
-            2
-        );
+            subtotal * porcentajeItbis / 100m, 2);
 
         decimal total = subtotal + montoItbis;
 
@@ -319,6 +317,7 @@ public class VentasController : Controller
                 FechaVenta = fechaVenta,
                 FechaVencimiento = fechaVencimiento,
                 Subtotal = subtotal,
+                AplicaItbis = model.AplicaItbis,
                 PorcentajeItbis = porcentajeItbis,
                 MontoItbis = montoItbis,
                 Total = total,

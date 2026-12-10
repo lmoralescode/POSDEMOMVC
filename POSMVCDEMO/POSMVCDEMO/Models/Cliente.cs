@@ -8,6 +8,9 @@ public class Cliente
 {
     public int Id { get; set; }
 
+    [StringLength(15)]
+    public string? CodigoCliente { get; set; }
+
     [Required(ErrorMessage = "El nombre es obligatorio")]
     [StringLength(100)]
     public string Nombre { get; set; } = string.Empty;
