@@ -1,5 +1,8 @@
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.Sqlite;
+using Microsoft.AspNetCore.Localization;
+using System.Globalization;
 using PuntoVenta.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -29,15 +32,28 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
+// CONFIGURAR CULTURA PARA INTERPRETAR DECIMALES
+var cultura = CultureInfo.GetCultureInfo("en-US");
+
+var opcionesCultura = new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(cultura),
+    SupportedCultures = new List<CultureInfo> { cultura },
+    SupportedUICultures = new List<CultureInfo> { cultura }
+};
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+
+// IMPORTANTE: ANTES DE USE ROUTING
+app.UseRequestLocalization(opcionesCultura);
+
 app.UseRouting();
 
 app.UseAuthorization();
@@ -48,6 +64,5 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();

@@ -161,6 +161,61 @@ public class VencimientosController : Controller
                 .ToList();
         }
 
+        // BUSCAR CONSIGNACIONES SIN FECHA DE VENCIMIENTO
+        var consignacionesSinFecha = new List<ActualizarVencimientoViewModel>();
+
+        if (condicion != "Credito")
+        {
+            var consultaConsignaciones = _context.Ventas
+                .AsNoTracking()
+                .Include(v => v.Cliente)
+                .Include(v => v.Abonos)
+                .Where(v =>
+                    v.CondicionVenta == "Consignacion" &&
+                    v.FechaVencimiento == null)
+                .AsQueryable();
+
+            // APLICAR BÚSQUEDA
+            if (!string.IsNullOrWhiteSpace(buscar))
+            {
+                consultaConsignaciones = consultaConsignaciones.Where(v =>
+                    v.NumeroVenta.Contains(buscar) ||
+                    (v.Cliente != null &&
+                     (v.Cliente.Nombre.Contains(buscar) ||
+                      v.Cliente.Apellidos.Contains(buscar))));
+            }
+
+            // APLICAR FECHA DESDE
+            if (desde.HasValue)
+            {
+                consultaConsignaciones = consultaConsignaciones.Where(v =>
+                    v.FechaVenta >= desde.Value.Date);
+            }
+
+            // APLICAR FECHA HASTA
+            if (hasta.HasValue)
+            {
+                var fechaLimiteConsignacion = hasta.Value.Date.AddDays(1);
+
+                consultaConsignaciones = consultaConsignaciones.Where(v =>
+                    v.FechaVenta < fechaLimiteConsignacion);
+            }
+
+            var ventasSinFecha = await consultaConsignaciones.ToListAsync();
+
+            consignacionesSinFecha = ventasSinFecha
+                .Where(v => v.Total - v.Abonos.Sum(a => a.Monto) > 0)
+                .Select(v => new ActualizarVencimientoViewModel
+                {
+                    VentaId = v.Id,
+                    NumeroVenta = v.NumeroVenta,
+                    NombreCliente = v.Cliente?.NombreCompleto ?? "Cliente",
+                    FechaVenta = v.FechaVenta,
+                    FechaVencimiento = null
+                })
+                .ToList();
+        }
+
         var model = new VencimientoViewModel
         {
             Buscar = buscar,
@@ -170,6 +225,7 @@ public class VencimientosController : Controller
             Hasta = hasta,
 
             Vencimientos = vencimientos,
+            ConsignacionesSinFecha = consignacionesSinFecha,
 
             TotalPendiente = vencimientos
                 .Where(v => v.SaldoPendiente > 0)

@@ -1,0 +1,184 @@
+﻿@model PuntoVenta.Models.Proveedor
+
+@{
+    ViewData["Title"] = "Editar proveedor";
+}
+
+<style>
+    .proveedor-form {
+        color: #242424;
+    }
+
+    .form-header {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-left: 4px solid #a88736;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 22px;
+    }
+
+    .form-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 10px;
+        padding: 25px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #51472f;
+    }
+
+    .form-control:focus {
+        border-color: #a88736;
+        box-shadow: 0 0 0 0.15rem rgba(168, 135, 54, .15);
+    }
+
+    .btn-gold {
+        background: #a88736;
+        border: 1px solid #a88736;
+        color: #fff;
+    }
+
+        .btn-gold:hover {
+            background: #92732b;
+            color: #fff;
+        }
+
+    .required {
+        color: #b42318;
+    }
+</style>
+
+<div class="proveedor-form">
+
+    <div class="form-header">
+        <h3 class="mb-1">Editar proveedor</h3>
+        <p class="text-muted mb-0">
+            Actualiza la información del proveedor seleccionado.
+        </p>
+    </div>
+
+    <div class="form-card">
+
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="alert alert-danger">
+            </div>
+
+            <h5 class="mb-3">Información general</h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-8">
+                    <label asp-for="Nombre" class="form-label">
+                        Nombre del proveedor <span class="required">*</span>
+                    </label>
+
+                    <input asp-for="Nombre"
+                           class="form-control"
+                           placeholder="Nombre o razón social" />
+
+                    <span asp-validation-for="Nombre"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="RNC" class="form-label">RNC</label>
+
+                    <input asp-for="RNC"
+                           class="form-control"
+                           placeholder="RNC del proveedor" />
+
+                    <span asp-validation-for="RNC"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Contacto" class="form-label">
+                        Persona de contacto
+                    </label>
+
+                    <input asp-for="Contacto"
+                           class="form-control"
+                           placeholder="Nombre del contacto" />
+
+                    <span asp-validation-for="Contacto"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Telefono" class="form-label">
+                        Teléfono
+                    </label>
+
+                    <input asp-for="Telefono"
+                           class="form-control"
+                           placeholder="809-000-0000" />
+
+                    <span asp-validation-for="Telefono"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Correo" class="form-label">
+                        Correo electrónico
+                    </label>
+
+                    <input asp-for="Correo"
+                           type="email"
+                           class="form-control"
+                           placeholder="correo@proveedor.com" />
+
+                    <span asp-validation-for="Correo"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-12">
+                    <label asp-for="Direccion" class="form-label">
+                        Dirección
+                    </label>
+
+                    <textarea asp-for="Direccion"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Dirección del proveedor"></textarea>
+
+                    <span asp-validation-for="Direccion"
+                          class="text-danger small"></span>
+                </div>
+
+            </div>
+
+            <hr class="my-4" />
+
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Volver
+                </a>
+
+                <button type="submit" class="btn btn-gold">
+                    <i class="bi bi-check-lg me-1"></i>
+                    Guardar cambios
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

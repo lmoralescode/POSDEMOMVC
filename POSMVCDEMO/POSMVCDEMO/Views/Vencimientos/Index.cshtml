@@ -6,6 +6,38 @@
 }
 
 <style>
+
+    .ven-mensaje-exito {
+        background: #EAF5ED;
+        border: 1px solid #C8E5D0;
+        border-left: 4px solid #318653;
+        color: #24663D;
+        border-radius: 9px;
+        padding: 15px 18px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        animation: venAparecer .35s ease;
+    }
+
+        .ven-mensaje-exito i {
+            font-size: 21px;
+        }
+
+    @@keyframes venAparecer {
+        from {
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
     .ven-container {
         background: #F7F7F5;
         min-height: 100vh;
@@ -260,6 +292,31 @@
 
 <div class="ven-container">
 
+    @if (TempData["MensajeExito"] != null)
+    {
+        <div class="ven-mensaje-exito" id="mensajeExito">
+
+            <div class="d-flex align-items-center gap-3">
+                <i class="bi bi-check-circle-fill"></i>
+
+                <div>
+                    <strong>¡Operación realizada correctamente!</strong>
+
+                    <div class="small">
+                        @TempData["MensajeExito"]
+                    </div>
+                </div>
+            </div>
+
+            <button type="button"
+                    class="btn-close"
+                    aria-label="Cerrar"
+                    onclick="document.getElementById('mensajeExito')?.remove()">
+            </button>
+
+        </div>
+    }
+
     <!-- ENCABEZADO -->
     <div class="ven-header">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
@@ -481,6 +538,72 @@
 
     </div>
 
+    
+    @if (Model.ConsignacionesSinFecha.Any())
+    {
+        <div class="ven-panel">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h5 class="ven-panel-titulo mb-0">
+                    <i class="bi bi-calendar-x me-2" style="color:#A88736;"></i>
+                    Consignaciones sin fecha de vencimiento
+                </h5>
+
+                <span class="ven-badge ven-proxima">
+                    @Model.ConsignacionesSinFecha.Count pendientes de asignar
+                </span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="ven-tabla">
+                    <thead>
+                        <tr>
+                            <th>Conduce</th>
+                            <th>Cliente</th>
+                            <th>Fecha de venta</th>
+                            <th>Vencimiento</th>
+                            <th class="text-center">Acción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in Model.ConsignacionesSinFecha)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@item.NumeroVenta</strong>
+                                </td>
+
+                                <td>@item.NombreCliente</td>
+
+                                <td>
+                                    @item.FechaVenta.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td>
+                                    <span class="ven-badge ven-proxima">
+                                        Sin asignar
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="ven-acciones">
+                                        <a asp-action="Actualizar"
+                                           asp-route-id="@item.VentaId"
+                                           class="ven-btn">
+                                            <i class="bi bi-calendar-plus"></i>
+                                            Asignar vencimiento
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+
     <!-- TABLA DE VENCIMIENTOS -->
     <div class="ven-panel">
 
@@ -588,8 +711,10 @@
                                     }
                                 </td>
 
+
                                 <td>
-                                    <div class="ven-acciones">
+                                    <div class="d-flex flex-column gap-2 align-items-center">
+
                                         <a asp-controller="CuentasPorCobrar"
                                            asp-action="Details"
                                            asp-route-id="@item.VentaId"
@@ -597,8 +722,18 @@
                                             <i class="bi bi-eye"></i>
                                             Ver cuenta
                                         </a>
+
+                                        <a asp-controller="Vencimientos"
+                                           asp-action="Actualizar"
+                                           asp-route-id="@item.VentaId"
+                                           class="ven-btn-secundario">
+                                            <i class="bi bi-calendar-date me-1"></i>
+                                            Actualizar fecha
+                                        </a>
+
                                     </div>
                                 </td>
+
                             </tr>
                         }
                     }
@@ -627,4 +762,29 @@
 
     </div>
 
+
+
 </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const mensaje = document.getElementById("mensajeExito");
+
+        if (mensaje) {
+
+            setTimeout(function () {
+
+                mensaje.style.transition = "opacity .5s ease";
+                mensaje.style.opacity = "0";
+
+                setTimeout(function () {
+                    mensaje.remove();
+                }, 500);
+
+            }, 4500);
+
+        }
+
+    });
+</script>

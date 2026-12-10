@@ -1,0 +1,401 @@
+﻿@model PuntoVenta.Models.ViewModels.CompraViewModel
+
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Modificar compra";
+}
+
+<style>
+
+    .btn-eliminar {
+        background: #fff;
+        border: 1px solid #dc3545;
+        color: #dc3545;
+        min-width: 105px;
+        height: 36px;
+        font-weight: 600;
+        border-radius: 6px;
+    }
+
+        .btn-eliminar:hover {
+            background: #dc3545;
+            border-color: #dc3545;
+            color: #fff;
+        }
+
+    .compra-page {
+        color: #242424;
+    }
+
+    .compra-header {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-left: 4px solid #a88736;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 22px;
+    }
+
+    .compra-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 10px;
+        padding: 22px;
+        margin-bottom: 20px;
+    }
+
+        .compra-card h5 {
+            color: #51472f;
+            font-weight: 600;
+        }
+
+    .form-label {
+        font-weight: 600;
+        color: #51472f;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #a88736;
+        box-shadow: 0 0 0 .15rem rgba(168, 135, 54, .15);
+    }
+
+    .btn-gold {
+        background: #a88736;
+        border: 1px solid #a88736;
+        color: #fff;
+    }
+
+        .btn-gold:hover {
+            background: #92732b;
+            color: #fff;
+        }
+
+    .table thead th {
+        background: #f8f7f3;
+        color: #51472f;
+        white-space: nowrap;
+    }
+
+    .table td {
+        vertical-align: middle;
+    }
+
+    .total-box {
+        background: #faf9f6;
+        border: 1px solid #e8e5dc;
+        border-radius: 10px;
+        padding: 18px;
+    }
+
+    .total-final {
+        color: #a88736;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .producto-select {
+        min-width: 220px;
+    }
+
+    .cantidad-input {
+        min-width: 85px;
+    }
+
+    .costo-input {
+        min-width: 120px;
+    }
+
+    .subtotal-linea {
+        white-space: nowrap;
+        font-weight: 600;
+    }
+
+    .numero-compra {
+        color: #a88736;
+        font-weight: 700;
+    }
+</style>
+
+<div class="compra-page">
+
+    <div class="compra-header">
+        <h3 class="mb-1">Modificar compra</h3>
+        <p class="text-muted mb-0">
+            Modifica los datos y productos de una compra registrada.
+        </p>
+        <div class="mt-2">
+            Número de compra:
+            <span class="numero-compra">@Model.NumeroCompra</span>
+        </div>
+    </div>
+
+    <form asp-action="Edit"
+          asp-route-id="@Model.Id"
+          method="post"
+          id="formCompra">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="alert alert-danger">
+        </div>
+
+        <div class="compra-card">
+
+            <h5 class="mb-3">Información de la compra</h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <label asp-for="ProveedorId" class="form-label">
+                        Proveedor *
+                    </label>
+
+                    <select asp-for="ProveedorId"
+                            asp-items="ViewBag.Proveedores"
+                            class="form-select">
+                        <option value="">Seleccione un proveedor</option>
+                    </select>
+
+                    <span asp-validation-for="ProveedorId"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="NumeroCompra" class="form-label">
+                        Número de compra *
+                    </label>
+
+                    <input asp-for="NumeroCompra"
+                           class="form-control" />
+
+                    <span asp-validation-for="NumeroCompra"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="NumeroDocumento" class="form-label">
+                        Documento del proveedor
+                    </label>
+
+                    <input asp-for="NumeroDocumento"
+                           class="form-control"
+                           placeholder="Número de factura o documento" />
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="FechaCompra" class="form-label">
+                        Fecha de compra *
+                    </label>
+
+                    <input asp-for="FechaCompra"
+                           type="date"
+                           class="form-control"
+                           value="@Model.FechaCompra.ToString("yyyy-MM-dd")" />
+
+                    <span asp-validation-for="FechaCompra"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="PorcentajeItbis" class="form-label">
+                        ITBIS (%)
+                    </label>
+
+                    <input asp-for="PorcentajeItbis"
+                           type="number"
+                           step="0.01"
+                           min="0"
+                           max="100"
+                           class="form-control"
+                           id="porcentajeItbis" />
+
+                    <span asp-validation-for="PorcentajeItbis"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-12">
+                    <label asp-for="Observacion" class="form-label">
+                        Observaciones
+                    </label>
+
+                    <textarea asp-for="Observacion"
+                              class="form-control"
+                              rows="2"></textarea>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="compra-card">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+                <h5 class="mb-0">Productos de la compra</h5>
+
+                <button type="button"
+                        class="btn btn-gold btn-sm"
+                        id="agregarProducto">
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Agregar producto
+                </button>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered" id="tablaProductos">
+
+                    <thead>
+                        <tr>
+                            <th style="width: 38%">Producto</th>
+                            <th style="width: 15%">Cantidad</th>
+                            <th style="width: 20%">Costo unitario</th>
+                            <th style="width: 17%">Subtotal</th>
+                            <th style="width: 10%" class="text-center">Acción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="detalleCompra">
+
+                        @for (int i = 0; i < Model.Detalles.Count; i++)
+                        {
+                            <tr class="fila-producto">
+
+                                <td>
+                                    <select name="Detalles[@i].ProductoId"
+                                            class="form-select producto-select producto">
+
+                                        <option value="">Seleccione producto</option>
+
+                                        @foreach (var p in ViewBag.Productos)
+                                        {
+                                            <option value="@p.Id"
+                                                    data-costo="@p.PrecioCompra.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                                    selected="@(Model.Detalles[i].ProductoId == p.Id)">
+                                                @p.Nombre - Stock: @p.Stock
+                                            </option>
+                                        }
+
+                                    </select>
+                                </td>
+
+                                <td>
+                                    <input name="Detalles[@i].Cantidad"
+                                           type="number"
+                                           min="1"
+                                           value="@Model.Detalles[i].Cantidad"
+                                           class="form-control cantidad-input cantidad" />
+                                </td>
+
+                                <td>
+                                    <input name="Detalles[@i].PrecioUnitario"
+                                           type="number"
+                                           min="0.01"
+                                           step="0.01"
+                                           value="@Model.Detalles[i].PrecioUnitario.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                           class="form-control costo-input costo" />
+                                </td>
+
+                                <td class="subtotal-linea">RD$ 0.00</td>
+
+                                <td class="text-center">
+                                    <button type="button"
+                                            class="btn btn-eliminar eliminar-producto"
+                                            title="Eliminar producto">
+                                        <i class="bi bi-trash me-1"></i>
+                                        Eliminar
+                                    </button>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <span asp-validation-for="Detalles"
+                  class="text-danger small"></span>
+
+        </div>
+
+        <div class="compra-card">
+
+            <h5 class="mb-3">Resumen de la compra</h5>
+
+            <div class="row justify-content-end">
+
+                <div class="col-md-5">
+
+                    <div class="total-box">
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal:</span>
+                            <strong id="subtotalGeneral">RD$ 0.00</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>ITBIS:</span>
+                            <strong id="montoItbis">RD$ 0.00</strong>
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">TOTAL:</span>
+                            <span class="total-final" id="totalCompra">
+                                RD$ 0.00
+                            </span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-between flex-wrap gap-2 mb-4">
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>
+                Volver
+            </a>
+
+            <button type="submit" class="btn btn-gold">
+                <i class="bi bi-check-lg me-1"></i>
+                Guardar modificaciones
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script id="productos-json" type="application/json">
+    @Html.Raw(JsonSerializer.Serialize(
+            ((IEnumerable<dynamic>)ViewBag.Productos).Select(p => new
+            {
+                    id = p.Id,
+                    nombre = p.Nombre,
+                    stock = p.Stock,
+                    precioCompra = p.PrecioCompra
+            })))
+</script>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/compras.js" asp-append-version="true"></script>
+}

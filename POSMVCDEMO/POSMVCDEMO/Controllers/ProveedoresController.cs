@@ -1,0 +1,134 @@
+﻿
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using PuntoVenta.Data;
+using PuntoVenta.Models;
+
+namespace PuntoVenta.Controllers;
+
+public class ProveedoresController : Controller
+{
+    private readonly ApplicationDbContext _context;
+
+    public ProveedoresController(ApplicationDbContext context)
+    {
+        _context = context;
+    }
+
+    // LISTADO DE PROVEEDORES
+    public async Task<IActionResult> Index(string? buscar)
+    {
+        var consulta = _context.Proveedores.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(buscar))
+        {
+            buscar = buscar.Trim();
+
+            consulta = consulta.Where(p =>
+                p.Nombre.Contains(buscar) ||
+                (p.RNC != null && p.RNC.Contains(buscar)) ||
+                (p.Telefono != null && p.Telefono.Contains(buscar)));
+        }
+
+        ViewBag.Buscar = buscar;
+
+        var proveedores = await consulta
+            .OrderBy(p => p.Nombre)
+            .ToListAsync();
+
+        return View(proveedores);
+    }
+
+    // REGISTRAR PROVEEDOR
+    public IActionResult Create()
+    {
+        return View(new Proveedor());
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(Proveedor proveedor)
+    {
+        if (!ModelState.IsValid)
+            return View(proveedor);
+
+        proveedor.FechaRegistro = DateTime.UtcNow;
+        proveedor.Activo = true;
+
+        _context.Proveedores.Add(proveedor);
+
+        await _context.SaveChangesAsync();
+
+        TempData["MensajeExito"] =
+            "El proveedor se registró correctamente.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // EDITAR PROVEEDOR
+    public async Task<IActionResult> Edit(int id)
+    {
+        var proveedor = await _context.Proveedores
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (proveedor == null)
+            return NotFound();
+
+        return View(proveedor);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(
+        int id,
+        Proveedor proveedor)
+    {
+        if (id != proveedor.Id)
+            return NotFound();
+
+        if (!ModelState.IsValid)
+            return View(proveedor);
+
+        var proveedorExistente = await _context.Proveedores
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (proveedorExistente == null)
+            return NotFound();
+
+        proveedorExistente.Nombre = proveedor.Nombre;
+        proveedorExistente.RNC = proveedor.RNC;
+        proveedorExistente.Contacto = proveedor.Contacto;
+        proveedorExistente.Telefono = proveedor.Telefono;
+        proveedorExistente.Correo = proveedor.Correo;
+        proveedorExistente.Direccion = proveedor.Direccion;
+
+        await _context.SaveChangesAsync();
+
+        TempData["MensajeExito"] =
+            "El proveedor se actualizó correctamente.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // ACTIVAR / DESACTIVAR PROVEEDOR
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CambiarEstado(int id)
+    {
+        var proveedor = await _context.Proveedores
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (proveedor == null)
+            return NotFound();
+
+        proveedor.Activo = !proveedor.Activo;
+
+        await _context.SaveChangesAsync();
+
+        TempData["MensajeExito"] = proveedor.Activo
+            ? "El proveedor fue activado correctamente."
+            : "El proveedor fue desactivado correctamente.";
+
+        return RedirectToAction(nameof(Index));
+    }
+}

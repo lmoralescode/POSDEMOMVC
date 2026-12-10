@@ -1,0 +1,225 @@
+﻿@model IEnumerable<PuntoVenta.Models.Proveedor>
+
+@{
+    ViewData["Title"] = "Proveedores";
+}
+
+<style>
+    .proveedores-page {
+        color: #242424;
+    }
+
+    .proveedores-header {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-left: 4px solid #a88736;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 22px;
+    }
+
+    .proveedores-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 10px;
+        padding: 20px;
+    }
+
+    .btn-gold {
+        background: #a88736;
+        color: #fff;
+        border: 1px solid #a88736;
+    }
+
+        .btn-gold:hover {
+            background: #92732b;
+            color: #fff;
+        }
+
+    .table thead th {
+        background: #f8f7f3;
+        color: #51472f;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .table td {
+        vertical-align: middle;
+    }
+
+    .estado-activo {
+        background: #e8f4ec;
+        color: #267344;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .estado-inactivo {
+        background: #fbeaea;
+        color: #a33b3b;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .acciones {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+</style>
+
+<div class="proveedores-page">
+
+    <div class="proveedores-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h3 class="mb-1">Proveedores</h3>
+            <p class="text-muted mb-0">
+                Administración y registro de proveedores.
+            </p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-gold">
+            <i class="bi bi-plus-lg me-1"></i>
+            Nuevo proveedor
+        </a>
+    </div>
+
+    @if (TempData["MensajeExito"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert" id="mensajeExito">
+            @TempData["MensajeExito"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Cerrar">
+            </button>
+        </div>
+    }
+
+    <div class="proveedores-card">
+
+        <form asp-action="Index" method="get" class="row g-2 mb-4">
+
+            <div class="col-md-6">
+                <input type="text"
+                       name="buscar"
+                       value="@ViewBag.Buscar"
+                       class="form-control"
+                       placeholder="Buscar por nombre, RNC o teléfono..." />
+            </div>
+
+            <div class="col-auto">
+                <button type="submit" class="btn btn-gold">
+                    <i class="bi bi-search me-1"></i>
+                    Buscar
+                </button>
+            </div>
+
+            <div class="col-auto">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    Limpiar
+                </a>
+            </div>
+
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Proveedor</th>
+                        <th>RNC</th>
+                        <th>Contacto</th>
+                        <th>Teléfono</th>
+                        <th>Correo</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        @foreach (var proveedor in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@proveedor.Nombre</strong>
+                                </td>
+
+                                <td>@(proveedor.RNC ?? "—")</td>
+
+                                <td>@(proveedor.Contacto ?? "—")</td>
+
+                                <td>@(proveedor.Telefono ?? "—")</td>
+
+                                <td>@(proveedor.Correo ?? "—")</td>
+
+                                <td>
+                                    @if (proveedor.Activo)
+                                    {
+                                        <span class="estado-activo">Activo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="estado-inactivo">Inactivo</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="acciones justify-content-center">
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@proveedor.Id"
+                                           class="btn btn-sm btn-outline-secondary"
+                                           title="Editar proveedor">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+
+                                        <form asp-action="CambiarEstado"
+                                              asp-route-id="@proveedor.Id"
+                                              method="post"
+                                              onsubmit="return confirm('¿Deseas cambiar el estado de este proveedor?');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="btn btn-sm @(proveedor.Activo ? "btn-outline-danger" : "btn-outline-success")"
+                                                    title="@(proveedor.Activo ? "Desactivar" : "Activar") proveedor">
+
+                                                <i class="bi @(proveedor.Activo ? "bi-person-x" : "bi-person-check")"></i>
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-5">
+                                <i class="bi bi-truck fs-2 d-block mb-2"></i>
+                                No se encontraron proveedores registrados.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+
+        <div class="text-muted small mt-3">
+            Total de proveedores encontrados: <strong>@Model.Count()</strong>
+        </div>
+
+    </div>
+</div>

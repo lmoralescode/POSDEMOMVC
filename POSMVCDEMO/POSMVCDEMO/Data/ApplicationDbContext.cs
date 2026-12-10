@@ -24,6 +24,13 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<AbonoVenta> AbonosVenta { get; set; }
 
+    // PROVEEDORES Y COMPRAS
+    public DbSet<Proveedor> Proveedores { get; set; }
+
+    public DbSet<Compra> Compras { get; set; }
+
+    public DbSet<DetalleCompra> DetallesCompra { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -98,6 +105,49 @@ public class ApplicationDbContext : DbContext
             .HasOne(a => a.Venta)
             .WithMany(v => v.Abonos)
             .HasForeignKey(a => a.VentaId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // CONFIGURACIÓN DE PROVEEDORES
+        modelBuilder.Entity<Proveedor>()
+            .ToTable("Proveedores");
+
+        modelBuilder.Entity<Proveedor>()
+            .HasKey(p => p.Id);
+
+        // CONFIGURACIÓN DE COMPRAS
+        modelBuilder.Entity<Compra>()
+            .ToTable("Compras");
+
+        modelBuilder.Entity<Compra>()
+            .HasKey(c => c.Id);
+
+        modelBuilder.Entity<Compra>()
+            .HasIndex(c => c.NumeroCompra)
+            .IsUnique();
+
+        modelBuilder.Entity<Compra>()
+            .HasOne(c => c.Proveedor)
+            .WithMany()
+            .HasForeignKey(c => c.ProveedorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // CONFIGURACIÓN DE DETALLES DE COMPRA
+        modelBuilder.Entity<DetalleCompra>()
+            .ToTable("DetallesCompra");
+
+        modelBuilder.Entity<DetalleCompra>()
+            .HasKey(d => d.Id);
+
+        modelBuilder.Entity<DetalleCompra>()
+            .HasOne(d => d.Compra)
+            .WithMany(c => c.Detalles)
+            .HasForeignKey(d => d.CompraId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<DetalleCompra>()
+            .HasOne(d => d.Producto)
+            .WithMany()
+            .HasForeignKey(d => d.ProductoId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -1,0 +1,611 @@
+﻿@model PuntoVenta.Models.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
+
+    var opcionesJson = new System.Text.Json.JsonSerializerOptions(
+        System.Text.Json.JsonSerializerDefaults.Web);
+
+    var datosDashboard = System.Text.Json.JsonSerializer.Serialize(new
+    {
+        ventasDias = Model.VentasPorDia.Select(x => new { x.Dia, x.Total }),
+        condiciones = Model.VentasPorCondicion.Select(x => new { x.Condicion, x.Total }),
+        cuentas = Model.EstadoCuentas.Select(x => new { x.Estado, x.Total }),
+        productos = Model.ProductosMasVendidos.Select(x => new
+        {
+            x.Nombre,
+            x.CantidadVendida,
+            x.TotalVendido
+        })
+    }, opcionesJson);
+}
+
+<style>
+    .dash-container {
+        background: #F7F7F5;
+        min-height: 100vh;
+        padding: 25px;
+        color: #252525;
+    }
+
+    .dash-header, .dash-card, .dash-panel {
+        background: white;
+        border: 1px solid #E8E5DC;
+        border-radius: 10px;
+    }
+
+    .dash-header {
+        padding: 22px;
+        margin-bottom: 22px;
+        border-left: 4px solid #A88736;
+    }
+
+    .dash-subtitulo {
+        color: #987526;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+    }
+
+    .dash-titulo {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 7px 0;
+    }
+
+    .dash-descripcion {
+        color: #888;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .dash-card {
+        padding: 19px;
+        height: 100%;
+    }
+
+    .dash-card-label {
+        color: #777;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 9px;
+    }
+
+    .dash-card-valor {
+        font-size: 24px;
+        font-weight: 800;
+        color: #252525;
+        margin-bottom: 5px;
+    }
+
+    .dash-card-detalle {
+        color: #999;
+        font-size: 12px;
+    }
+
+    .dash-icono {
+        width: 42px;
+        height: 42px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #F7F3E8;
+        color: #A88736;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    .dash-panel {
+        padding: 22px;
+        margin-bottom: 20px;
+    }
+
+    .dash-panel-titulo {
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .dash-grafico {
+        position: relative;
+        width: 100%;
+        height: 300px;
+    }
+
+    .dash-grafico-dona {
+        position: relative;
+        width: 100%;
+        height: 280px;
+    }
+
+        .dash-grafico canvas,
+        .dash-grafico-dona canvas {
+            max-width: 100%;
+        }
+
+    .dash-grafico-resumen {
+        color: #888;
+        font-size: 12px;
+        margin-top: 12px;
+    }
+
+    .dash-tabla {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .dash-tabla th {
+            background: #F8F7F3;
+            color: #777;
+            padding: 12px;
+            font-size: 11px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .dash-tabla td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #EEEEEE;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        .dash-tabla tbody tr:hover {
+            background: #FCFBF8;
+        }
+
+    .dash-badge {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .dash-alerta {
+        background: #FCE8E6;
+        color: #B42318;
+    }
+
+    .dash-normal {
+        background: #E5F4EA;
+        color: #247344;
+    }
+
+    .dash-vacio {
+        text-align: center;
+        padding: 30px;
+        color: #888;
+    }
+
+    .dash-boton {
+        background: #A88736;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 9px 15px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+        .dash-boton:hover {
+            background: #896B27;
+            color: white;
+        }
+
+    .dash-link {
+        color: #987526;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+        .dash-link:hover {
+            color: #70551E;
+        }
+
+    @@media (max-width: 576px) {
+        .dash-container {
+            padding: 14px;
+        }
+
+        .dash-header, .dash-panel {
+            padding: 16px;
+        }
+
+        .dash-titulo {
+            font-size: 22px;
+        }
+
+        .dash-card-valor {
+            font-size: 21px;
+        }
+
+        .dash-grafico {
+            height: 260px;
+        }
+
+        .dash-grafico-dona {
+            height: 250px;
+        }
+    }
+</style>
+
+<div class="dash-container">
+
+    <!-- ENCABEZADO -->
+    <div class="dash-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="dash-subtitulo">GESTIÓN COMERCIAL</div>
+                <h2 class="dash-titulo">Panel principal</h2>
+                <p class="dash-descripcion">
+                    Resumen general de las operaciones de tu negocio.
+                </p>
+            </div>
+
+            <a asp-controller="Ventas" asp-action="Create" class="dash-boton">
+                <i class="bi bi-plus-circle"></i>
+                Nueva venta
+            </a>
+        </div>
+    </div>
+
+    <!-- INDICADORES PRINCIPALES -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6 col-xl-3">
+            <div class="dash-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="dash-card-label">Ventas de hoy</div>
+                        <div class="dash-card-valor">
+                            @Model.VentasHoy.ToString("C2", cultura)
+                        </div>
+                        <div class="dash-card-detalle">
+                            @Model.CantidadVentasHoy ventas registradas
+                        </div>
+                    </div>
+                    <div class="dash-icono">
+                        <i class="bi bi-cash-stack"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="dash-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="dash-card-label">Ventas del mes</div>
+                        <div class="dash-card-valor">
+                            @Model.VentasMes.ToString("C2", cultura)
+                        </div>
+                        <div class="dash-card-detalle">
+                            @Model.CantidadVentasMes ventas registradas
+                        </div>
+                    </div>
+                    <div class="dash-icono">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="dash-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="dash-card-label">Clientes registrados</div>
+                        <div class="dash-card-valor">
+                            @Model.TotalClientes
+                        </div>
+                        <div class="dash-card-detalle">
+                            Clientes activos
+                        </div>
+                    </div>
+                    <div class="dash-icono">
+                        <i class="bi bi-people"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="dash-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="dash-card-label">Productos activos</div>
+                        <div class="dash-card-valor">
+                            @Model.TotalProductos
+                        </div>
+                        <div class="dash-card-detalle">
+                            @Model.TotalUnidadesInventario unidades disponibles
+                        </div>
+                    </div>
+                    <div class="dash-icono">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- INDICADORES FINANCIEROS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6 col-xl-3">
+            <div class="dash-card">
+                <div class="dash-card-label">Cuentas por cobrar</div>
+                <div class="dash-card-valor">
+                    @Model.TotalCuentasPendientes.ToString("C2", cultura)
+                </div>
+                <div class="dash-card-detalle">
+                    @Model.CantidadCuentasPendientes cuentas con saldo
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="dash-card">
+                <div class="dash-card-label">Cuentas vencidas</div>
+                <div class="dash-card-valor text-danger">
+                    @Model.TotalCuentasVencidas.ToString("C2", cultura)
+                </div>
+                <div class="dash-card-detalle">
+                    @Model.CantidadCuentasVencidas cuentas vencidas
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="dash-card">
+                <div class="dash-card-label">Abonos de hoy</div>
+                <div class="dash-card-valor text-success">
+                    @Model.AbonosHoy.ToString("C2", cultura)
+                </div>
+                <div class="dash-card-detalle">
+                    Pagos recibidos hoy
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="dash-card">
+                <div class="dash-card-label">Abonos del mes</div>
+                <div class="dash-card-valor text-success">
+                    @Model.AbonosMes.ToString("C2", cultura)
+                </div>
+                <div class="dash-card-detalle">
+                    Pagos recibidos este mes
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ANÁLISIS VISUAL -->
+    <div class="mb-3">
+        <div class="dash-subtitulo mb-1">ANÁLISIS DEL NEGOCIO</div>
+        <h4 class="fw-bold mb-3">Indicadores gráficos</h4>
+    </div>
+
+    <!-- VENTAS POR DÍA -->
+    <div class="dash-panel">
+        <div class="dash-panel-titulo">
+            <i class="bi bi-bar-chart-line me-2" style="color:#A88736;"></i>
+            Ventas de los últimos 7 días
+        </div>
+
+        <div class="dash-grafico">
+            <canvas id="graficoVentasDias"></canvas>
+        </div>
+
+        <div class="dash-grafico-resumen">
+            Evolución diaria de las ventas registradas.
+        </div>
+    </div>
+
+    <!-- GRÁFICOS DE DONA -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-lg-6">
+            <div class="dash-panel h-100 mb-0">
+                <div class="dash-panel-titulo">
+                    <i class="bi bi-pie-chart me-2" style="color:#A88736;"></i>
+                    Ventas por condición
+                </div>
+
+                <div class="dash-grafico-dona">
+                    <canvas id="graficoCondiciones"></canvas>
+                </div>
+
+                <div class="dash-grafico-resumen">
+                    Distribución de ventas del mes actual.
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="dash-panel h-100 mb-0">
+                <div class="dash-panel-titulo">
+                    <i class="bi bi-pie-chart-fill me-2" style="color:#A88736;"></i>
+                    Estado de cuentas por cobrar
+                </div>
+
+                <div class="dash-grafico-dona">
+                    <canvas id="graficoCuentas"></canvas>
+                </div>
+
+                <div class="dash-grafico-resumen">
+                    Comparación entre saldos al día y vencidos.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PRODUCTOS MÁS VENDIDOS -->
+    <div class="dash-panel">
+        <div class="dash-panel-titulo">
+            <i class="bi bi-trophy me-2" style="color:#A88736;"></i>
+            Ranking de productos más vendidos
+        </div>
+
+        <div class="dash-grafico">
+            <canvas id="graficoProductos"></canvas>
+        </div>
+
+        <div class="dash-grafico-resumen">
+            Comparación de unidades vendidas por producto.
+        </div>
+    </div>
+
+    <!-- ALERTA DE INVENTARIO -->
+    <div class="dash-panel">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h5 class="dash-panel-titulo mb-1">
+                    <i class="bi bi-box-seam me-2" style="color:#A88736;"></i>
+                    Estado del inventario
+                </h5>
+                <span class="text-muted small">
+                    Productos que necesitan reposición.
+                </span>
+            </div>
+
+            <span class="dash-badge @(Model.ProductosStockBajo > 0 ? "dash-alerta" : "dash-normal")">
+                @Model.ProductosStockBajo productos con stock bajo
+            </span>
+        </div>
+    </div>
+
+    <!-- TABLA DE PRODUCTOS MÁS VENDIDOS -->
+    <div class="dash-panel">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h5 class="dash-panel-titulo">
+                <i class="bi bi-trophy me-2" style="color:#A88736;"></i>
+                Productos más vendidos
+            </h5>
+
+            <a asp-controller="Productos" asp-action="Index" class="dash-link">
+                Ver inventario
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="dash-tabla">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Categoría</th>
+                        <th>Unidades vendidas</th>
+                        <th>Total vendido</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.ProductosMasVendidos.Any())
+                    {
+                        @foreach (var producto in Model.ProductosMasVendidos)
+                        {
+                            <tr>
+                                <td><strong>@producto.Nombre</strong></td>
+                                <td>@producto.Categoria</td>
+                                <td>@producto.CantidadVendida</td>
+                                <td>
+                                    <strong>@producto.TotalVendido.ToString("C2", cultura)</strong>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4">
+                                <div class="dash-vacio">
+                                    Todavía no hay productos vendidos para mostrar.
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ÚLTIMAS VENTAS -->
+    <div class="dash-panel">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h5 class="dash-panel-titulo">
+                <i class="bi bi-clock-history me-2" style="color:#A88736;"></i>
+                Últimas ventas realizadas
+            </h5>
+
+            <a asp-controller="Ventas" asp-action="Index" class="dash-link">
+                Ver todas las ventas
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="dash-tabla">
+                <thead>
+                    <tr>
+                        <th>Conduce</th>
+                        <th>Cliente</th>
+                        <th>Fecha</th>
+                        <th>Condición</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.UltimasVentas.Any())
+                    {
+                        @foreach (var venta in Model.UltimasVentas)
+                        {
+                            <tr>
+                                <td><strong>@venta.NumeroVenta</strong></td>
+                                <td>@(venta.Cliente?.NombreCompleto ?? "Cliente no disponible")</td>
+                                <td>@venta.FechaVenta.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@venta.CondicionVenta</td>
+                                <td>
+                                    <strong>@venta.Total.ToString("C2", cultura)</strong>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5">
+                                <div class="dash-vacio">
+                                    Todavía no hay ventas registradas.
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- DATOS PARA LOS GRÁFICOS -->
+<script type="application/json" id="dashboard-data">
+    @Html.Raw(datosDashboard)
+</script>
+
+@section Scripts {
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- JavaScript del Dashboard -->
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

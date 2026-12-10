@@ -26,6 +26,7 @@ public class VencimientoViewModel
     public int CantidadPagadas { get; set; }
 
     public List<VencimientoItemViewModel> Vencimientos { get; set; } = new();
+    public List<ActualizarVencimientoViewModel> ConsignacionesSinFecha { get; set; } = new();
 }
 
 public class VencimientoItemViewModel
