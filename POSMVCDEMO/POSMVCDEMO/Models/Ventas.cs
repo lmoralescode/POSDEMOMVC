@@ -16,6 +16,10 @@ public class Ventas
 
     public Cliente? Cliente { get; set; }
 
+    public int? VendedorId { get; set; }
+
+    public Vendedor? Vendedor { get; set; }
+
     public DateTime FechaVenta { get; set; } = DateTime.Now;
 
     // FECHA DE VENCIMIENTO DE LA CUENTA

@@ -294,6 +294,7 @@
                         <tr>
                             <th>Número</th>
                             <th>Cliente</th>
+                            <th>Vendedor</th>
                             <th>Fecha</th>
                             <th>Condición</th>
                             <th>Método de pago</th>
@@ -317,6 +318,19 @@
                                     @(venta.Cliente != null
                                         ? venta.Cliente.NombreCompleto
                                         : "Cliente no disponible")
+                                </td>
+
+                                <td>
+                                    @if (venta.Vendedor != null)
+                                    {
+                                        <span class="fw-semibold">
+                                            @venta.Vendedor.Nombre
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Sin asignar</span>
+                                    }
                                 </td>
 
                                 <td>

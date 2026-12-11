@@ -275,6 +275,22 @@
                           class="text-danger small"></span>
                 </div>
 
+                <!-- VENDEDOR -->
+                <div class="col-md-6">
+                    <label asp-for="VendedorId" class="venta-label">
+                        Vendedor *
+                    </label>
+
+                    <select asp-for="VendedorId"
+                            asp-items="ViewBag.Vendedores"
+                            class="form-select">
+                        <option value="">Seleccione un vendedor</option>
+                    </select>
+
+                    <span asp-validation-for="VendedorId"
+                          class="text-danger small"></span>
+                </div>
+
                 <div class="col-md-6">
                     <label asp-for="CondicionVenta" class="venta-label">
                         Condición de venta *

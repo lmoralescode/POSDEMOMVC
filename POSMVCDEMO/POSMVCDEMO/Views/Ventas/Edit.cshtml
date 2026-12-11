@@ -1,0 +1,516 @@
+﻿@model PuntoVenta.Models.ViewModels.VentaViewModel
+
+@{
+    ViewData["Title"] = "Editar venta";
+
+    var productos = (IEnumerable<PuntoVenta.Models.Productos>)ViewBag.ProductosDatos;
+
+    var productosJson = System.Text.Json.JsonSerializer.Serialize(
+        productos.Select(p => new
+        {
+            id = p.Id,
+            nombre = p.Nombre,
+            precio = p.PrecioVenta,
+            stock = p.Stock
+        })
+    );
+
+    var detallesJson = System.Text.Json.JsonSerializer.Serialize(
+        Model.Detalles.Select(d => new
+        {
+            id = d.ProductoId,
+            nombre = productos.FirstOrDefault(p => p.Id == d.ProductoId)?.Nombre ?? "Producto",
+            precio = d.PrecioUnitario,
+            cantidad = d.Cantidad
+        })
+    );
+
+    decimal totalAbonado = Convert.ToDecimal(ViewBag.TotalAbonado ?? 0m);
+    decimal totalVenta = Convert.ToDecimal(ViewBag.TotalVenta ?? 0m);
+    decimal saldoActual = totalVenta - totalAbonado;
+
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
+}
+
+<style>
+    .venta-container {
+        background: #F7F7F5;
+        min-height: 100vh;
+        padding: 25px;
+        color: #252525;
+    }
+
+    .venta-header, .venta-card {
+        background: white;
+        border: 1px solid #E8E5DC;
+        border-radius: 10px;
+        padding: 23px;
+        margin-bottom: 20px;
+    }
+
+    .venta-header {
+        border-left: 4px solid #A88736;
+        padding: 22px;
+    }
+
+    .venta-subtitulo {
+        color: #987526;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+    }
+
+    .venta-titulo {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 7px 0;
+    }
+
+    .venta-descripcion {
+        color: #888;
+        margin-bottom: 0;
+        font-size: 14px;
+    }
+
+    .venta-card-titulo {
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+    .venta-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #555;
+        margin-bottom: 7px;
+    }
+
+    .form-control, .form-select {
+        border-color: #DEDCD5;
+        border-radius: 6px;
+        padding: 10px 12px;
+        font-size: 14px;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #A88736;
+            box-shadow: 0 0 0 .2rem rgba(168,135,54,.12);
+        }
+
+    .btn-dorado {
+        background: #A88736;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 10px 18px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .btn-dorado:hover {
+            background: #896B27;
+            color: white;
+        }
+
+    .btn-secundario {
+        background: white;
+        color: #555;
+        border: 1px solid #D8D8D8;
+        border-radius: 6px;
+        padding: 10px 18px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+        .btn-secundario:hover {
+            background: #F3F3F3;
+            color: #222;
+        }
+
+    .tabla-venta {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .tabla-venta th {
+            background: #F8F7F3;
+            color: #777;
+            padding: 13px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            white-space: nowrap;
+        }
+
+        .tabla-venta td {
+            padding: 13px;
+            border-bottom: 1px solid #EEEEEE;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        .tabla-venta .input-precio,
+        .tabla-venta .input-cantidad {
+            min-width: 90px;
+            text-align: right;
+        }
+
+    .resumen-venta {
+        max-width: 400px;
+        margin-left: auto;
+        padding-top: 15px;
+    }
+
+    .resumen-fila {
+        display: flex;
+        justify-content: space-between;
+        padding: 9px 0;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .resumen-total {
+        border-top: 2px solid #A88736;
+        margin-top: 8px;
+        padding-top: 15px;
+        font-size: 21px;
+        font-weight: 800;
+        color: #252525;
+    }
+
+    .itbis-switch {
+        transform: scale(.85);
+        transform-origin: right center;
+        margin-right: -3px;
+    }
+
+        .itbis-switch .form-check-input:checked {
+            background-color: #A88736;
+            border-color: #A88736;
+        }
+
+        .itbis-switch .form-check-input:focus {
+            border-color: #A88736;
+            box-shadow: 0 0 0 .15rem rgba(168,135,54,.15);
+        }
+
+    .tabla-responsive {
+        overflow-x: auto;
+    }
+
+    .abonos-info {
+        background: #F8F7F3;
+        border: 1px solid #E8E5DC;
+        border-radius: 8px;
+        padding: 15px;
+    }
+
+        .abonos-info strong {
+            color: #252525;
+        }
+
+    @@media (max-width: 576px) {
+        .venta-container {
+            padding: 14px;
+        }
+
+        .venta-card {
+            padding: 15px;
+        }
+
+        .venta-titulo {
+            font-size: 22px;
+        }
+    }
+</style>
+
+<div class="venta-container">
+
+    <div class="venta-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="venta-subtitulo">GESTIÓN COMERCIAL</div>
+                <h2 class="venta-titulo">Editar venta</h2>
+                <p class="venta-descripcion">
+                    Venta: <strong>@ViewBag.NumeroVenta</strong>
+                    |
+                    Fecha: <strong>@(((DateTime)ViewBag.FechaVenta).ToString("dd/MM/yyyy"))</strong>
+                </p>
+            </div>
+
+            <a asp-action="Index" class="btn-secundario">
+                Volver al historial
+            </a>
+        </div>
+    </div>
+
+    <form asp-action="Edit"
+          asp-route-id="@ViewBag.VentaId"
+          method="post"
+          id="formVenta">
+
+        @Html.AntiForgeryToken()
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div asp-validation-summary="All"
+                 class="alert alert-danger"
+                 role="alert"></div>
+        }
+
+        <div class="abonos-info mb-3">
+            <div class="d-flex justify-content-between flex-wrap gap-3">
+                <div>
+                    <small class="text-muted">Total abonado</small>
+                    <div>
+                        <strong id="totalAbonadoTexto">
+                            @totalAbonado.ToString("C2", cultura)
+                        </strong>
+                    </div>
+                </div>
+
+                <div>
+                    <small class="text-muted">Saldo pendiente actual</small>
+                    <div>
+                        <strong id="saldoActualTexto">
+                            @saldoActual.ToString("C2", cultura)
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
+            <small class="text-muted d-block mt-2">
+                El total de la venta no puede ser inferior a los abonos recibidos.
+                Los abonos y sus recibos se conservarán.
+            </small>
+        </div>
+
+        <div class="venta-card">
+            <h5 class="venta-card-titulo">
+                <i class="bi bi-receipt me-2" style="color:#A88736;"></i>
+                Información de la venta
+            </h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label asp-for="ClienteId" class="venta-label">Cliente *</label>
+                    <select asp-for="ClienteId"
+                            asp-items="ViewBag.Clientes"
+                            class="form-select">
+                        <option value="0">Seleccione un cliente</option>
+                    </select>
+                    <span asp-validation-for="ClienteId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="MetodoPago" class="venta-label">Método de pago *</label>
+                    <select asp-for="MetodoPago" class="form-select">
+                        <option value="">Seleccione un método</option>
+                        <option value="Efectivo">Efectivo</option>
+                        <option value="Tarjeta">Tarjeta</option>
+                        <option value="Transferencia">Transferencia</option>
+                        <option value="Cheque">Cheque</option>
+                    </select>
+                    <span asp-validation-for="MetodoPago" class="text-danger small"></span>
+                </div>
+
+                <!-- VENDEDOR -->
+                <div class="col-md-6">
+                    <label asp-for="VendedorId" class="venta-label">
+                        Vendedor
+                    </label>
+
+                    <select asp-for="VendedorId"
+                            asp-items="ViewBag.Vendedores"
+                            class="form-select">
+                        <option value="">Sin vendedor asignado</option>
+                    </select>
+
+                    <span asp-validation-for="VendedorId"
+                          class="text-danger small"></span>
+
+                    <small class="text-muted">
+                        Se conservará el vendedor original si no realiza cambios.
+                    </small>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="CondicionVenta" class="venta-label">Condición de venta *</label>
+                    <select asp-for="CondicionVenta" class="form-select" id="CondicionVenta">
+                        <option value="">Seleccione una condición</option>
+                        <option value="Credito">Credito</option>
+                        <option value="Contado">Contado</option>
+                        <option value="Consignacion">Consignacion</option>
+                    </select>
+                    <span asp-validation-for="CondicionVenta" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6" id="contenedorPlazoCredito" style="display:none;">
+                    <label asp-for="PlazoCreditoDias" class="venta-label">Plazo de crédito *</label>
+                    <select asp-for="PlazoCreditoDias" class="form-select" id="PlazoCreditoDias">
+                        <option value="">Seleccione el plazo</option>
+                        <option value="30">30 días</option>
+                        <option value="45">45 días</option>
+                        <option value="60">60 días</option>
+                    </select>
+                    <span asp-validation-for="PlazoCreditoDias" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6" id="contenedorFechaVencimiento" style="display:none;">
+                    <label asp-for="FechaVencimiento" class="venta-label">
+                        Fecha de vencimiento de consignación *
+                    </label>
+                    <input asp-for="FechaVencimiento"
+                           type="date"
+                           class="form-control"
+                           id="FechaVencimiento" />
+                    <span asp-validation-for="FechaVencimiento" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Observacion" class="venta-label">Observaciones</label>
+                    <textarea asp-for="Observacion"
+                              class="form-control"
+                              rows="2"></textarea>
+                    <span asp-validation-for="Observacion" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="venta-card">
+            <h5 class="venta-card-titulo">
+                <i class="bi bi-box-seam me-2" style="color:#A88736;"></i>
+                Agregar productos
+            </h5>
+
+            <div class="row g-3 align-items-end">
+                <div class="col-md-7">
+                    <label class="venta-label">Producto</label>
+                    <select id="productoSeleccionado"
+                            asp-items="ViewBag.Productos"
+                            class="form-select">
+                        <option value="">Seleccione un producto</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="venta-label">Cantidad</label>
+                    <input type="number"
+                           id="cantidadSeleccionada"
+                           class="form-control"
+                           value="1"
+                           min="1"
+                           step="1" />
+                </div>
+
+                <div class="col-md-3">
+                    <button type="button"
+                            id="btnAgregarProducto"
+                            class="btn-dorado w-100">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Agregar producto
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="venta-card">
+            <h5 class="venta-card-titulo">
+                <i class="bi bi-cart3 me-2" style="color:#A88736;"></i>
+                Productos de la venta
+            </h5>
+
+            <div class="tabla-responsive">
+                <table class="tabla-venta">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th class="text-center">Cantidad</th>
+                            <th class="text-end">Precio unitario</th>
+                            <th class="text-end">Importe</th>
+                            <th class="text-end">Acción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaProductos">
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                Cargando productos...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="resumen-venta">
+
+                <div class="resumen-fila">
+                    <span>Subtotal</span>
+                    <strong id="subtotalTexto">RD$0.00</strong>
+                </div>
+
+                <div class="resumen-fila">
+                    <span>ITBIS (18 %)</span>
+                    <strong id="itbisTexto">RD$0.00</strong>
+                </div>
+
+                <div class="resumen-fila align-items-center">
+                    <small>Aplicar ITBIS</small>
+                    <div class="form-check form-switch itbis-switch mb-0">
+                        <input asp-for="AplicaItbis"
+                               class="form-check-input"
+                               type="checkbox"
+                               role="switch"
+                               id="AplicaItbis" />
+                    </div>
+                </div>
+
+                <div class="resumen-fila resumen-total">
+                    <span>TOTAL</span>
+                    <span id="totalTexto">RD$0.00</span>
+                </div>
+
+                <div class="resumen-fila">
+                    <span>Saldo después de abonos</span>
+                    <strong id="saldoNuevoTexto">
+                        @saldoActual.ToString("C2", cultura)
+                    </strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 flex-wrap mb-4">
+            <a asp-action="Index" class="btn-secundario">Cancelar</a>
+
+            <button type="submit" class="btn-dorado">
+                <i class="bi bi-check-circle me-1"></i>
+                Guardar cambios
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<div id="datosEdicion"
+     data-total-abonado="@totalAbonado.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+     data-total-original="@totalVenta.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+     hidden>
+</div>
+
+<script type="application/json" id="productosDatos">
+    @Html.Raw(productosJson)
+</script>
+
+<script type="application/json" id="detallesDatos">
+    @Html.Raw(detallesJson)
+</script>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script src="~/js/ventas-edit.js" asp-append-version="true"></script>
+}

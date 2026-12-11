@@ -1,0 +1,245 @@
+﻿@model PuntoVenta.Models.Vendedor
+
+@{
+    ViewData["Title"] = "Editar vendedor";
+}
+
+<style>
+    .vendedor-page {
+        background: #F7F7F5;
+        min-height: 100vh;
+        padding: 30px 15px;
+        color: #242424;
+    }
+
+    .vendedor-container {
+        max-width: 750px;
+        margin: auto;
+    }
+
+    .vendedor-header {
+        background: white;
+        border: 1px solid #e8e5dc;
+        border-left: 5px solid #a88736;
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
+
+        .vendedor-header h2 {
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .vendedor-header p {
+            color: #777;
+            margin: 6px 0 0;
+            font-size: 14px;
+        }
+
+    .vendedor-card {
+        background: white;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.03);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #444;
+        margin-bottom: 7px;
+    }
+
+    .form-control {
+        border: 1px solid #ddd8ca;
+        border-radius: 8px;
+        padding: 11px 12px;
+    }
+
+        .form-control:focus {
+            border-color: #a88736;
+            box-shadow: 0 0 0 3px rgba(168,135,54,.12);
+        }
+
+    .campo-ayuda {
+        color: #888;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .comision-info {
+        background: #faf8f2;
+        border: 1px solid #e8e1ce;
+        border-radius: 9px;
+        padding: 15px;
+        margin-top: 10px;
+        color: #65542e;
+        font-size: 13px;
+    }
+
+    .btn-oro {
+        background: #a88736;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 11px 22px;
+        font-weight: 600;
+    }
+
+        .btn-oro:hover {
+            background: #8d702b;
+            color: white;
+        }
+
+    .btn-volver {
+        background: white;
+        color: #555;
+        border: 1px solid #ddd8ca;
+        border-radius: 8px;
+        padding: 11px 20px;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .acciones-formulario {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 25px;
+        flex-wrap: wrap;
+    }
+
+    .text-danger {
+        font-size: 13px;
+    }
+</style>
+
+<div class="vendedor-page">
+    <div class="vendedor-container">
+
+        <div class="vendedor-header">
+            <h2>Editar vendedor</h2>
+            <p>Actualiza sus datos y su porcentaje de comisión.</p>
+        </div>
+
+        <div class="vendedor-card">
+
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Nombre" class="form-label">
+                        Nombre completo *
+                    </label>
+
+                    <input asp-for="Nombre"
+                           class="form-control"
+                           maxlength="150" />
+
+                    <span asp-validation-for="Nombre"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Cedula" class="form-label">
+                            Cédula
+                        </label>
+
+                        <input asp-for="Cedula"
+                               class="form-control"
+                               maxlength="20" />
+
+                        <span asp-validation-for="Cedula"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Telefono" class="form-label">
+                            Teléfono
+                        </label>
+
+                        <input asp-for="Telefono"
+                               class="form-control"
+                               maxlength="20" />
+
+                        <span asp-validation-for="Telefono"
+                              class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Direccion" class="form-label">
+                        Dirección
+                    </label>
+
+                    <input asp-for="Direccion"
+                           class="form-control"
+                           maxlength="200" />
+
+                    <span asp-validation-for="Direccion"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PorcentajeComision"
+                           class="form-label">
+                        Porcentaje de comisión *
+                    </label>
+
+                    <div class="input-group">
+                        <input asp-for="PorcentajeComision"
+                               type="number"
+                               class="form-control"
+                               min="0"
+                               max="100"
+                               step="0.01" />
+
+                        <span class="input-group-text">%</span>
+                    </div>
+
+                    <span asp-validation-for="PorcentajeComision"
+                          class="text-danger"></span>
+
+                    <div class="campo-ayuda">
+                        El nuevo porcentaje se aplicará a los cobros futuros.
+                    </div>
+
+                    <div class="comision-info">
+                        <strong>Importante:</strong>
+                        cambiar este porcentaje no modificará las comisiones
+                        que ya fueron generadas anteriormente.
+                    </div>
+                </div>
+
+                <div class="acciones-formulario">
+
+                    <a asp-action="Index" class="btn-volver">
+                        Volver
+                    </a>
+
+                    <button type="submit" class="btn-oro">
+                        Guardar cambios
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

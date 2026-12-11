@@ -35,6 +35,8 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<AbonoCuentaPorPagar> AbonosCuentasPorPagar { get; set; }
 
+    public DbSet<Vendedor> Vendedores { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -74,6 +76,13 @@ public class ApplicationDbContext : DbContext
             .HasOne(v => v.Cliente)
             .WithMany()
             .HasForeignKey(v => v.ClienteId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // CONFIGURACIÓN DE VENDEDORES EN VENTAS
+        modelBuilder.Entity<Ventas>()
+            .HasOne(v => v.Vendedor)
+            .WithMany(v => v.Ventas)
+            .HasForeignKey(v => v.VendedorId)
             .OnDelete(DeleteBehavior.Restrict);
 
         // CONFIGURACIÓN DE DETALLES DE VENTA

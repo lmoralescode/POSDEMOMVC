@@ -18,12 +18,15 @@ public class VentaViewModel
     public int? PlazoCreditoDias { get; set; }
     public bool AplicaItbis { get; set; } = true;
 
-    // FECHA MANUAL PARA VENTAS EN CONSIGNACIÓN
     [DataType(DataType.Date)]
     public DateTime? FechaVencimiento { get; set; }
 
     [StringLength(250)]
     public string? Observacion { get; set; }
+
+    public int? VendedorId { get; set; }
+
+    public List<SelectListItem> Vendedores { get; set; } = new();
 
     public List<DetalleVentaViewModel> Detalles { get; set; } = new();
 

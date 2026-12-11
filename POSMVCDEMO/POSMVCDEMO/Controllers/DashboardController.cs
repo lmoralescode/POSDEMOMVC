@@ -82,8 +82,9 @@ public class DashboardController : Controller
         var ventasPendientes = await _context.Ventas
             .Include(v => v.Abonos)
             .Where(v =>
-                v.CondicionVenta == "Credito" ||
-                v.CondicionVenta == "Consignacion")
+                v.Estado == "Completada" &&
+                (v.CondicionVenta == "Credito" ||
+                 v.CondicionVenta == "Consignacion"))
             .ToListAsync();
 
         var cuentasConSaldo = ventasPendientes

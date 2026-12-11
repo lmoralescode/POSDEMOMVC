@@ -1,0 +1,1305 @@
+﻿@model IEnumerable<PuntoVenta.Models.Ventas>
+
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Reportes";
+
+    var cultura = CultureInfo.GetCultureInfo("es-DO");
+
+    string Moneda(decimal valor) =>
+        valor.ToString("C2", cultura);
+
+    var ventas = Model?.ToList() ?? new List<PuntoVenta.Models.Ventas>();
+
+    var ventasPorCondicion = ViewBag.VentasPorCondicion;
+    var ventasPorMetodoPago = ViewBag.VentasPorMetodoPago;
+    var ventasPorCliente = ViewBag.VentasPorCliente;
+    var productosVendidos = ViewBag.ProductosVendidos;
+
+    var cobros = ViewBag.Cobros as IEnumerable<PuntoVenta.Models.AbonoVenta>
+        ?? Enumerable.Empty<PuntoVenta.Models.AbonoVenta>();
+
+    var pagos = ViewBag.Pagos as IEnumerable<PuntoVenta.Models.AbonoCuentaPorPagar>
+        ?? Enumerable.Empty<PuntoVenta.Models.AbonoCuentaPorPagar>();
+
+    var cuentasPorCobrar = ViewBag.CuentasPorCobrar;
+    var cuentasPorPagar = ViewBag.CuentasPorPagar
+        as IEnumerable<PuntoVenta.Models.CuentaPorPagar>
+        ?? Enumerable.Empty<PuntoVenta.Models.CuentaPorPagar>();
+
+    var cuentasVencidas = ViewBag.CuentasVencidas;
+
+    var pagosVencidos = ViewBag.PagosVencidos
+        as IEnumerable<PuntoVenta.Models.CuentaPorPagar>
+        ?? Enumerable.Empty<PuntoVenta.Models.CuentaPorPagar>();
+}
+
+<style>
+    .reportes-page {
+        color: #242424;
+    }
+
+    .reportes-header {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-left: 4px solid #a88736;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 22px;
+    }
+
+        .reportes-header h2 {
+            font-weight: 750;
+            margin-bottom: 5px;
+        }
+
+        .reportes-header p {
+            color: #777;
+            margin: 0;
+        }
+
+    .reportes-filtros,
+    .reporte-card,
+    .indicador-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+    }
+
+    .reportes-filtros {
+        padding: 20px;
+        margin-bottom: 22px;
+    }
+
+    .indicador-card {
+        padding: 18px;
+        height: 100%;
+    }
+
+        .indicador-card small {
+            color: #777;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .indicador-card h4 {
+            font-weight: 750;
+            margin: 0;
+            font-size: 1.35rem;
+        }
+
+    .indicador-icono {
+        color: #a88736;
+        font-size: 22px;
+    }
+
+    .reporte-card {
+        padding: 22px;
+        margin-top: 20px;
+    }
+
+    .reporte-titulo {
+        font-weight: 750;
+        margin-bottom: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+        .reporte-titulo h5 {
+            font-weight: 750;
+            margin: 0;
+        }
+
+    .nav-reportes {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid #e8e5dc;
+        padding-bottom: 12px;
+        margin-bottom: 20px;
+    }
+
+        .nav-reportes .nav-link {
+            color: #555;
+            background: #f8f7f4;
+            border: 1px solid #e8e5dc;
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 10px 15px;
+        }
+
+            .nav-reportes .nav-link.active {
+                background: #a88736;
+                color: white;
+                border-color: #a88736;
+            }
+
+    .tabla-reportes {
+        vertical-align: middle;
+        margin-bottom: 0;
+    }
+
+        .tabla-reportes thead th {
+            background: #f7f6f2;
+            color: #555;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            white-space: nowrap;
+        }
+
+        .tabla-reportes td {
+            padding: 12px 10px;
+        }
+
+    .texto-dorado {
+        color: #a88736;
+    }
+
+    .total-destacado {
+        font-weight: 750;
+        color: #242424;
+    }
+
+    .badge-condicion {
+        background: #f5f0e3;
+        color: #8b6d28;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .btn-dorado {
+        background: #a88736;
+        color: white;
+        border: 1px solid #a88736;
+        border-radius: 8px;
+        padding: 9px 15px;
+        font-weight: 600;
+    }
+
+        .btn-dorado:hover {
+            background: #92742e;
+            color: white;
+        }
+
+    .btn-outline-dorado {
+        color: #a88736;
+        border: 1px solid #a88736;
+        border-radius: 8px;
+        background: white;
+    }
+
+        .btn-outline-dorado:hover {
+            background: #a88736;
+            color: white;
+        }
+
+    .estado-vencido {
+        color: #b42318;
+        font-weight: 700;
+    }
+
+    .estado-pendiente {
+        color: #997323;
+        font-weight: 700;
+    }
+
+    .mensaje-vacio {
+        text-align: center;
+        color: #888;
+        padding: 35px 15px;
+    }
+
+        .mensaje-vacio i {
+            font-size: 30px;
+            color: #a88736;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+    .table-responsive {
+        border-radius: 8px;
+    }
+
+    @@media(max-width:768px) {
+        .reportes-header {
+            padding: 18px;
+        }
+
+        .reporte-card {
+            padding: 15px;
+        }
+
+        .nav-reportes {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+            .nav-reportes .nav-link {
+                text-align: center;
+                font-size: 12px;
+                padding: 9px 5px;
+            }
+    }
+
+    /* CONFIGURACIÓN DE PAPEL CARTA */
+    @@page {
+        size: letter portrait;
+        margin: 0.35in;
+    }
+
+    @@media print {
+
+        html,
+        body {
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #fff !important;
+            color: #242424 !important;
+            font-family: Arial, sans-serif !important;
+            font-size: 9px !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        /* OCULTAR NAVEGACIÓN Y CONTROLES */
+        .no-print,
+        .reportes-filtros,
+        .nav-reportes,
+        .navbar,
+        header,
+        footer,
+        nav,
+        .sidebar,
+        .btn,
+        .breadcrumb {
+            display: none !important;
+        }
+        /* OCULTAR INDICADORES GENERALES */
+        .reportes-page > .row.g-3.mb-4 {
+            display: none !important;
+        }
+        /* AJUSTAR CONTENEDORES */
+        .reportes-page,
+        .container-fluid {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        /* ENCABEZADO */
+        .reportes-header {
+            padding: 8px 10px !important;
+            margin: 0 0 10px 0 !important;
+            border: 1px solid #ddd !important;
+            border-left: 4px solid #a88736 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+
+            .reportes-header h2 {
+                font-size: 17px !important;
+                margin: 3px 0 !important;
+            }
+
+            .reportes-header p {
+                font-size: 9px !important;
+                margin: 0 !important;
+            }
+
+            .reportes-header .small {
+                font-size: 8px !important;
+            }
+        /* MOSTRAR ÚNICAMENTE LA SECCIÓN SELECCIONADA */
+        #reportesTabsContent .tab-pane {
+            display: none !important;
+            opacity: 1 !important;
+            visibility: hidden !important;
+            height: auto !important;
+        }
+
+        body.modo-impresion #reportesTabsContent .tab-pane.print-target {
+            display: block !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            height: auto !important;
+        }
+        /* TARJETAS */
+        .reporte-card {
+            padding: 10px !important;
+            margin: 0 !important;
+            border: 1px solid #ddd !important;
+            border-radius: 4px !important;
+            box-shadow: none !important;
+            background: #fff !important;
+        }
+
+        .indicador-card {
+            height: auto !important;
+            padding: 7px !important;
+            margin-bottom: 5px !important;
+            border: 1px solid #ddd !important;
+            border-radius: 4px !important;
+            box-shadow: none !important;
+            background: #fff !important;
+        }
+
+            .indicador-card small {
+                font-size: 8px !important;
+                margin-bottom: 3px !important;
+            }
+
+            .indicador-card h4 {
+                font-size: 12px !important;
+                margin: 0 !important;
+            }
+        /* TÍTULOS */
+        .reporte-titulo {
+            margin-bottom: 10px !important;
+        }
+
+            .reporte-titulo h5 {
+                font-size: 13px !important;
+            }
+
+        h6 {
+            font-size: 10px !important;
+            margin-top: 8px !important;
+            margin-bottom: 5px !important;
+        }
+        /* TABLAS */
+        .table-responsive {
+            overflow: visible !important;
+            width: 100% !important;
+            border-radius: 0 !important;
+        }
+
+        .tabla-reportes {
+            width: 100% !important;
+            margin-bottom: 8px !important;
+            border-collapse: collapse !important;
+            font-size: 8px !important;
+        }
+
+            .tabla-reportes thead {
+                display: table-header-group !important;
+            }
+
+                .tabla-reportes thead th {
+                    background: #f2f2f2 !important;
+                    color: #242424 !important;
+                    font-size: 7px !important;
+                    font-weight: bold !important;
+                    padding: 5px 4px !important;
+                    white-space: normal !important;
+                    border: 1px solid #ddd !important;
+                }
+
+            .tabla-reportes td {
+                font-size: 8px !important;
+                padding: 4px !important;
+                border: 1px solid #ddd !important;
+                color: #242424 !important;
+            }
+
+            .tabla-reportes tr {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+        /* DISTRIBUCIÓN */
+        .row {
+            --bs-gutter-x: 8px !important;
+            --bs-gutter-y: 6px !important;
+        }
+        /* ESTADOS */
+        .badge-condicion {
+            font-size: 7px !important;
+            padding: 2px 4px !important;
+            border: 1px solid #ddd !important;
+        }
+
+        .estado-vencido,
+        .estado-pendiente {
+            font-size: 8px !important;
+        }
+        /* MENSAJES */
+        .alert {
+            padding: 6px !important;
+            margin-bottom: 5px !important;
+            font-size: 8px !important;
+        }
+
+        .text-muted,
+        .small {
+            font-size: 8px !important;
+        }
+        /* EVITAR CORTES INNECESARIOS */
+        .reporte-card,
+        .indicador-card,
+        .reporte-titulo,
+        h5,
+        h6 {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+        /* ELIMINAR SOMBRAS */
+        * {
+            box-shadow: none !important;
+            text-shadow: none !important;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4 reportes-page">
+
+    <!-- ENCABEZADO -->
+    <div class="reportes-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+                <span class="text-uppercase small fw-semibold texto-dorado"
+                      style="letter-spacing:2px;">
+                    CONTROL Y ANÁLISIS FINANCIERO
+                </span>
+
+                <h2 class="mt-1">Centro de Reportes</h2>
+
+                <p>
+                    Consulta las operaciones comerciales y financieras del negocio.
+                </p>
+            </div>
+
+            <button type="button" class="btn btn-outline-dark"
+                    data-print-section="ventas">
+                Imprimir
+            </button>
+
+        </div>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="reportes-filtros no-print">
+        <form method="get" asp-controller="Reportes" asp-action="Index">
+
+            <div class="row align-items-end g-3">
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Fecha desde</label>
+
+                    <input type="date"
+                           name="desde"
+                           class="form-control"
+                           value="@ViewBag.Desde" />
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Fecha hasta</label>
+
+                    <input type="date"
+                           name="hasta"
+                           class="form-control"
+                           value="@ViewBag.Hasta" />
+                </div>
+
+                <div class="col-md-4 d-flex gap-2">
+
+                    <button type="submit" class="btn-dorado flex-fill">
+                        <i class="bi bi-search me-1"></i>
+                        Consultar
+                    </button>
+
+                    <a asp-controller="Reportes"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Limpiar
+                    </a>
+
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <!-- INDICADORES GENERALES -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+            <div class="indicador-card">
+                <div class="d-flex justify-content-between">
+                    <small>Ventas registradas</small>
+                    <i class="bi bi-cart-check indicador-icono"></i>
+                </div>
+                <h4>@ViewBag.TotalVentas</h4>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="indicador-card">
+                <div class="d-flex justify-content-between">
+                    <small>Importe vendido</small>
+                    <i class="bi bi-cash-stack indicador-icono"></i>
+                </div>
+                <h4>@Moneda((decimal)ViewBag.ImporteVentas)</h4>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="indicador-card">
+                <div class="d-flex justify-content-between">
+                    <small>Total cobrado</small>
+                    <i class="bi bi-wallet2 indicador-icono"></i>
+                </div>
+                <h4>@Moneda((decimal)ViewBag.TotalCobrado)</h4>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="indicador-card">
+                <div class="d-flex justify-content-between">
+                    <small>Ganancia bruta calculable</small>
+                    <i class="bi bi-graph-up-arrow indicador-icono"></i>
+                </div>
+                <h4>@Moneda((decimal)ViewBag.GananciaBruta)</h4>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- NAVEGACIÓN DE REPORTES -->
+    <ul class="nav nav-reportes no-print"
+        id="reportesTabs"
+        role="tablist">
+
+        <li class="nav-item">
+            <button class="nav-link active"
+                    data-bs-toggle="tab"
+                    data-bs-target="#ventas"
+                    type="button"
+                    role="tab">
+                <i class="bi bi-graph-up me-1"></i>
+                Ventas generales
+            </button>
+        </li>
+
+        <li class="nav-item">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#clientes"
+                    type="button"
+                    role="tab">
+                <i class="bi bi-people me-1"></i>
+                Por cliente
+            </button>
+        </li>
+
+        <li class="nav-item">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#productos"
+                    type="button"
+                    role="tab">
+                <i class="bi bi-box-seam me-1"></i>
+                Productos vendidos
+            </button>
+        </li>
+
+        <li class="nav-item">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#rentabilidad"
+                    type="button"
+                    role="tab">
+                <i class="bi bi-currency-dollar me-1"></i>
+                Rentabilidad
+            </button>
+        </li>
+
+        <li class="nav-item">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#movimientos"
+                    type="button"
+                    role="tab">
+                <i class="bi bi-arrow-left-right me-1"></i>
+                Cobros y pagos
+            </button>
+        </li>
+
+        <li class="nav-item">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#cuentas"
+                    type="button"
+                    role="tab">
+                <i class="bi bi-calendar-check me-1"></i>
+                Cuentas pendientes
+            </button>
+        </li>
+
+    </ul>
+
+    <!-- CONTENIDO DE LAS PESTAÑAS -->
+    <div class="tab-content" id="reportesTabsContent">
+
+        <!-- 1. VENTAS GENERALES -->
+        <div class="tab-pane fade show active"
+             id="ventas"
+             role="tabpanel">
+
+            <div class="reporte-card">
+
+                <div class="reporte-titulo">
+                    <h5>
+                        <i class="bi bi-graph-up texto-dorado me-2"></i>
+                        Resumen general de ventas
+                    </h5>
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-dorado no-print"
+                            onclick="imprimirSeccion('ventas')">
+                        <i class="bi bi-printer me-1"></i>
+                        Imprimir
+                    </button>
+                </div>
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-4">
+                        <div class="indicador-card">
+                            <small>Subtotal</small>
+                            <h4>@Moneda((decimal)ViewBag.SubtotalVentas)</h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="indicador-card">
+                            <small>ITBIS</small>
+                            <h4>@Moneda((decimal)ViewBag.TotalItbis)</h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="indicador-card">
+                            <small>Total vendido</small>
+                            <h4>@Moneda((decimal)ViewBag.ImporteVentas)</h4>
+                        </div>
+                    </div>
+
+                </div>
+
+                <h6 class="fw-bold mb-3">Historial de ventas</h6>
+
+                <div class="table-responsive mb-4">
+                    <table class="table table-hover tabla-reportes">
+
+                        <thead>
+                            <tr>
+                                <th>Número</th>
+                                <th>Fecha</th>
+                                <th>Cliente</th>
+                                <th>Condición</th>
+                                <th>Método</th>
+                                <th class="text-end">Subtotal</th>
+                                <th class="text-end">ITBIS</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @if (ventas.Any())
+                            {
+                                @foreach (var venta in ventas)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@venta.NumeroVenta</td>
+                                        <td>@venta.FechaVenta.ToString("dd/MM/yyyy")</td>
+                                        <td>@(venta.Cliente?.Nombre ?? "No disponible")</td>
+                                        <td>
+                                            <span class="badge-condicion">
+                                                @venta.CondicionVenta
+                                            </span>
+                                        </td>
+                                        <td>@venta.MetodoPago</td>
+                                        <td class="text-end">@Moneda(venta.Subtotal)</td>
+                                        <td class="text-end">@Moneda(venta.MontoItbis)</td>
+                                        <td class="text-end total-destacado">
+                                            @Moneda(venta.Total)
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="8" class="mensaje-vacio">
+                                        No hay ventas en este período.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">Ventas por condición</h6>
+
+                        <div class="table-responsive">
+                            <table class="table tabla-reportes">
+                                <thead>
+                                    <tr>
+                                        <th>Condición</th>
+                                        <th>Cantidad</th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @foreach (var item in ventasPorCondicion)
+                                    {
+                                        <tr>
+                                            <td>@item.Condicion</td>
+                                            <td>@item.Cantidad</td>
+                                            <td class="text-end">
+                                                @Moneda((decimal)item.Total)
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">Ventas por método de pago</h6>
+
+                        <div class="table-responsive">
+                            <table class="table tabla-reportes">
+                                <thead>
+                                    <tr>
+                                        <th>Método</th>
+                                        <th>Cantidad</th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @foreach (var item in ventasPorMetodoPago)
+                                    {
+                                        <tr>
+                                            <td>@item.Metodo</td>
+                                            <td>@item.Cantidad</td>
+                                            <td class="text-end">
+                                                @Moneda((decimal)item.Total)
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. VENTAS POR CLIENTE -->
+        <div class="tab-pane fade"
+             id="clientes"
+             role="tabpanel">
+
+            <div class="reporte-card">
+
+                <div class="reporte-titulo">
+                    <h5>
+                        <i class="bi bi-people texto-dorado me-2"></i>
+                        Rendimiento de ventas por cliente
+                    </h5>
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-dorado no-print"
+                            onclick="imprimirSeccion('clientes')">
+                        <i class="bi bi-printer me-1"></i>
+                        Imprimir
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover tabla-reportes">
+
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Cantidad de ventas</th>
+                                <th class="text-end">Subtotal</th>
+                                <th class="text-end">Total comprado</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var item in ventasPorCliente)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@item.Cliente</td>
+                                    <td>@item.CantidadVentas</td>
+                                    <td class="text-end">
+                                        @Moneda((decimal)item.Subtotal)
+                                    </td>
+                                    <td class="text-end total-destacado">
+                                        @Moneda((decimal)item.Total)
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. PRODUCTOS VENDIDOS -->
+        <div class="tab-pane fade"
+             id="productos"
+             role="tabpanel">
+
+            <div class="reporte-card">
+
+                <div class="reporte-titulo">
+                    <h5>
+                        <i class="bi bi-box-seam texto-dorado me-2"></i>
+                        Rendimiento de productos vendidos
+                    </h5>
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-dorado no-print"
+                            onclick="imprimirSeccion('productos')">
+                        <i class="bi bi-printer me-1"></i>
+                        Imprimir
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover tabla-reportes">
+
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad vendida</th>
+                                <th class="text-end">Importe generado</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var item in productosVendidos)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@item.Producto</td>
+                                    <td>@item.Cantidad</td>
+                                    <td class="text-end total-destacado">
+                                        @Moneda((decimal)item.Importe)
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. RENTABILIDAD -->
+        <div class="tab-pane fade"
+             id="rentabilidad"
+             role="tabpanel">
+
+            <div class="reporte-card">
+
+                <div class="reporte-titulo">
+                    <h5>
+                        <i class="bi bi-currency-dollar texto-dorado me-2"></i>
+                        Análisis de rentabilidad
+                    </h5>
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-dorado no-print"
+                            onclick="imprimirSeccion('rentabilidad')">
+                        <i class="bi bi-printer me-1"></i>
+                        Imprimir
+                    </button>
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <div class="indicador-card">
+                            <small>Ingresos con costo registrado</small>
+                            <h4>
+                                @Moneda((decimal)ViewBag.IngresosConCostoRegistrado)
+                            </h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="indicador-card">
+                            <small>Costo de productos vendidos</small>
+                            <h4>
+                                @Moneda((decimal)ViewBag.CostoProductosVendidos)
+                            </h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="indicador-card">
+                            <small>Ganancia bruta</small>
+                            <h4 class="texto-dorado">
+                                @Moneda((decimal)ViewBag.GananciaBruta)
+                            </h4>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="row mt-3">
+
+                    <div class="col-md-6">
+                        <div class="alert alert-light border">
+                            <strong>Detalles con costo registrado:</strong>
+                            @ViewBag.DetallesConCosto
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="alert alert-warning">
+                            <strong>Detalles sin costo histórico:</strong>
+                            @ViewBag.DetallesSinCosto
+
+                            <div class="small mt-1">
+                                No se incluyen en el cálculo de rentabilidad.
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <p class="text-muted small mt-3 mb-0">
+                    La ganancia bruta se calcula utilizando el costo de adquisición
+                    guardado en cada detalle de venta. No representa la utilidad
+                    neta después de gastos operativos.
+                </p>
+
+            </div>
+        </div>
+
+        <!-- 5. COBROS Y PAGOS -->
+        <div class="tab-pane fade"
+             id="movimientos"
+             role="tabpanel">
+
+            <div class="reporte-card">
+
+                <div class="reporte-titulo">
+                    <h5>
+                        <i class="bi bi-arrow-left-right texto-dorado me-2"></i>
+                        Control de cobros y pagos
+                    </h5>
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-dorado no-print"
+                            onclick="imprimirSeccion('movimientos')">
+                        <i class="bi bi-printer me-1"></i>
+                        Imprimir
+                    </button>
+                </div>
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-4">
+                        <div class="indicador-card">
+                            <small>Dinero recibido de clientes</small>
+                            <h4>@Moneda((decimal)ViewBag.TotalCobrado)</h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="indicador-card">
+                            <small>Dinero pagado a proveedores</small>
+                            <h4>@Moneda((decimal)ViewBag.TotalPagado)</h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="indicador-card">
+                            <small>Diferencia de movimientos</small>
+                            <h4>@Moneda((decimal)ViewBag.BalanceMovimientos)</h4>
+                        </div>
+                    </div>
+
+                </div>
+
+                <h6 class="fw-bold mb-3">Abonos recibidos de clientes</h6>
+
+                <div class="table-responsive mb-4">
+                    <table class="table table-hover tabla-reportes">
+
+                        <thead>
+                            <tr>
+                                <th>Recibo</th>
+                                <th>Fecha</th>
+                                <th>Cliente</th>
+                                <th>Método de pago</th>
+                                <th class="text-end">Monto</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var abono in cobros)
+                            {
+                                <tr>
+                                    <td>@abono.NumeroRecibo</td>
+                                    <td>@abono.FechaAbono.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        @(abono.Venta?.Cliente?.Nombre ?? "No disponible")
+                                    </td>
+                                    <td>@abono.MetodoPago</td>
+                                    <td class="text-end total-destacado">
+                                        @Moneda(abono.Monto)
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <h6 class="fw-bold mb-3">Pagos realizados a proveedores</h6>
+
+                <div class="table-responsive">
+                    <table class="table table-hover tabla-reportes">
+
+                        <thead>
+                            <tr>
+                                <th>Referencia</th>
+                                <th>Fecha</th>
+                                <th>Proveedor</th>
+                                <th>Método de pago</th>
+                                <th class="text-end">Monto</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var abono in pagos)
+                            {
+                                <tr>
+                                    <td>@(abono.NumeroReferencia ?? "-")</td>
+                                    <td>@abono.FechaPago.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        @(abono.CuentaPorPagar?.Proveedor?.Nombre
+                                            ?? "No disponible")
+                                    </td>
+                                    <td>@abono.MetodoPago</td>
+                                    <td class="text-end total-destacado">
+                                        @Moneda(abono.Monto)
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 6. CUENTAS PENDIENTES -->
+        <div class="tab-pane fade"
+             id="cuentas"
+             role="tabpanel">
+
+            <div class="reporte-card">
+
+                <div class="reporte-titulo">
+                    <h5>
+                        <i class="bi bi-calendar-check texto-dorado me-2"></i>
+                        Control de cuentas pendientes
+                    </h5>
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-dorado no-print"
+                            onclick="imprimirSeccion('cuentas')">
+                        <i class="bi bi-printer me-1"></i>
+                        Imprimir
+                    </button>
+                </div>
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-3">
+                        <div class="indicador-card">
+                            <small>Total por cobrar</small>
+                            <h4>@Moneda((decimal)ViewBag.TotalPorCobrar)</h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="indicador-card">
+                            <small>Total vencido por cobrar</small>
+                            <h4 class="estado-vencido">
+                                @Moneda((decimal)ViewBag.TotalVencido)
+                            </h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="indicador-card">
+                            <small>Total por pagar</small>
+                            <h4>@Moneda((decimal)ViewBag.TotalPorPagar)</h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="indicador-card">
+                            <small>Total vencido por pagar</small>
+                            <h4 class="estado-vencido">
+                                @Moneda((decimal)ViewBag.TotalPagosVencidos)
+                            </h4>
+                        </div>
+                    </div>
+
+                </div>
+
+                <h6 class="fw-bold mb-3">Cuentas por cobrar</h6>
+
+                <div class="table-responsive mb-4">
+                    <table class="table table-hover tabla-reportes">
+
+                        <thead>
+                            <tr>
+                                <th>Venta</th>
+                                <th>Cliente</th>
+                                <th>Condición</th>
+                                <th>Vencimiento</th>
+                                <th class="text-end">Total</th>
+                                <th class="text-end">Abonado</th>
+                                <th class="text-end">Saldo</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var cuenta in cuentasPorCobrar)
+                            {
+                                bool vencida =
+                                    cuenta.FechaVencimiento != null &&
+                                    cuenta.FechaVencimiento.Date < DateTime.Today;
+
+                                <tr>
+                                    <td>@cuenta.NumeroVenta</td>
+                                    <td>@cuenta.Cliente</td>
+                                    <td>@cuenta.Condicion</td>
+                                    <td>
+                                        @(cuenta.FechaVencimiento?.ToString("dd/MM/yyyy") ?? "-")
+                                    </td>
+                                    <td class="text-end">
+                                        @Moneda((decimal)cuenta.Total)
+                                    </td>
+                                    <td class="text-end">
+                                        @Moneda((decimal)cuenta.Abonado)
+                                    </td>
+                                    <td class="text-end total-destacado">
+                                        @Moneda((decimal)cuenta.Saldo)
+                                    </td>
+                                    <td>
+                                        @if (vencida)
+                                        {
+                                            <span class="estado-vencido">Vencida</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="estado-pendiente">Pendiente</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <h6 class="fw-bold mb-3">Cuentas por pagar</h6>
+
+                <div class="table-responsive">
+                    <table class="table table-hover tabla-reportes">
+
+                        <thead>
+                            <tr>
+                                <th>Proveedor</th>
+                                <th>Compra</th>
+                                <th>Fecha emisión</th>
+                                <th>Vencimiento</th>
+                                <th class="text-end">Monto original</th>
+                                <th class="text-end">Saldo pendiente</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var cuenta in cuentasPorPagar)
+                            {
+                                bool vencida =
+                                    cuenta.FechaVencimiento.Date < DateTime.Today;
+
+                                <tr>
+                                    <td>
+                                        @(cuenta.Proveedor?.Nombre ?? "No disponible")
+                                    </td>
+                                    <td>
+                                        @(cuenta.Compra?.NumeroCompra ?? "-")
+                                    </td>
+                                    <td>
+                                        @cuenta.FechaEmision.ToString("dd/MM/yyyy")
+                                    </td>
+                                    <td>
+                                        @cuenta.FechaVencimiento.ToString("dd/MM/yyyy")
+                                    </td>
+                                    <td class="text-end">
+                                        @Moneda(cuenta.MontoOriginal)
+                                    </td>
+                                    <td class="text-end total-destacado">
+                                        @Moneda(cuenta.SaldoPendiente)
+                                    </td>
+                                    <td>
+                                        @if (vencida)
+                                        {
+                                            <span class="estado-vencido">Vencida</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="estado-pendiente">
+                                                @cuenta.Estado
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/reportes.js" asp-append-version="true"></script>
+}

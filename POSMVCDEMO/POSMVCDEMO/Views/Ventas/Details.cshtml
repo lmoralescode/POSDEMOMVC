@@ -113,7 +113,7 @@
     /* Información de venta en tres columnas */
     .informacion-venta {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 18px;
         margin: 18px 0;
     }
@@ -322,7 +322,7 @@
         }
 
         .informacion-venta {
-            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
             gap: 12px !important;
             margin: 12px 0 !important;
         }
@@ -588,6 +588,17 @@
 
                 <div class="dato-valor">
                     @Model.MetodoPago
+                </div>
+            </div>
+
+            <!-- VENDEDOR RESPONSABLE -->
+            <div class="informacion-bloque">
+                <div class="seccion-titulo">Vendedor</div>
+
+                <div class="dato-valor">
+                    @(Model.Vendedor != null
+                        ? Model.Vendedor.Nombre
+                        : "Sin vendedor asignado")
                 </div>
             </div>
 
