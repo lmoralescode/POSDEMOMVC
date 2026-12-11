@@ -412,6 +412,7 @@
                             <th>Fecha</th>
                             <th>Condición</th>
                             <th>Total</th>
+                            <th>Pagado</th>
                             <th>Abonado</th>
                             <th>Saldo pendiente</th>
                             <th>Estado</th>
@@ -454,6 +455,10 @@
                                         RD$ @cuenta.TotalVenta.ToString("N2", cultura)
                                     </td>
 
+                                    <td class="text-primary">
+                                        RD$ @cuenta.TotalPagado.ToString("N2", cultura)
+                                    </td>
+
                                     <td class="text-success">
                                         RD$ @cuenta.TotalAbonado.ToString("N2", cultura)
                                     </td>
@@ -491,7 +496,7 @@
                         else
                         {
                             <tr>
-                                <td colspan="9">
+                                <td colspan="10">
                                     <div class="cxc-empty">
                                         <strong>No se encontraron cuentas.</strong>
                                         <div class="small mt-1">

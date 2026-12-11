@@ -56,7 +56,7 @@ public class ProductosController : Controller
     // REGISTRAR
     public IActionResult Create()
     {
-        return View();
+        return View(new Productos());
     }
 
 

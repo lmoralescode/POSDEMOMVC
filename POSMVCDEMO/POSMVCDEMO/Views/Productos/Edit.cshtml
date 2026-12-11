@@ -154,13 +154,29 @@
 
                     <div class="col-md-6">
                         <label asp-for="PrecioCompra" class="form-label">Precio de compra (RD$)</label>
-                        <input asp-for="PrecioCompra" class="form-control" type="number" step="0.01" min="0.01" />
+                        <input asp-for="PrecioCompra"
+                               class="form-control"
+                               type="number"
+                               step="0.01"
+                               min="0.01"
+                               max="999999999"
+                               lang="en"
+                               inputmode="decimal"
+                               value="@Model.PrecioCompra.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
                         <span asp-validation-for="PrecioCompra" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6">
                         <label asp-for="PrecioVenta" class="form-label">Precio de venta (RD$)</label>
-                        <input asp-for="PrecioVenta" class="form-control" type="number" step="0.01" min="0.01" />
+                        <input asp-for="PrecioVenta"
+                               class="form-control"
+                               type="number"
+                               step="0.01"
+                               min="0.01"
+                               max="999999999"
+                               lang="en"
+                               inputmode="decimal"
+                               value="@Model.PrecioVenta.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
                         <span asp-validation-for="PrecioVenta" class="text-danger"></span>
                     </div>
 

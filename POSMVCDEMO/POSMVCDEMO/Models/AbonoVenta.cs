@@ -7,12 +7,12 @@ public class AbonoVenta
 {
     public int Id { get; set; }
 
-    // VENTA A LA QUE PERTENECE EL ABONO
+    // VENTA A LA QUE PERTENECE EL MOVIMIENTO
     public int VentaId { get; set; }
 
     public Ventas? Venta { get; set; }
 
-    // INFORMACIÓN DEL ABONO
+    // INFORMACIÓN DEL MOVIMIENTO
     public DateTime FechaAbono { get; set; } = DateTime.Now;
 
     [Required(ErrorMessage = "El número de recibo es obligatorio.")]
@@ -22,6 +22,11 @@ public class AbonoVenta
     [Range(typeof(decimal), "0.01", "999999999",
         ErrorMessage = "El monto debe ser mayor que cero.")]
     public decimal Monto { get; set; }
+
+    // TIPO DE MOVIMIENTO: ABONO O PAGO
+    [Required]
+    [StringLength(20)]
+    public string TipoMovimiento { get; set; } = "Abono";
 
     [Required(ErrorMessage = "Debe seleccionar un método de pago.")]
     [StringLength(30)]

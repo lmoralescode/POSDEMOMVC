@@ -42,4 +42,6 @@ public class CuentaPorCobrarItemViewModel
     public decimal SaldoPendiente { get; set; }
 
     public string EstadoCuenta { get; set; } = string.Empty;
+
+    public decimal TotalPagado { get; set; }
 }

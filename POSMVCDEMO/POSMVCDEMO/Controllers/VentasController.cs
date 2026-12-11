@@ -325,11 +325,65 @@ public class VentasController : Controller
                 producto.Stock -= detalle.Cantidad;
             }
 
+
             _context.Ventas.Add(venta);
 
             await _context.SaveChangesAsync();
 
+            // GENERAR COMISIÓN AUTOMÁTICA PARA VENTAS DE CONTADO
+            if (venta.CondicionVenta == "Contado" &&
+                venta.VendedorId.HasValue)
+            {
+                var vendedor = await _context.Vendedores
+                    .FirstOrDefaultAsync(v =>
+                        v.Id == venta.VendedorId.Value);
+
+                if (vendedor != null)
+                {
+                    // CALCULAR EL COSTO HISTÓRICO TOTAL
+                    decimal costoTotal = venta.Detalles.Sum(d =>
+                        d.Cantidad * (d.CostoUnitario ?? 0m));
+
+                    // CALCULAR GANANCIA SIN ITBIS
+                    decimal gananciaComisionable = Math.Round(
+                        venta.Subtotal - costoTotal, 2);
+
+                    // GENERAR COMISIÓN SI EXISTE GANANCIA
+                    if (gananciaComisionable > 0 &&
+                        vendedor.PorcentajeComision > 0)
+                    {
+                        decimal montoComision = Math.Round(
+                            gananciaComisionable *
+                            vendedor.PorcentajeComision / 100m, 2);
+
+                        var comision = new ComisionVendedor
+                        {
+                            VendedorId = vendedor.Id,
+                            VentaId = venta.Id,
+                            AbonoVentaId = null,
+                            FechaGeneracion = DateTime.Now,
+
+                            MontoCobrado = venta.Total,
+                            MontoSinItbis = venta.Subtotal,
+                            CostoProporcional = costoTotal,
+                            GananciaComisionable = gananciaComisionable,
+
+                            PorcentajeAplicado = vendedor.PorcentajeComision,
+                            MontoComision = montoComision,
+
+                            Estado = "Pendiente"
+                        };
+
+                        _context.ComisionesVendedores.Add(comision);
+
+                        await _context.SaveChangesAsync();
+                    }
+                }
+            }
+
+            // CONFIRMAR LA TRANSACCIÓN
             await transaccion.CommitAsync();
+
 
             TempData["MensajeExito"] =
                 "La venta se registró correctamente.";
@@ -373,6 +427,21 @@ public class VentasController : Controller
         {
             TempData["MensajeError"] =
                 "Solo se pueden editar ventas completadas.";
+
+            return RedirectToAction(
+                nameof(Details),
+                new { id = venta.Id });
+        }
+
+        // PROTEGER VENTAS CON ABONOS O COMISIONES
+        bool tieneComisiones = await _context.ComisionesVendedores
+            .AnyAsync(c => c.VentaId == venta.Id);
+
+        if (venta.Abonos.Any() || tieneComisiones)
+        {
+            TempData["MensajeError"] =
+                "Esta venta no se puede editar porque ya tiene abonos " +
+                "o comisiones generadas. El historial debe conservarse.";
 
             return RedirectToAction(
                 nameof(Details),
@@ -428,6 +497,21 @@ public class VentasController : Controller
         {
             TempData["MensajeError"] =
                 "Solo se pueden editar ventas completadas.";
+
+            return RedirectToAction(
+                nameof(Details),
+                new { id });
+        }
+
+        // PROTEGER VENTAS CON ABONOS O COMISIONES
+        bool tieneComisiones = await _context.ComisionesVendedores
+            .AnyAsync(c => c.VentaId == venta.Id);
+
+        if (venta.Abonos.Any() || tieneComisiones)
+        {
+            TempData["MensajeError"] =
+                "Esta venta no se puede editar porque ya tiene abonos " +
+                "o comisiones generadas. El historial debe conservarse.";
 
             return RedirectToAction(
                 nameof(Details),
@@ -749,8 +833,61 @@ public class VentasController : Controller
                     });
             }
 
+            // GUARDAR LA VENTA Y SUS DETALLES
             await _context.SaveChangesAsync();
 
+            // GENERAR COMISIÓN AUTOMÁTICA PARA VENTAS DE CONTADO
+            if (venta.CondicionVenta == "Contado" &&
+                venta.VendedorId.HasValue)
+            {
+                var vendedor = await _context.Vendedores
+                    .FirstOrDefaultAsync(v =>
+                        v.Id == venta.VendedorId.Value);
+
+                if (vendedor != null)
+                {
+                    // CALCULAR EL COSTO HISTÓRICO TOTAL
+                    decimal costoTotal = venta.Detalles.Sum(d =>
+                        d.Cantidad * (d.CostoUnitario ?? 0m));
+
+                    // CALCULAR GANANCIA SIN ITBIS
+                    decimal gananciaComisionable = Math.Round(
+                        venta.Subtotal - costoTotal, 2);
+
+                    // GENERAR COMISIÓN SI EXISTE GANANCIA
+                    if (gananciaComisionable > 0 &&
+                        vendedor.PorcentajeComision > 0)
+                    {
+                        decimal montoComision = Math.Round(
+                            gananciaComisionable *
+                            vendedor.PorcentajeComision / 100m, 2);
+
+                        var comision = new ComisionVendedor
+                        {
+                            VendedorId = vendedor.Id,
+                            VentaId = venta.Id,
+                            AbonoVentaId = null,
+                            FechaGeneracion = DateTime.Now,
+
+                            MontoCobrado = venta.Total,
+                            MontoSinItbis = venta.Subtotal,
+                            CostoProporcional = costoTotal,
+                            GananciaComisionable = gananciaComisionable,
+
+                            PorcentajeAplicado = vendedor.PorcentajeComision,
+                            MontoComision = montoComision,
+
+                            Estado = "Pendiente"
+                        };
+
+                        _context.ComisionesVendedores.Add(comision);
+
+                        await _context.SaveChangesAsync();
+                    }
+                }
+            }
+
+            // CONFIRMAR LA TRANSACCIÓN
             await transaccion.CommitAsync();
 
             TempData["MensajeExito"] =

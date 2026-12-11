@@ -78,6 +78,11 @@ namespace POSMVCDEMO.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("TipoMovimiento")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("VentaId")
                         .HasColumnType("INTEGER");
 
@@ -146,6 +151,60 @@ namespace POSMVCDEMO.Migrations
                         .IsUnique();
 
                     b.ToTable("Clientes", (string)null);
+                });
+
+            modelBuilder.Entity("PuntoVenta.Models.ComisionVendedor", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("AbonoVentaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("CostoProporcional")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("FechaGeneracion")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("GananciaComisionable")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("MontoCobrado")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("MontoComision")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("MontoSinItbis")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("PorcentajeAplicado")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VendedorId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("VentaId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AbonoVentaId")
+                        .IsUnique()
+                        .HasFilter("\"AbonoVentaId\" IS NOT NULL");
+
+                    b.HasIndex("VendedorId");
+
+                    b.HasIndex("VentaId");
+
+                    b.ToTable("ComisionesVendedores");
                 });
 
             modelBuilder.Entity("PuntoVenta.Models.Compra", b =>
@@ -283,6 +342,30 @@ namespace POSMVCDEMO.Migrations
                     b.ToTable("DetallesCompra", (string)null);
                 });
 
+            modelBuilder.Entity("PuntoVenta.Models.DetallePagoComision", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ComisionVendedorId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("MontoAplicado")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("PagoComisionId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ComisionVendedorId");
+
+                    b.HasIndex("PagoComisionId");
+
+                    b.ToTable("DetallesPagosComisiones");
+                });
+
             modelBuilder.Entity("PuntoVenta.Models.DetalleVentas", b =>
                 {
                     b.Property<int>("Id")
@@ -350,6 +433,45 @@ namespace POSMVCDEMO.Migrations
                     b.HasIndex("ProductoId");
 
                     b.ToTable("MovimientosInventario");
+                });
+
+            modelBuilder.Entity("PuntoVenta.Models.PagoComision", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("FechaPago")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MetodoPago")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Monto")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NumeroRecibo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Observacion")
+                        .HasMaxLength(250)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VendedorId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NumeroRecibo")
+                        .IsUnique();
+
+                    b.HasIndex("VendedorId");
+
+                    b.ToTable("PagosComisiones");
                 });
 
             modelBuilder.Entity("PuntoVenta.Models.Productos", b =>
@@ -582,6 +704,32 @@ namespace POSMVCDEMO.Migrations
                     b.Navigation("Venta");
                 });
 
+            modelBuilder.Entity("PuntoVenta.Models.ComisionVendedor", b =>
+                {
+                    b.HasOne("PuntoVenta.Models.AbonoVenta", "AbonoVenta")
+                        .WithMany()
+                        .HasForeignKey("AbonoVentaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("PuntoVenta.Models.Vendedor", "Vendedor")
+                        .WithMany()
+                        .HasForeignKey("VendedorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PuntoVenta.Models.Ventas", "Venta")
+                        .WithMany()
+                        .HasForeignKey("VentaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AbonoVenta");
+
+                    b.Navigation("Vendedor");
+
+                    b.Navigation("Venta");
+                });
+
             modelBuilder.Entity("PuntoVenta.Models.Compra", b =>
                 {
                     b.HasOne("PuntoVenta.Models.Proveedor", "Proveedor")
@@ -631,6 +779,25 @@ namespace POSMVCDEMO.Migrations
                     b.Navigation("Producto");
                 });
 
+            modelBuilder.Entity("PuntoVenta.Models.DetallePagoComision", b =>
+                {
+                    b.HasOne("PuntoVenta.Models.ComisionVendedor", "ComisionVendedor")
+                        .WithMany()
+                        .HasForeignKey("ComisionVendedorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PuntoVenta.Models.PagoComision", "PagoComision")
+                        .WithMany("Detalles")
+                        .HasForeignKey("PagoComisionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ComisionVendedor");
+
+                    b.Navigation("PagoComision");
+                });
+
             modelBuilder.Entity("PuntoVenta.Models.DetalleVentas", b =>
                 {
                     b.HasOne("PuntoVenta.Models.Productos", "Producto")
@@ -668,6 +835,17 @@ namespace POSMVCDEMO.Migrations
                     b.Navigation("Producto");
                 });
 
+            modelBuilder.Entity("PuntoVenta.Models.PagoComision", b =>
+                {
+                    b.HasOne("PuntoVenta.Models.Vendedor", "Vendedor")
+                        .WithMany()
+                        .HasForeignKey("VendedorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Vendedor");
+                });
+
             modelBuilder.Entity("PuntoVenta.Models.Ventas", b =>
                 {
                     b.HasOne("PuntoVenta.Models.Cliente", "Cliente")
@@ -698,6 +876,11 @@ namespace POSMVCDEMO.Migrations
             modelBuilder.Entity("PuntoVenta.Models.CuentaPorPagar", b =>
                 {
                     b.Navigation("Abonos");
+                });
+
+            modelBuilder.Entity("PuntoVenta.Models.PagoComision", b =>
+                {
+                    b.Navigation("Detalles");
                 });
 
             modelBuilder.Entity("PuntoVenta.Models.Vendedor", b =>

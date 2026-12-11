@@ -1,0 +1,381 @@
+﻿@model PuntoVenta.Models.ViewModels.HistorialClienteViewModel
+
+@{
+    ViewData["Title"] = "Historial del cliente";
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
+}
+
+<style>
+    .historial-page {
+        background: #F7F7F5;
+        min-height: 100vh;
+        padding: 25px 0;
+        color: #242424;
+    }
+
+    .historial-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+        padding: 22px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.035);
+    }
+
+    .historial-title {
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .historial-subtitle {
+        color: #777;
+        font-size: .92rem;
+    }
+
+    .resumen-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 10px;
+        padding: 18px;
+        height: 100%;
+    }
+
+    .resumen-label {
+        color: #777;
+        font-size: .83rem;
+        margin-bottom: 8px;
+    }
+
+    .resumen-valor {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #242424;
+    }
+
+    .resumen-dorado {
+        color: #a88736;
+    }
+
+    .resumen-verde {
+        color: #27804b;
+    }
+
+    .resumen-rojo {
+        color: #b33b35;
+    }
+
+    .table thead th {
+        background: #f8f7f3;
+        color: #555;
+        font-size: .82rem;
+        white-space: nowrap;
+        border-bottom: 1px solid #e8e5dc;
+    }
+
+    .table td {
+        vertical-align: middle;
+        font-size: .88rem;
+    }
+
+    .codigo {
+        color: #a88736;
+        font-weight: 700;
+    }
+
+    .condicion {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: .76rem;
+        font-weight: 600;
+        background: #f2f0e9;
+        color: #76602b;
+    }
+
+    .estado-pagado {
+        background: #e8f4ec;
+        color: #267344;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: .76rem;
+        font-weight: 600;
+    }
+
+    .estado-parcial {
+        background: #fff3d9;
+        color: #946c16;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: .76rem;
+        font-weight: 600;
+    }
+
+    .estado-pendiente {
+        background: #f8e9e8;
+        color: #a33c36;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: .76rem;
+        font-weight: 600;
+    }
+
+    .btn-conduce {
+        border: 1px solid #a88736;
+        color: #927126;
+        background: #fff;
+        border-radius: 7px;
+        padding: 6px 11px;
+        text-decoration: none;
+        font-size: .82rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+        .btn-conduce:hover {
+            background: #a88736;
+            color: #fff;
+        }
+
+    .empty-state {
+        padding: 40px 15px;
+        text-align: center;
+        color: #888;
+    }
+</style>
+
+<div class="historial-page">
+    <div class="container">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+            <div>
+                <h3 class="historial-title">Historial del cliente</h3>
+                <div class="historial-subtitle">
+                    Consulta las operaciones comerciales y el estado de cada conduce.
+                </div>
+            </div>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Volver al listado
+            </a>
+        </div>
+
+        <!-- INFORMACIÓN DEL CLIENTE -->
+        <div class="historial-card mb-4">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="resumen-label">Código del cliente</div>
+                    <strong class="resumen-dorado">
+                        @Model.CodigoCliente
+                    </strong>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="resumen-label">Nombre del cliente</div>
+                    <strong>@Model.NombreCliente</strong>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="resumen-label">Cédula / RNC</div>
+                    <strong>@(Model.Cedula ?? "—")</strong>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="resumen-label">Teléfono</div>
+                    <strong>@(Model.Telefono ?? "—")</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESUMEN GENERAL -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-6 col-xl-3">
+                <div class="resumen-card">
+                    <div class="resumen-label">Total de ventas</div>
+                    <div class="resumen-valor resumen-dorado">
+                        @Model.TotalVentas.ToString("C2", cultura)
+                    </div>
+                    <small class="text-muted">
+                        @Model.CantidadVentas operación(es)
+                    </small>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="resumen-card">
+                    <div class="resumen-label">Total pagado</div>
+                    <div class="resumen-valor resumen-verde">
+                        @Model.TotalPagado.ToString("C2", cultura)
+                    </div>
+                    <small class="text-muted">
+                        Incluye ventas de contado y pagos registrados
+                    </small>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="resumen-card">
+                    <div class="resumen-label">Total abonado</div>
+                    <div class="resumen-valor">
+                        @Model.TotalAbonado.ToString("C2", cultura)
+                    </div>
+                    <small class="text-muted">
+                        Abonos parciales registrados
+                    </small>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="resumen-card">
+                    <div class="resumen-label">Saldo pendiente</div>
+                    <div class="resumen-valor resumen-rojo">
+                        @Model.SaldoPendiente.ToString("C2", cultura)
+                    </div>
+                    <small class="text-muted">
+                        Crédito y consignación pendientes
+                    </small>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RESUMEN POR CONDICIÓN -->
+        <div class="historial-card mb-4">
+            <h5 class="mb-3">Resumen por condición de venta</h5>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="resumen-label">Contado</div>
+                    <strong>
+                        @Model.TotalContado.ToString("C2", cultura)
+                    </strong>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="resumen-label">Crédito</div>
+                    <strong>
+                        @Model.TotalCredito.ToString("C2", cultura)
+                    </strong>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="resumen-label">Consignación</div>
+                    <strong>
+                        @Model.TotalConsignacion.ToString("C2", cultura)
+                    </strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- HISTORIAL DE VENTAS -->
+        <div class="historial-card">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Historial de conduces</h5>
+                <span class="text-muted small">
+                    @Model.Ventas.Count operación(es)
+                </span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Conduce</th>
+                            <th>Fecha</th>
+                            <th>Condición</th>
+                            <th>Total</th>
+                            <th>Pagado</th>
+                            <th>Abonado</th>
+                            <th>Saldo</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model.Ventas.Any())
+                        {
+                            @foreach (var venta in Model.Ventas)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="codigo">
+                                            @venta.NumeroVenta
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @venta.FechaVenta.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        <span class="condicion">
+                                            @venta.CondicionVenta
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @venta.TotalVenta.ToString("C2", cultura)
+                                    </td>
+
+                                    <td class="text-success">
+                                        @venta.TotalPagado.ToString("C2", cultura)
+                                    </td>
+
+                                    <td>
+                                        @venta.TotalAbonado.ToString("C2", cultura)
+                                    </td>
+
+                                    <td class="text-danger">
+                                        @venta.SaldoPendiente.ToString("C2", cultura)
+                                    </td>
+
+                                    <td>
+                                        @if (venta.EstadoCuenta == "Pagado")
+                                        {
+                                            <span class="estado-pagado">Pagado</span>
+                                        }
+                                        else if (venta.EstadoCuenta == "Parcial")
+                                        {
+                                            <span class="estado-parcial">Parcial</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="estado-pendiente">Pendiente</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <a asp-controller="Conduces"
+                                           asp-action="Details"
+                                           asp-route-id="@venta.VentaId"
+                                           class="btn-conduce">
+                                            Ver conduce
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="9">
+                                    <div class="empty-state">
+                                        <h5>Sin operaciones registradas</h5>
+                                        <p class="mb-0">
+                                            Este cliente todavía no tiene ventas registradas.
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>

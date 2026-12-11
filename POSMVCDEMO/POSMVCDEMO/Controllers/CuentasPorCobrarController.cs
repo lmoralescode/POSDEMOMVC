@@ -74,10 +74,20 @@ public class CuentasPorCobrarController : Controller
             .OrderByDescending(v => v.FechaVenta)
             .ToListAsync();
 
+
         var cuentas = ventas.Select(v =>
         {
-            decimal abonado = v.Abonos.Sum(a => a.Monto);
-            decimal saldo = Math.Max(0m, v.Total - abonado);
+            decimal abonado = v.Abonos
+                .Where(a => a.TipoMovimiento == "Abono")
+                .Sum(a => a.Monto);
+
+            decimal pagado = v.Abonos
+                .Where(a => a.TipoMovimiento == "Pago")
+                .Sum(a => a.Monto);
+
+            decimal totalRecibido = abonado + pagado;
+
+            decimal saldo = Math.Max(0m, v.Total - totalRecibido);
 
             return new CuentaPorCobrarItemViewModel
             {
@@ -88,10 +98,12 @@ public class CuentasPorCobrarController : Controller
                 CondicionVenta = v.CondicionVenta,
                 TotalVenta = v.Total,
                 TotalAbonado = abonado,
+                TotalPagado = pagado,
                 SaldoPendiente = saldo,
+
                 EstadoCuenta = saldo <= 0
                     ? "Pagado"
-                    : abonado > 0
+                    : totalRecibido > 0
                         ? "Parcial"
                         : "Pendiente"
             };
@@ -122,6 +134,7 @@ public class CuentasPorCobrarController : Controller
         return View(model);
     }
 
+
     // DETALLE DE UNA CUENTA
     public async Task<IActionResult> Details(int id)
     {
@@ -137,13 +150,32 @@ public class CuentasPorCobrarController : Controller
             return NotFound();
         }
 
-        decimal totalAbonado = venta.Abonos.Sum(a => a.Monto);
+        // SEPARAR LOS ABONOS PARCIALES DE LOS PAGOS FINALES
+        decimal totalAbonado = venta.Abonos
+            .Where(a => a.TipoMovimiento == "Abono")
+            .Sum(a => a.Monto);
 
+        decimal totalPagado = venta.Abonos
+            .Where(a => a.TipoMovimiento == "Pago")
+            .Sum(a => a.Monto);
+
+        // TOTAL RECIBIDO POR ESTA VENTA
+        decimal totalRecibido = totalAbonado + totalPagado;
+
+        // SALDO PENDIENTE
+        decimal saldoPendiente = Math.Max(
+            0m,
+            venta.Total - totalRecibido);
+
+        // INFORMACIÓN PARA LA VISTA
         ViewBag.TotalAbonado = totalAbonado;
-        ViewBag.SaldoPendiente = Math.Max(0m, venta.Total - totalAbonado);
+        ViewBag.TotalPagado = totalPagado;
+        ViewBag.TotalRecibido = totalRecibido;
+        ViewBag.SaldoPendiente = saldoPendiente;
 
         return View(venta);
     }
+
 
     // FORMULARIO PARA REGISTRAR UN ABONO
     [HttpGet]
@@ -193,6 +225,7 @@ public class CuentasPorCobrarController : Controller
         var venta = await _context.Ventas
             .Include(v => v.Cliente)
             .Include(v => v.Abonos)
+            .Include(v => v.Detalles)
             .FirstOrDefaultAsync(v => v.Id == model.VentaId);
 
         if (venta == null ||
@@ -252,6 +285,11 @@ public class CuentasPorCobrarController : Controller
 
         try
         {
+
+            // DETERMINAR SI ES UN ABONO PARCIAL O UN PAGO FINAL
+            bool esPagoCompleto = model.Monto == saldoPendiente;
+
+            // CREAR EL REGISTRO DEL MOVIMIENTO
             var abono = new AbonoVenta
             {
                 VentaId = venta.Id,
@@ -262,18 +300,126 @@ public class CuentasPorCobrarController : Controller
                     Guid.NewGuid().ToString("N")[..4].ToUpper(),
 
                 Monto = model.Monto,
+
+                TipoMovimiento = esPagoCompleto
+                    ? "Pago"
+                    : "Abono",
+
                 MetodoPago = model.MetodoPago,
                 Observacion = model.Observacion?.Trim()
             };
 
+
             _context.AbonosVenta.Add(abono);
 
+            // GUARDAR EL ABONO
             await _context.SaveChangesAsync();
 
+            // GENERAR COMISIÓN PARA EL VENDEDOR
+            if (venta.VendedorId.HasValue)
+            {
+                // BUSCAR EL VENDEDOR, INCLUSO SI FUE DESACTIVADO
+                var vendedor = await _context.Vendedores
+                    .FirstOrDefaultAsync(v =>
+                        v.Id == venta.VendedorId.Value);
+
+                if (vendedor != null &&
+                    vendedor.PorcentajeComision > 0)
+                {
+                    // COSTO HISTÓRICO TOTAL DE LOS PRODUCTOS
+                    decimal costoTotal = venta.Detalles.Sum(d =>
+                        d.Cantidad * (d.CostoUnitario ?? 0m));
+
+                    // COMPROBAR SI TODOS LOS ABONOS ANTERIORES
+                    // TIENEN SU COMISIÓN REGISTRADA.
+                    int comisionesAnteriores = await _context.ComisionesVendedores
+                        .CountAsync(c =>
+                            c.VentaId == venta.Id &&
+                            c.AbonoVentaId != null);
+
+                    bool abonosAnterioresComisionados =
+                        comisionesAnteriores == venta.Abonos.Count;
+
+                    // DETERMINAR SI ESTE ABONO LIQUIDA LA VENTA
+                    bool esUltimoAbono =
+                        totalAbonado + abono.Monto >= venta.Total;
+
+                    decimal montoSinItbis;
+                    decimal costoProporcional;
+
+                    if (esUltimoAbono && abonosAnterioresComisionados)
+                    {
+                        // UTILIZAR EL SALDO EXACTO PARA EVITAR
+                        // DIFERENCIAS DE REDONDEO.
+                        var comisionesPrevias = await _context.ComisionesVendedores
+                            .Where(c =>
+                                c.VentaId == venta.Id &&
+                                c.AbonoVentaId != null)
+                            .ToListAsync();
+
+                        montoSinItbis = Math.Round(
+                            venta.Subtotal -
+                            comisionesPrevias.Sum(c => c.MontoSinItbis), 2);
+
+                        costoProporcional = Math.Round(
+                            costoTotal -
+                            comisionesPrevias.Sum(c => c.CostoProporcional), 2);
+                    }
+                    else
+                    {
+                        // DISTRIBUIR PROPORCIONALMENTE EL ABONO
+                        decimal proporcion = abono.Monto / venta.Total;
+
+                        montoSinItbis = Math.Round(
+                            venta.Subtotal * proporcion, 2);
+
+                        costoProporcional = Math.Round(
+                            costoTotal * proporcion, 2);
+                    }
+
+                    // CALCULAR GANANCIA COMISIONABLE
+                    decimal gananciaComisionable = Math.Round(
+                        montoSinItbis - costoProporcional, 2);
+
+                    // GENERAR COMISIÓN SOLAMENTE SI HAY GANANCIA
+                    if (gananciaComisionable > 0)
+                    {
+                        decimal montoComision = Math.Round(
+                            gananciaComisionable *
+                            vendedor.PorcentajeComision / 100m, 2);
+
+                        var comision = new ComisionVendedor
+                        {
+                            VendedorId = vendedor.Id,
+                            VentaId = venta.Id,
+                            AbonoVentaId = abono.Id,
+
+                            FechaGeneracion = DateTime.Now,
+
+                            MontoCobrado = abono.Monto,
+                            MontoSinItbis = montoSinItbis,
+                            CostoProporcional = costoProporcional,
+                            GananciaComisionable = gananciaComisionable,
+
+                            PorcentajeAplicado = vendedor.PorcentajeComision,
+                            MontoComision = montoComision,
+
+                            Estado = "Pendiente"
+                        };
+
+                        _context.ComisionesVendedores.Add(comision);
+
+                        await _context.SaveChangesAsync();
+                    }
+                }
+            }
+
+            // CONFIRMAR ABONO Y COMISIÓN EN LA MISMA TRANSACCIÓN
             await transaccion.CommitAsync();
 
-            TempData["MensajeExito"] =
-                "El abono se registró correctamente.";
+            TempData["MensajeExito"] = esPagoCompleto
+                ? "El pago se registró correctamente."
+                : "El abono se registró correctamente.";
 
             return RedirectToAction(
                 nameof(Details),

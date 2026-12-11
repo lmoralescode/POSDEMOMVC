@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
 
 namespace PuntoVenta.Models;
 
@@ -20,13 +21,27 @@ public class Productos
     [StringLength(100)]
     public string Categoria { get; set; } = string.Empty;
 
-    [Range(0.01, 999999999,
-        ErrorMessage = "El precio de compra debe ser mayor que cero")]
-    public decimal PrecioCompra { get; set; }
+    private decimal _precioCompra;
 
-    [Range(0.01, 999999999,
+    [Range(typeof(decimal), "0.01", "999999999",
+        ErrorMessage = "El precio de compra debe ser mayor que cero")]
+    public decimal PrecioCompra
+    {
+        get => _precioCompra;
+        set => _precioCompra = Math.Round(
+            value, 2, MidpointRounding.AwayFromZero);
+    }
+
+    private decimal _precioVenta;
+
+    [Range(typeof(decimal), "0.01", "999999999",
         ErrorMessage = "El precio de venta debe ser mayor que cero")]
-    public decimal PrecioVenta { get; set; }
+    public decimal PrecioVenta
+    {
+        get => _precioVenta;
+        set => _precioVenta = Math.Round(
+            value, 2, MidpointRounding.AwayFromZero);
+    }
 
     [Range(0, int.MaxValue,
         ErrorMessage = "La existencia no puede ser negativa")]

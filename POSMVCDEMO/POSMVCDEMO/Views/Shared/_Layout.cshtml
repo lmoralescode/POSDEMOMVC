@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>@ViewData["Title"] LA CAPRA CIGAR</title>
+    <title>@ViewData["Title"] - LA CAPRA CIGAR</title>
 
     <script type="importmap"></script>
 
@@ -13,134 +13,456 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/POSMVCDEMO.styles.css" asp-append-version="true" />
 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
     <style>
+
+        :root {
+            --oro: #A88736;
+            --oro-claro: #f8f4e9;
+            --texto: #242424;
+            --borde: #e8e5dc;
+        }
+
+        body {
+            background: #F7F7F5;
+        }
+
+        /* NAVBAR COMPACTO */
         .navbar {
             background: #fff !important;
-            border-bottom: 2px solid #A88736 !important;
+            border-bottom: 2px solid var(--oro) !important;
+            padding: 7px 16px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+            margin-bottom: 12px !important;
         }
 
         .navbar-brand {
-            color: #242424 !important;
+            color: var(--texto) !important;
             font-weight: 800;
             letter-spacing: .4px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
         }
 
-        .navbar-nav .nav-link {
-            color: #444 !important;
-            font-weight: 600;
-            padding: 10px 14px !important;
-            border-radius: 7px;
+        .brand-icon {
+            color: var(--oro);
+            font-size: 21px;
+        }
+
+        .navbar-nav {
+            gap: 2px;
+        }
+
+            .navbar-nav .nav-link {
+                color: #444 !important;
+                font-weight: 600;
+                font-size: 13px;
+                padding: 8px 10px !important;
+                border-radius: 7px;
+                transition: all .2s ease;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                white-space: nowrap;
+            }
+
+                .navbar-nav .nav-link:hover,
+                .navbar-nav .nav-link:focus,
+                .navbar-nav .nav-link.show,
+                .navbar-nav .nav-link.active {
+                    background: var(--oro-claro);
+                    color: #92742e !important;
+                }
+
+        .nav-link i {
+            font-size: 14px;
+        }
+
+        /* DESPLEGABLES */
+        .dropdown-menu {
+            border: 1px solid var(--borde);
+            border-top: 3px solid var(--oro);
+            border-radius: 9px;
+            padding: 7px;
+            min-width: 210px;
+            box-shadow: 0 10px 25px rgba(0,0,0,.10);
+            margin-top: 5px !important;
+        }
+
+        .dropdown-item {
+            padding: 8px 10px;
+            border-radius: 6px;
+            color: #444;
+            font-size: 13px;
+            font-weight: 500;
             transition: all .2s ease;
         }
 
-            .navbar-nav .nav-link:hover {
-                background: #f8f4e9;
-                color: #92742e !important;
+            .dropdown-item i {
+                color: var(--oro);
+                width: 21px;
+                font-size: 14px;
             }
 
-            .navbar-nav .nav-link.active {
-                background: #f8f4e9;
-                color: #92742e !important;
+            .dropdown-item:hover,
+            .dropdown-item:focus {
+                background: var(--oro-claro);
+                color: #92742e;
             }
+
+        .dropdown-divider {
+            border-color: var(--borde);
+        }
+
+        .menu-label {
+            color: #999;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            padding: 6px 10px 3px;
+            text-transform: uppercase;
+        }
+
+        /* BOTÓN MÓVIL */
+        .navbar-toggler {
+            border-color: var(--borde);
+            padding: 5px 8px;
+        }
+
+            .navbar-toggler:focus {
+                box-shadow: 0 0 0 3px rgba(168,135,54,.15);
+            }
+
+        /* FOOTER */
+        .footer {
+            background: #fff;
+            padding: 14px 0;
+            margin-top: 25px;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        /* PANTALLAS MEDIANAS */
+        @@media (max-width: 1199.98px) {
+            .navbar {
+                padding: 7px 12px;
+            }
+
+            .navbar-brand {
+                font-size: 15px;
+            }
+
+            .navbar-nav .nav-link {
+                padding: 8px 7px !important;
+                font-size: 12px;
+                gap: 5px;
+            }
+        }
+
+        /* TABLETS Y MÓVILES */
+        @@media (max-width: 991.98px) {
+            .navbar {
+                padding: 9px 12px;
+            }
+
+            .navbar-collapse {
+                padding-top: 10px;
+            }
+
+            .navbar-nav {
+                gap: 3px;
+            }
+
+                .navbar-nav .nav-link {
+                    padding: 9px 11px !important;
+                    font-size: 14px;
+                }
+
+            .dropdown-menu {
+                box-shadow: none;
+                border: 1px solid var(--borde);
+                border-top: 2px solid var(--oro);
+                margin: 3px 0 5px 10px !important;
+            }
+
+            .dropdown-item {
+                padding: 9px 11px;
+            }
+        }
+
+        /* MÓVILES PEQUEÑOS */
+        @@media (max-width: 575.98px) {
+            .navbar-brand {
+                font-size: 14px;
+                gap: 6px;
+            }
+
+            .brand-icon {
+                font-size: 19px;
+            }
+
+            .navbar {
+                padding: 8px 10px;
+            }
+
+            .navbar-toggler {
+                padding: 4px 7px;
+            }
+
+            .footer {
+                font-size: 10px;
+                padding: 12px 8px;
+            }
+        }
+
+        @@media (min-width: 992px) {
+            .dropdown-menu {
+                animation: aparecer .18s ease;
+            }
+            @@keyframes aparecer {
+                from {
+                    opacity: 0;
+                    transform: translateY(6px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        }
     </style>
+
 </head>
 
 <body>
 
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white box-shadow mb-3">
-
+        <nav class="navbar navbar-expand-sm navbar-light bg-white mb-3">
             <div class="container-fluid">
 
                 <a class="navbar-brand"
                    asp-area=""
                    asp-controller="Home"
                    asp-action="Index">
+                    <i class="bi bi-gem brand-icon"></i>
                     PDV - LA CAPRA CIGAR
                 </a>
 
                 <button class="navbar-toggler"
                         type="button"
                         data-bs-toggle="collapse"
-                        data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent"
+                        data-bs-target="#menuPrincipal"
+                        aria-controls="menuPrincipal"
                         aria-expanded="false"
-                        aria-label="Toggle navigation">
-
+                        aria-label="Abrir menú">
                     <span class="navbar-toggler-icon"></span>
-
                 </button>
 
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                <div class="collapse navbar-collapse" id="menuPrincipal">
 
-                    <ul class="navbar-nav flex-grow-1">
+                    <ul class="navbar-nav ms-auto">
 
+                        <!-- INICIO -->
                         <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
+                            <a class="nav-link"
                                asp-controller="Home"
                                asp-action="Index">
+                                <i class="bi bi-house-door"></i>
                                 Inicio
                             </a>
                         </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Home"
-                               asp-action="Privacy">
-                                Privacy
+                        <!-- VENTAS -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle"
+                               href="#"
+                               role="button"
+                               data-bs-toggle="dropdown"
+                               aria-expanded="false">
+                                <i class="bi bi-cart3"></i>
+                                Ventas
                             </a>
+
+                            <ul class="dropdown-menu">
+                                <li class="menu-label">Gestión comercial</li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-controller="Ventas"
+                                       asp-action="Index">
+                                        <i class="bi bi-receipt"></i>
+                                        Historial de ventas
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-controller="Conduces"
+                                       asp-action="Index">
+                                        <i class="bi bi-file-earmark-text"></i>
+                                        Conduces
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-controller="HistorialClientes"
+                                       asp-action="Index">
+                                        <i class="bi bi-person-lines-fill"></i>
+                                        Historial de clientes
+                                    </a>
+                                </li>
+                            </ul>
                         </li>
 
-                        <!-- CONDUCES -->
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Conduces"
-                               asp-action="Index">
-                                Conduces
+                        <!-- FINANZAS -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle"
+                               href="#"
+                               role="button"
+                               data-bs-toggle="dropdown"
+                               aria-expanded="false">
+                                <i class="bi bi-cash-stack"></i>
+                                Finanzas
                             </a>
+
+                            <ul class="dropdown-menu">
+                                <li class="menu-label">Control financiero</li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-controller="CuentasPorCobrar"
+                                       asp-action="Index">
+                                        <i class="bi bi-wallet2"></i>
+                                        Cuentas por cobrar
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-controller="Vencimientos"
+                                       asp-action="Index">
+                                        <i class="bi bi-calendar-check"></i>
+                                        Vencimientos
+                                    </a>
+                                </li>
+                            </ul>
                         </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="CuentasPorCobrar"
-                               asp-action="Index">
-                                Cuentas por Cobrar
+                        <!-- OPERACIONES -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle"
+                               href="#"
+                               role="button"
+                               data-bs-toggle="dropdown"
+                               aria-expanded="false">
+                                <i class="bi bi-box-seam"></i>
+                                Operaciones
                             </a>
+
+                            <ul class="dropdown-menu">
+                                <li class="menu-label">Inventario y productos</li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-controller="Inventario"
+                                       asp-action="Index">
+                                        <i class="bi bi-boxes"></i>
+                                        Inventario
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-controller="Productos"
+                                       asp-action="Index">
+                                        <i class="bi bi-upc-scan"></i>
+                                        Productos
+                                    </a>
+                                </li>
+                            </ul>
                         </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Vencimientos"
-                               asp-action="Index">
-                                Vencimientos
+                        <!-- VENDEDORES -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle"
+                               href="#"
+                               role="button"
+                               data-bs-toggle="dropdown"
+                               aria-expanded="false">
+                                <i class="bi bi-people"></i>
+                                Vendedores
                             </a>
+
+                            <ul class="dropdown-menu">
+                                <li class="menu-label">Gestión de vendedores</li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-controller="Vendedores"
+                                       asp-action="Index">
+                                        <i class="bi bi-person-badge"></i>
+                                        Vendedores
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-controller="Comisiones"
+                                       asp-action="Index">
+                                        <i class="bi bi-percent"></i>
+                                        Comisiones
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <!-- REPORTES -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle"
+                               href="#"
+                               role="button"
+                               data-bs-toggle="dropdown"
+                               aria-expanded="false">
+                                <i class="bi bi-bar-chart-line"></i>
+                                Reportes
+                            </a>
+
+                            <ul class="dropdown-menu">
+                                <li class="menu-label">Análisis y resultados</li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-controller="ReportesVendedores"
+                                       asp-action="Index">
+                                        <i class="bi bi-graph-up"></i>
+                                        Reportes de vendedores
+                                    </a>
+                                </li>
+                            </ul>
                         </li>
 
                     </ul>
-
                 </div>
-
             </div>
-
         </nav>
     </header>
 
     <div class="container-fluid">
-
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
-
     </div>
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - SISTEMA DE PUNTO DE VENTA || LA CAPRA CIGAR || BY - LUIS FELIPE MORALES ||
+            &copy; 2026 - SISTEMA DE PUNTO DE VENTA ||
+            LA CAPRA CIGAR || BY - LUIS FELIPE MORALES ||
         </div>
     </footer>
 

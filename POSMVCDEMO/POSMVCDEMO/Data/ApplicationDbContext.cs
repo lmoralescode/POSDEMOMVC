@@ -37,6 +37,12 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<Vendedor> Vendedores { get; set; }
 
+    public DbSet<ComisionVendedor> ComisionesVendedores { get; set; }
+
+    public DbSet<PagoComision> PagosComisiones { get; set; }
+
+    public DbSet<DetallePagoComision> DetallesPagosComisiones { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -198,5 +204,57 @@ public class ApplicationDbContext : DbContext
             .WithMany(cp => cp.Abonos)
             .HasForeignKey(a => a.CuentaPorPagarId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // CONFIGURACIÓN DE COMISIONES DE VENDEDORES
+        modelBuilder.Entity<ComisionVendedor>()
+            .HasOne(c => c.Vendedor)
+            .WithMany()
+            .HasForeignKey(c => c.VendedorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<ComisionVendedor>()
+            .HasOne(c => c.Venta)
+            .WithMany()
+            .HasForeignKey(c => c.VentaId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<ComisionVendedor>()
+            .HasOne(c => c.AbonoVenta)
+            .WithMany()
+            .HasForeignKey(c => c.AbonoVentaId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // CONFIGURACIÓN DE PAGOS DE COMISIONES
+        modelBuilder.Entity<PagoComision>()
+            .HasOne(p => p.Vendedor)
+            .WithMany()
+            .HasForeignKey(p => p.VendedorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<PagoComision>()
+            .HasIndex(p => p.NumeroRecibo)
+            .IsUnique();
+
+        // EVITAR COMISIONES DUPLICADAS POR ABONO
+        modelBuilder.Entity<ComisionVendedor>()
+            .HasIndex(c => c.AbonoVentaId)
+            .IsUnique()
+            .HasFilter("\"AbonoVentaId\" IS NOT NULL");
+
+
+        // RELACIÓN ENTRE PAGOS Y DETALLES DE PAGOS DE COMISIONES
+        modelBuilder.Entity<DetallePagoComision>()
+            .HasOne(d => d.PagoComision)
+            .WithMany(p => p.Detalles)
+            .HasForeignKey(d => d.PagoComisionId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<DetallePagoComision>()
+            .HasOne(d => d.ComisionVendedor)
+            .WithMany()
+            .HasForeignKey(d => d.ComisionVendedorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
     }
+
 }

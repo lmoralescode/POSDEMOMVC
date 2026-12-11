@@ -1,0 +1,727 @@
+﻿@model PuntoVenta.Models.ViewModels.ReporteVendedoresViewModel
+
+@{
+    ViewData["Title"] = "Reportes de vendedores";
+
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
+
+    var vendedores = ViewBag.Vendedores as
+        IEnumerable<PuntoVenta.Models.Vendedor>
+        ?? Enumerable.Empty<PuntoVenta.Models.Vendedor>();
+}
+
+<style>
+    .reporte-page {
+        width: 100%;
+        max-width: 1450px;
+        margin: 0 auto;
+        padding: 25px 18px;
+        color: #242424;
+    }
+
+    .reporte-header {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-left: 4px solid #a88736;
+        border-radius: 10px;
+        padding: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 24px;
+    }
+
+        .reporte-header h2 {
+            font-weight: 700;
+            margin: 0;
+            color: #242424;
+        }
+
+        .reporte-header p {
+            color: #777;
+            margin: 6px 0 0;
+        }
+
+    .reporte-filtros,
+    .reporte-card,
+    .reporte-tabla {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 10px;
+    }
+
+    .reporte-filtros {
+        padding: 24px;
+        margin-bottom: 24px;
+    }
+
+        .reporte-filtros label {
+            font-size: .9rem;
+            font-weight: 600;
+            margin-bottom: 7px;
+            color: #444;
+        }
+
+        .reporte-filtros .form-control,
+        .reporte-filtros .form-select {
+            border: 1px solid #dedbd2;
+            border-radius: 7px;
+            min-height: 44px;
+            padding: 10px 13px;
+        }
+
+            .reporte-filtros .form-control:focus,
+            .reporte-filtros .form-select:focus {
+                border-color: #a88736;
+                box-shadow: 0 0 0 .18rem #a8873622;
+            }
+
+    .reporte-card {
+        padding: 21px;
+        height: 100%;
+        min-height: 155px;
+        transition: box-shadow .2s ease, transform .2s ease;
+    }
+
+        .reporte-card:hover {
+            box-shadow: 0 5px 16px rgba(0, 0, 0, .05);
+            transform: translateY(-2px);
+        }
+
+        .reporte-card .card-label {
+            color: #777;
+            font-size: .88rem;
+            margin-bottom: 10px;
+        }
+
+        .reporte-card .card-value {
+            font-size: 1.55rem;
+            font-weight: 750;
+            color: #a88736;
+            overflow-wrap: anywhere;
+        }
+
+        .reporte-card .card-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 10px;
+            background: #faf7ed;
+            color: #a88736;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+    .reporte-tabla {
+        overflow: hidden;
+        margin-top: 8px;
+    }
+
+        .reporte-tabla .tabla-header {
+            padding: 19px 22px;
+            border-bottom: 1px solid #e8e5dc;
+        }
+
+            .reporte-tabla .tabla-header h5 {
+                margin: 0;
+                font-weight: 700;
+                color: #242424;
+            }
+
+        .reporte-tabla table {
+            margin: 0;
+            vertical-align: middle;
+            min-width: 950px;
+        }
+
+        .reporte-tabla thead {
+            background: #f4f4f2;
+        }
+
+        .reporte-tabla th {
+            color: #51472f;
+            font-size: .85rem;
+            font-weight: 600;
+            white-space: nowrap;
+            padding: 15px;
+            border-bottom: 1px solid #e8e5dc;
+        }
+
+        .reporte-tabla td {
+            padding: 15px;
+            font-size: .88rem;
+            border-color: #f0eee8;
+        }
+
+        .reporte-tabla tbody tr:hover td {
+            background: #faf9f6;
+        }
+
+        .reporte-tabla tfoot td {
+            padding: 16px 15px;
+            border-top: 1px solid #e8e5dc;
+        }
+
+    .monto {
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .estado-pendiente {
+        color: #a88736;
+        font-weight: 700;
+    }
+
+    .estado-pagado {
+        color: #198754;
+        font-weight: 700;
+    }
+
+    .sin-registros {
+        text-align: center;
+        padding: 45px 20px;
+        color: #777;
+    }
+
+    .btn-oro {
+        background: #a88736;
+        border: 1px solid #a88736;
+        color: #fff;
+        font-weight: 600;
+        border-radius: 7px;
+    }
+
+        .btn-oro:hover {
+            background: #896b28;
+            border-color: #896b28;
+            color: #fff;
+        }
+
+    .reporte-pie {
+        color: #777;
+        font-size: .8rem;
+        margin-top: 18px;
+        padding: 15px 3px;
+    }
+
+    @@media (max-width: 767.98px) {
+        .reporte-page {
+            padding: 16px 10px;
+        }
+
+        .reporte-header {
+            padding: 19px;
+            margin-bottom: 18px;
+        }
+
+            .reporte-header h2 {
+                font-size: 1.35rem;
+            }
+
+            .reporte-header .acciones {
+                width: 100%;
+                flex-direction: column;
+            }
+
+                .reporte-header .acciones .btn {
+                    width: 100%;
+                }
+
+        .reporte-filtros {
+            padding: 19px;
+            margin-bottom: 20px;
+        }
+
+        .reporte-card {
+            padding: 18px;
+            min-height: auto;
+        }
+
+            .reporte-card .card-value {
+                font-size: 1.4rem;
+            }
+
+        .reporte-tabla .tabla-header {
+            padding: 16px 18px;
+        }
+
+        .reporte-tabla th,
+        .reporte-tabla td {
+            padding: 12px;
+        }
+
+        .reporte-pie {
+            line-height: 1.6;
+        }
+    }
+
+    @@media (max-width: 400px) {
+        .reporte-page {
+            padding-left: 7px;
+            padding-right: 7px;
+        }
+
+        .reporte-header {
+            padding: 16px;
+        }
+
+        .reporte-filtros {
+            padding: 15px;
+        }
+
+        .reporte-card .card-value {
+            font-size: 1.3rem;
+        }
+    }
+
+    @@media print {
+        @@page {
+            size: landscape;
+            margin: 12mm;
+        }
+
+        body {
+            background: white !important;
+        }
+
+        .reporte-page {
+            background: white !important;
+            max-width: none !important;
+            padding: 0 !important;
+        }
+
+        .reporte-filtros,
+        .reporte-header .acciones,
+        .btn {
+            display: none !important;
+        }
+
+        .reporte-header {
+            border: 1px solid #e8e5dc;
+            margin-bottom: 15px;
+        }
+
+        .reporte-card,
+        .reporte-tabla {
+            break-inside: avoid;
+        }
+
+        .reporte-card,
+        .reporte-tabla {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+            .reporte-tabla table {
+                min-width: 0;
+            }
+
+        .table-responsive {
+            overflow: visible !important;
+        }
+    }
+</style>
+
+<div class="reporte-page">
+
+    <!-- ENCABEZADO -->
+    <div class="reporte-header">
+
+        <div>
+            <h2>
+                <i class="bi bi-bar-chart-line me-2" style="color:#a88736;"></i>
+                Reportes de vendedores
+            </h2>
+
+            <p>
+                Resumen de ventas, comisiones generadas y pagos realizados.
+            </p>
+        </div>
+
+        <div class="acciones d-flex gap-2 flex-wrap">
+
+            <button type="button"
+                    onclick="window.print()"
+                    class="btn btn-oro px-3 py-2">
+
+                <i class="bi bi-printer me-1"></i>
+                Imprimir reporte
+
+            </button>
+
+            <a asp-controller="Comisiones"
+               asp-action="Index"
+               class="btn btn-outline-secondary px-3 py-2">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Comisiones
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- FILTROS -->
+    <form asp-action="Index"
+          method="get"
+          class="reporte-filtros">
+
+        <div class="mb-3 fw-semibold">
+            <i class="bi bi-funnel me-2" style="color:#a88736;"></i>
+            Filtrar reporte
+        </div>
+
+        <div class="row g-3 align-items-end">
+
+            <!-- VENDEDOR -->
+            <div class="col-12 col-md-6 col-xl-4">
+
+                <label>Vendedor</label>
+
+                <select name="vendedorId" class="form-select">
+
+                    <option value="">Todos los vendedores</option>
+
+                    @foreach (var vendedor in vendedores)
+                    {
+                        if (Model.VendedorId == vendedor.Id)
+                        {
+                            <option value="@vendedor.Id" selected>
+                                @vendedor.Nombre
+                            </option>
+                        }
+                        else
+                        {
+                            <option value="@vendedor.Id">
+                                @vendedor.Nombre
+                            </option>
+                        }
+                    }
+
+                </select>
+
+            </div>
+
+            <!-- FECHA DESDE -->
+            <div class="col-12 col-md-6 col-xl-3">
+
+                <label>Fecha desde</label>
+
+                <input type="date"
+                       name="fechaDesde"
+                       class="form-control"
+                       value="@Model.FechaDesde?.ToString("yyyy-MM-dd")" />
+
+            </div>
+
+            <!-- FECHA HASTA -->
+            <div class="col-12 col-md-6 col-xl-3">
+
+                <label>Fecha hasta</label>
+
+                <input type="date"
+                       name="fechaHasta"
+                       class="form-control"
+                       value="@Model.FechaHasta?.ToString("yyyy-MM-dd")" />
+
+            </div>
+
+            <!-- BOTON FILTRAR -->
+            <div class="col-12 col-md-6 col-xl-2">
+
+                <button type="submit" class="btn btn-oro w-100 py-2">
+
+                    <i class="bi bi-search me-1"></i>
+                    Filtrar
+
+                </button>
+
+            </div>
+
+            <!-- LIMPIAR -->
+            <div class="col-12">
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary btn-sm">
+
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+                    Limpiar filtros
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <!-- MENSAJES DE VALIDACION -->
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-warning">
+
+            @foreach (var error in ViewData.ModelState.Values
+                .SelectMany(v => v.Errors))
+            {
+                <div>@error.ErrorMessage</div>
+            }
+
+        </div>
+    }
+
+    <!-- TARJETAS RESUMEN -->
+    <div class="row g-3 mb-4">
+
+        <!-- CANTIDAD DE VENTAS -->
+        <div class="col-12 col-md-6 col-xl-3">
+
+            <div class="reporte-card">
+
+                <div class="card-icon">
+                    <i class="bi bi-cart-check"></i>
+                </div>
+
+                <div class="card-label">
+                    Cantidad de ventas
+                </div>
+
+                <div class="card-value">
+                    @Model.TotalVentas
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- MONTO TOTAL VENDIDO -->
+        <div class="col-12 col-md-6 col-xl-3">
+
+            <div class="reporte-card">
+
+                <div class="card-icon">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+
+                <div class="card-label">
+                    Monto total vendido
+                </div>
+
+                <div class="card-value">
+                    @Model.MontoTotalVentas.ToString("C2", cultura)
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- COMISIONES GENERADAS -->
+        <div class="col-12 col-md-6 col-xl-3">
+
+            <div class="reporte-card">
+
+                <div class="card-icon">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+
+                <div class="card-label">
+                    Comisiones generadas
+                </div>
+
+                <div class="card-value">
+                    @Model.TotalComisionesGeneradas.ToString("C2", cultura)
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- COMISIONES PAGADAS -->
+        <div class="col-12 col-md-6 col-xl-3">
+
+            <div class="reporte-card">
+
+                <div class="card-icon">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <div class="card-label">
+                    Comisiones pagadas
+                </div>
+
+                <div class="card-value">
+                    @Model.TotalComisionesPagadas.ToString("C2", cultura)
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- COMISIONES PENDIENTES -->
+        <div class="col-12 col-md-6 col-xl-3">
+
+            <div class="reporte-card">
+
+                <div class="card-icon">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+
+                <div class="card-label">
+                    Comisiones pendientes
+                </div>
+
+                <div class="card-value">
+                    @Model.TotalComisionesPendientes.ToString("C2", cultura)
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- TABLA POR VENDEDOR -->
+    <div class="reporte-tabla">
+
+        <div class="tabla-header">
+
+            <h5>
+                <i class="bi bi-people me-2" style="color:#a88736;"></i>
+                Resumen por vendedor
+            </h5>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+                    <tr>
+                        <th>Vendedor</th>
+                        <th>Cantidad de ventas</th>
+                        <th>Total vendido</th>
+                        <th>Comisiones generadas</th>
+                        <th>Comisiones pagadas</th>
+                        <th>Comisiones pendientes</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.Vendedores.Any())
+                    {
+                        @foreach (var vendedor in Model.Vendedores)
+                        {
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        @vendedor.NombreVendedor
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    @vendedor.CantidadVentas
+                                </td>
+
+                                <td class="monto">
+                                    @vendedor.TotalVentas.ToString("C2", cultura)
+                                </td>
+
+                                <td class="monto">
+                                    @vendedor.ComisionesGeneradas.ToString("C2", cultura)
+                                </td>
+
+                                <td class="monto estado-pagado">
+                                    @vendedor.ComisionesPagadas.ToString("C2", cultura)
+                                </td>
+
+                                <td class="monto estado-pendiente">
+                                    @vendedor.ComisionesPendientes.ToString("C2", cultura)
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+
+                            <td colspan="6">
+
+                                <div class="sin-registros">
+
+                                    <i class="bi bi-clipboard-data fs-1"></i>
+
+                                    <h5 class="mt-3">
+                                        No hay resultados
+                                    </h5>
+
+                                    <p class="mb-0">
+                                        No se encontraron ventas ni comisiones
+                                        para los filtros seleccionados.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+                @if (Model.Vendedores.Any())
+                {
+                    <tfoot>
+
+                        <tr style="background:#faf7ed;font-weight:700;">
+
+                            <td>TOTALES</td>
+
+                            <td>
+                                @Model.TotalVentas
+                            </td>
+
+                            <td>
+                                @Model.MontoTotalVentas.ToString("C2", cultura)
+                            </td>
+
+                            <td>
+                                @Model.TotalComisionesGeneradas.ToString("C2", cultura)
+                            </td>
+
+                            <td>
+                                @Model.TotalComisionesPagadas.ToString("C2", cultura)
+                            </td>
+
+                            <td>
+                                @Model.TotalComisionesPendientes.ToString("C2", cultura)
+                            </td>
+
+                        </tr>
+
+                    </tfoot>
+                }
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- NOTA DEL REPORTE -->
+    <div class="reporte-pie">
+
+        Los totales de ventas se calculan según la fecha de venta.
+        Las comisiones se calculan según la fecha en que fueron generadas.
+        Los pagos corresponden a las aplicaciones registradas sobre esas comisiones.
+
+    </div>
+
+</div>

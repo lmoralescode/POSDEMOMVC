@@ -1,0 +1,434 @@
+﻿@model IEnumerable<PuntoVenta.Models.ComisionVendedor>
+
+@{
+    ViewData["Title"] = "Comisiones de vendedores";
+
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
+
+    decimal totalGenerado = ViewBag.TotalGenerado ?? 0m;
+    decimal totalPagado = ViewBag.TotalPagado ?? 0m;
+    decimal totalPendiente = ViewBag.TotalPendiente ?? 0m;
+
+    int? vendedorSeleccionado = ViewBag.VendedorSeleccionado;
+    string estadoSeleccionado = ViewBag.EstadoSeleccionado ?? "Todos";
+}
+
+<style>
+    .comisiones-page {
+        background: #F7F7F5;
+        min-height: 100vh;
+        padding: 25px;
+        color: #242424;
+    }
+
+    .comisiones-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+        .comisiones-header h2 {
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .comisiones-header p {
+            color: #777;
+            margin: 5px 0 0;
+        }
+
+    .comisiones-card {
+        background: white;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+        padding: 22px;
+        height: 100%;
+    }
+
+        .comisiones-card .card-label {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .comisiones-card .card-value {
+            font-size: 25px;
+            font-weight: 700;
+            color: #242424;
+        }
+
+        .comisiones-card.generado {
+            border-left: 4px solid #a88736;
+        }
+
+        .comisiones-card.pagado {
+            border-left: 4px solid #278451;
+        }
+
+        .comisiones-card.pendiente {
+            border-left: 4px solid #d49a35;
+        }
+
+    .comisiones-filtros {
+        background: white;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+        padding: 20px;
+        margin: 25px 0;
+    }
+
+        .comisiones-filtros label {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .comisiones-filtros .form-control,
+        .comisiones-filtros .form-select {
+            border-color: #ddd8ca;
+            min-height: 42px;
+        }
+
+    .btn-oro {
+        background: #a88736;
+        border: 1px solid #a88736;
+        color: white;
+        font-weight: 600;
+    }
+
+        .btn-oro:hover {
+            background: #92732b;
+            color: white;
+        }
+
+    .comisiones-tabla {
+        background: white;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .comisiones-tabla table {
+            margin: 0;
+            vertical-align: middle;
+        }
+
+        .comisiones-tabla thead {
+            background: #f4f1e9;
+        }
+
+        .comisiones-tabla th {
+            color: #51472f;
+            font-size: 13px;
+            white-space: nowrap;
+            padding: 15px;
+        }
+
+        .comisiones-tabla td {
+            padding: 14px 15px;
+            font-size: 13px;
+        }
+
+    .estado {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .estado-pendiente {
+        background: #fff3d8;
+        color: #956600;
+    }
+
+    .estado-pagada {
+        background: #e3f4e9;
+        color: #237447;
+    }
+
+    .estado-otro {
+        background: #eeeeee;
+        color: #555;
+    }
+
+    .sin-registros {
+        padding: 45px 20px;
+        text-align: center;
+        color: #777;
+    }
+
+    @@media (max-width: 768px) {
+        .comisiones-page {
+            padding: 15px;
+        }
+
+        .comisiones-card .card-value {
+            font-size: 21px;
+        }
+    }
+</style>
+
+<div class="comisiones-page">
+
+
+
+    <div class="comisiones-header">
+        <div>
+            <h2>Comisiones de vendedores</h2>
+            <p>Historial y control de comisiones generadas.</p>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+
+            <a asp-action="Pagos"
+               asp-route-vendedorId="@vendedorSeleccionado"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-receipt me-1"></i>
+                Historial de pagos
+            </a>
+
+            @if (vendedorSeleccionado.HasValue && totalPendiente > 0)
+            {
+                <a asp-action="RegistrarPago"
+                   asp-route-vendedorId="@vendedorSeleccionado.Value"
+                   class="btn btn-oro">
+                    <i class="bi bi-cash-coin me-1"></i>
+                    Registrar pago
+                </a>
+            }
+
+        </div>
+    </div>
+
+
+
+    <!-- RESUMEN DE COMISIONES -->
+    <div class="row g-3">
+
+        <div class="col-md-4">
+            <div class="comisiones-card generado">
+                <div class="card-label">Total generado</div>
+                <div class="card-value">
+                    @totalGenerado.ToString("C2", cultura)
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="comisiones-card pagado">
+                <div class="card-label">Total pagado</div>
+                <div class="card-value">
+                    @totalPagado.ToString("C2", cultura)
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="comisiones-card pendiente">
+                <div class="card-label">Total pendiente</div>
+                <div class="card-value">
+                    @totalPendiente.ToString("C2", cultura)
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FILTROS -->
+    <form asp-action="Index" method="get" class="comisiones-filtros">
+
+        <div class="row g-3 align-items-end">
+
+            <div class="col-md-5">
+                <label>Vendedor</label>
+
+                <select name="vendedorId" class="form-select">
+                    <option value="">Todos los vendedores</option>
+
+                    @foreach (var vendedor in
+                        (IEnumerable<PuntoVenta.Models.Vendedor>)ViewBag.Vendedores)
+                    {
+                        if (vendedorSeleccionado == vendedor.Id)
+                        {
+                            <option value="@vendedor.Id" selected>
+                                @vendedor.Nombre
+                            </option>
+                        }
+                        else
+                        {
+                            <option value="@vendedor.Id">
+                                @vendedor.Nombre
+                            </option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label>Estado</label>
+
+                <select name="estado" class="form-select">
+                    <option value="Todos"
+                            selected="@(estadoSeleccionado == "Todos")">
+                        Todos
+                    </option>
+
+                    <option value="Pendiente"
+                            selected="@(estadoSeleccionado == "Pendiente")">
+                        Pendientes
+                    </option>
+
+                    <option value="Pagada"
+                            selected="@(estadoSeleccionado == "Pagada")">
+                        Pagadas
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-oro flex-fill">
+                    <i class="bi bi-search"></i> Filtrar
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Limpiar
+                </a>
+            </div>
+
+        </div>
+    </form>
+
+    <!-- HISTORIAL -->
+    <div class="comisiones-tabla">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Vendedor</th>
+                        <th>Conduce</th>
+                        <th>Cliente</th>
+                        <th>Cobrado</th>
+                        <th>Ganancia</th>
+                        <th>% Comisión</th>
+                        <th>Comisión</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.Any())
+                    {
+                        foreach (var comision in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @comision.FechaGeneracion.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        @(comision.Vendedor?.Nombre ?? "Vendedor")
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    @(comision.Venta?.NumeroVenta ?? "-")
+
+                                    @if (comision.AbonoVenta != null)
+                                    {
+                                        <div class="text-muted small">
+                                            Recibo: @comision.AbonoVenta.NumeroRecibo
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="text-muted small">
+                                            Venta de contado
+                                        </div>
+                                    }
+                                </td>
+
+                                <td>
+                                    @(comision.Venta?.Cliente?.NombreCompleto ?? "-")
+                                </td>
+
+                                <td>
+                                    @comision.MontoCobrado.ToString("C2", cultura)
+                                </td>
+
+                                <td>
+                                    @comision.GananciaComisionable.ToString("C2", cultura)
+                                </td>
+
+                                <td>
+                                    @comision.PorcentajeAplicado.ToString("N2")%
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        @comision.MontoComision.ToString("C2", cultura)
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    @if (comision.Estado == "Pendiente")
+                                    {
+                                        <span class="estado estado-pendiente">
+                                            Pendiente
+                                        </span>
+                                    }
+                                    else if (comision.Estado == "Pagada")
+                                    {
+                                        <span class="estado estado-pagada">
+                                            Pagada
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="estado estado-otro">
+                                            @comision.Estado
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9">
+                                <div class="sin-registros">
+                                    <i class="bi bi-wallet2 fs-1"></i>
+
+                                    <h5 class="mt-3">
+                                        No hay comisiones registradas
+                                    </h5>
+
+                                    <p class="mb-0">
+                                        Las comisiones aparecerán aquí cuando
+                                        se registren ventas de contado o abonos.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

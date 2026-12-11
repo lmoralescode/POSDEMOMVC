@@ -6,6 +6,8 @@
     var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
 
     decimal totalAbonado = Convert.ToDecimal(ViewBag.TotalAbonado);
+    decimal totalPagado = Convert.ToDecimal(ViewBag.TotalPagado);
+    decimal totalRecibido = Convert.ToDecimal(ViewBag.TotalRecibido);
     decimal saldoPendiente = Convert.ToDecimal(ViewBag.SaldoPendiente);
 }
 
@@ -246,10 +248,11 @@
             </div>
         </div>
 
+
         <!-- RESUMEN FINANCIERO -->
         <div class="row g-3 mb-3">
 
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-6 col-xl-3">
                 <div class="detalle-cxc-total original">
                     <div class="detalle-cxc-label">Total original del conduce</div>
                     <p class="detalle-cxc-amount">
@@ -258,7 +261,16 @@
                 </div>
             </div>
 
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="detalle-cxc-total abonado">
+                    <div class="detalle-cxc-label">Total pagado</div>
+                    <p class="detalle-cxc-amount text-primary">
+                        RD$ @totalPagado.ToString("N2", cultura)
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
                 <div class="detalle-cxc-total abonado">
                     <div class="detalle-cxc-label">Total abonado</div>
                     <p class="detalle-cxc-amount text-success">
@@ -267,7 +279,7 @@
                 </div>
             </div>
 
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-6 col-xl-3">
                 <div class="detalle-cxc-total saldo">
                     <div class="detalle-cxc-label">Saldo pendiente</div>
                     <p class="detalle-cxc-amount">
@@ -277,6 +289,7 @@
             </div>
 
         </div>
+
 
         <!-- ESTADO Y ACCIÓN -->
         <div class="detalle-cxc-card">
@@ -303,7 +316,7 @@
                     <a asp-action="RegistrarAbono"
                        asp-route-id="@Model.Id"
                        class="btn-cxc">
-                        Registrar abono
+                        Registrar pago
                     </a>
                 }
                 else
@@ -315,9 +328,10 @@
             </div>
         </div>
 
-        <!-- HISTORIAL DE ABONOS -->
+
+        <!-- HISTORIAL DE MOVIMIENTOS -->
         <div class="detalle-cxc-card">
-            <h5 class="fw-bold mb-3">Historial de abonos</h5>
+            <h5 class="fw-bold mb-3">Historial de movimientos</h5>
 
             <div class="table-responsive">
                 <table class="table detalle-cxc-table">
@@ -325,6 +339,7 @@
                         <tr>
                             <th>Número de recibo</th>
                             <th>Fecha</th>
+                            <th>Tipo de movimiento</th>
                             <th>Método de pago</th>
                             <th>Observación</th>
                             <th class="text-end">Monto</th>
@@ -345,7 +360,24 @@
                                         @abono.FechaAbono.ToString("dd/MM/yyyy hh:mm tt")
                                     </td>
 
-                                    <td>@abono.MetodoPago</td>
+                                    <td>
+                                        @if (abono.TipoMovimiento == "Pago")
+                                        {
+                                            <span class="cxc-badge badge-pagado">
+                                                Pago de liquidación
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="cxc-badge badge-parcial">
+                                                Abono
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @abono.MetodoPago
+                                    </td>
 
                                     <td>
                                         @(string.IsNullOrWhiteSpace(abono.Observacion)
@@ -353,7 +385,7 @@
                                             : abono.Observacion)
                                     </td>
 
-                                    <td class="text-end text-success fw-bold">
+                                    <td class="text-end fw-bold @(abono.TipoMovimiento == "Pago" ? "text-primary" : "text-success")">
                                         RD$ @abono.Monto.ToString("N2", cultura)
                                     </td>
                                 </tr>
@@ -362,8 +394,8 @@
                         else
                         {
                             <tr>
-                                <td colspan="5" class="text-center text-muted py-4">
-                                    Todavía no se han registrado abonos para esta cuenta.
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    Todavía no se han registrado movimientos para esta cuenta.
                                 </td>
                             </tr>
                         }
@@ -371,6 +403,7 @@
                 </table>
             </div>
         </div>
+
 
     </div>
 </div>

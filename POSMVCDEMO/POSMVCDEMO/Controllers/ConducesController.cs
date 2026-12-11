@@ -71,6 +71,8 @@ public class ConducesController : Controller
     }
 
     // DETALLE E IMPRESIÓN DEL CONDUCE
+
+    // DETALLE E IMPRESIÓN DEL CONDUCE
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
@@ -80,6 +82,7 @@ public class ConducesController : Controller
 
         var conduce = await _context.Ventas
             .Include(v => v.Cliente)
+            .Include(v => v.Vendedor)
             .Include(v => v.Detalles)
                 .ThenInclude(d => d.Producto)
             .FirstOrDefaultAsync(v => v.Id == id);
@@ -91,4 +94,5 @@ public class ConducesController : Controller
 
         return View(conduce);
     }
+
 }

@@ -1,0 +1,244 @@
+﻿@model PuntoVenta.Models.ViewModels.HistorialClienteListadoViewModel
+
+@{
+    ViewData["Title"] = "Historial de clientes";
+}
+
+<style>
+    .historial-page {
+        background: #F7F7F5;
+        min-height: 100vh;
+        padding: 25px 0;
+        color: #242424;
+    }
+
+    .historial-card {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+        padding: 22px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.035);
+    }
+
+    .historial-title {
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .historial-subtitle {
+        color: #777;
+        font-size: .92rem;
+    }
+
+    .btn-gold {
+        background: #a88736;
+        color: #fff;
+        border: 1px solid #a88736;
+    }
+
+        .btn-gold:hover {
+            background: #91712a;
+            color: #fff;
+        }
+
+    .search-input {
+        border: 1px solid #dedbd2;
+        border-radius: 8px;
+        min-height: 42px;
+    }
+
+    .table thead th {
+        background: #f8f7f3;
+        color: #555;
+        font-size: .83rem;
+        white-space: nowrap;
+        border-bottom: 1px solid #e8e5dc;
+    }
+
+    .table td {
+        vertical-align: middle;
+        font-size: .9rem;
+    }
+
+    .codigo {
+        color: #a88736;
+        font-weight: 700;
+    }
+
+    .estado-activo {
+        background: #e8f4ec;
+        color: #267344;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: .78rem;
+        font-weight: 600;
+    }
+
+    .estado-inactivo {
+        background: #f1eeee;
+        color: #777;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: .78rem;
+        font-weight: 600;
+    }
+
+    .btn-consultar {
+        border: 1px solid #a88736;
+        color: #927126;
+        background: #fff;
+        border-radius: 7px;
+        padding: 6px 12px;
+        text-decoration: none;
+        font-size: .85rem;
+        font-weight: 600;
+    }
+
+        .btn-consultar:hover {
+            background: #a88736;
+            color: #fff;
+        }
+
+    .empty-state {
+        padding: 45px 15px;
+        text-align: center;
+        color: #888;
+    }
+</style>
+
+<div class="historial-page">
+    <div class="container">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+            <div>
+                <h3 class="historial-title">Historial de clientes</h3>
+                <div class="historial-subtitle">
+                    Consulta todas las ventas y movimientos comerciales de cada cliente.
+                </div>
+            </div>
+
+            <a asp-controller="Clientes"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+                Volver a clientes
+            </a>
+        </div>
+
+        <div class="historial-card">
+
+            <form asp-action="Index" method="get" class="row g-2 mb-4">
+                <div class="col-md-9">
+                    <input type="text"
+                           name="buscar"
+                           value="@ViewBag.Buscar"
+                           class="form-control search-input"
+                           placeholder="Buscar por código, nombre, cédula o RNC..." />
+                </div>
+
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-gold flex-fill">
+                        Buscar
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Limpiar
+                    </a>
+                </div>
+            </form>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <strong>Clientes registrados</strong>
+                <span class="text-muted small">
+                    @Model.Clientes.Count cliente(s)
+                </span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Cliente</th>
+                            <th>Cédula / RNC</th>
+                            <th>Teléfono</th>
+                            <th>Ventas</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model.Clientes.Any())
+                        {
+                            @foreach (var cliente in Model.Clientes)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="codigo">
+                                            @cliente.CodigoCliente
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <strong>@cliente.NombreCompleto</strong>
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(cliente.Cedula)
+                                            ? "—"
+                                            : cliente.Cedula)
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(cliente.Telefono)
+                                            ? "—"
+                                            : cliente.Telefono)
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-light text-dark border">
+                                            @cliente.CantidadVentas
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @if (cliente.Activo)
+                                        {
+                                            <span class="estado-activo">Activo</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="estado-inactivo">Inactivo</span>
+                                        }
+                                    </td>
+
+                                    <td class="text-center">
+                                        <a asp-action="Details"
+                                           asp-route-id="@cliente.Id"
+                                           class="btn-consultar">
+                                            Consultar historial
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7">
+                                    <div class="empty-state">
+                                        <h5>No se encontraron clientes</h5>
+                                        <p class="mb-0">
+                                            Intenta con otro nombre, código o documento.
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
