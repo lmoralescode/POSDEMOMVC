@@ -637,10 +637,16 @@
         <!-- TOTALES -->
         <div class="resumen mt-3">
 
+
             <div class="resumen-fila">
-                <span>Subtotal</span>
-                <strong>@Model.Subtotal.ToString("C2", cultura)</strong>
+                <span>
+                    @(Model.AplicaItbis
+                        ? $"ITBIS ({Model.PorcentajeItbis:0.##}%)"
+                        : "ITBIS (No aplicado)")
+                </span>
+                <strong>@Model.MontoItbis.ToString("C2", cultura)</strong>
             </div>
+
 
             <div class="resumen-fila">
                 <span>ITBIS (@Model.PorcentajeItbis.ToString("0.##")%)</span>

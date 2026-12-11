@@ -40,6 +40,9 @@ const itbisTexto = document.getElementById("itbisTexto");
 const totalTexto = document.getElementById("totalTexto");
 const botonAgregar = document.getElementById("btnAgregarProducto");
 
+// INTERRUPTOR PARA APLICAR O NO EL ITBIS.
+const aplicaItbis = document.getElementById("AplicaItbis");
+
 // Comprobar que los elementos existen y tienen el tipo correcto.
 if (
     selectorProducto instanceof HTMLSelectElement &&
@@ -217,7 +220,16 @@ if (
 
         subtotal = Math.round(subtotal * 100) / 100;
 
-        const itbis = Math.round(subtotal * 0.18 * 100) / 100;
+        // CALCULAR ITBIS SEGÚN EL INTERRUPTOR.
+        const porcentajeItbis =
+            aplicaItbis instanceof HTMLInputElement && aplicaItbis.checked
+                ? 18
+                : 0;
+
+        const itbis = Math.round(
+            subtotal * porcentajeItbis / 100 * 100
+        ) / 100;
+
         const total = subtotal + itbis;
 
         subtotalTexto.textContent = formatoRD(subtotal);
@@ -227,6 +239,11 @@ if (
 
     // Eventos.
     botonAgregar.addEventListener("click", agregarProducto);
+
+    // Actualizar los cálculos cuando se active o desactive el ITBIS.
+    if (aplicaItbis instanceof HTMLInputElement) {
+        aplicaItbis.addEventListener("change", actualizarTabla);
+    }
 
     formulario.addEventListener("submit", (evento) => {
 
