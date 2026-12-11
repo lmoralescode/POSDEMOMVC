@@ -179,10 +179,13 @@ public class ClientesController : Controller
         if (cliente == null)
             return NotFound();
 
+        ViewBag.TieneVentas = await _context.Ventas
+            .AnyAsync(v => v.ClienteId == id);
+
         return View(cliente);
     }
 
-    // ELIMINAR CLIENTE
+    // ELIMINAR CLIENTE SIN VENTAS
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
@@ -192,10 +195,52 @@ public class ClientesController : Controller
         if (cliente == null)
             return NotFound();
 
+        var tieneVentas = await _context.Ventas
+            .AnyAsync(v => v.ClienteId == id);
+
+        if (tieneVentas)
+        {
+            TempData["Error"] =
+                "Este cliente tiene ventas registradas. No se puede eliminar; debes desactivarlo.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
         _context.Clientes.Remove(cliente);
         await _context.SaveChangesAsync();
 
         TempData["Mensaje"] = "Cliente eliminado correctamente.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // DESACTIVAR CLIENTE CON VENTAS
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Desactivar(int id)
+    {
+        var cliente = await _context.Clientes.FindAsync(id);
+
+        if (cliente == null)
+            return NotFound();
+
+        var tieneVentas = await _context.Ventas
+            .AnyAsync(v => v.ClienteId == id);
+
+        if (!tieneVentas)
+        {
+            TempData["Error"] =
+                "Este cliente no tiene ventas registradas. Puedes eliminarlo si lo deseas.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        cliente.Activo = false;
+
+        await _context.SaveChangesAsync();
+
+        TempData["Mensaje"] =
+            "Cliente desactivado correctamente. Su historial de ventas se ha conservado.";
 
         return RedirectToAction(nameof(Index));
     }

@@ -5,9 +5,11 @@
 
     var productos = Model?.ToList() ?? new List<PuntoVenta.Models.Productos>();
 
-    var productosAgotados = productos.Count(p => p.Stock == 0);
-    var productosStockBajo = productos.Count(p => p.Stock > 0 && p.Stock <= p.StockMinimo);
-    var productosDisponibles = productos.Count(p => p.Stock > p.StockMinimo);
+    var productosActivos = productos.Where(p => p.Activo).ToList();
+
+    var productosAgotados = productosActivos.Count(p => p.Stock == 0);
+    var productosStockBajo = productosActivos.Count(p => p.Stock > 0 && p.Stock <= p.StockMinimo);
+    var productosDisponibles = productosActivos.Count(p => p.Stock > p.StockMinimo);
 }
 
 <style>
@@ -99,6 +101,15 @@
             background: #faf9f6;
         }
 
+    .producto-inactivo td {
+        background: #f8f8f8;
+        color: #888;
+    }
+
+    .producto-inactivo strong {
+        color: #777;
+    }
+
     .precio-producto {
         color: #987526;
         font-weight: 700;
@@ -182,11 +193,21 @@
         </a>
     </div>
 
-    <!-- MENSAJE -->
+    <!-- MENSAJES -->
     @if (TempData["Mensaje"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-1"></i>
             @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            @TempData["Error"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
         </div>
     }
@@ -280,6 +301,9 @@
             <span class="text-muted small ms-2">
                 (@productos.Count productos)
             </span>
+            <span class="text-muted small ms-1">
+                · @productosActivos.Count activos
+            </span>
         </div>
 
         <div class="table-responsive">
@@ -305,7 +329,7 @@
                     {
                         @foreach (var item in productos)
                         {
-                            <tr>
+                            <tr class="@(!item.Activo ? "producto-inactivo" : "")">
 
                                 <td>
                                     <strong>@item.Nombre</strong>
@@ -334,15 +358,19 @@
                                     RD$ @item.PrecioVenta.ToString("N2")
                                 </td>
 
-                                <!-- EXISTENCIA -->
                                 <td>
                                     <strong>@item.Stock</strong>
                                     <small class="texto-secundario"> unidades</small>
                                 </td>
 
-                                <!-- ALERTA DE STOCK -->
                                 <td>
-                                    @if (item.Stock == 0)
+                                    @if (!item.Activo)
+                                    {
+                                        <span class="badge badge-inactivo px-3 py-2">
+                                            Producto inactivo
+                                        </span>
+                                    }
+                                    else if (item.Stock == 0)
                                     {
                                         <span class="badge badge-agotado px-3 py-2">
                                             <i class="bi bi-x-circle me-1"></i>
@@ -369,7 +397,6 @@
                                     }
                                 </td>
 
-                                <!-- ESTADO DEL PRODUCTO -->
                                 <td>
                                     @if (item.Activo)
                                     {
@@ -381,7 +408,6 @@
                                     }
                                 </td>
 
-                                <!-- ACCIONES -->
                                 <td class="text-center text-nowrap">
 
                                     <a asp-action="Details" asp-route-id="@item.Id"
@@ -392,13 +418,13 @@
 
                                     <a asp-action="Edit" asp-route-id="@item.Id"
                                        class="btn btn-sm btn-outline-warning"
-                                       title="Editar">
+                                       title="Editar o reactivar">
                                         <i class="bi bi-pencil"></i>
                                     </a>
 
                                     <a asp-action="Delete" asp-route-id="@item.Id"
                                        class="btn btn-sm btn-outline-danger"
-                                       title="Eliminar">
+                                       title="Eliminar o desactivar">
                                         <i class="bi bi-trash"></i>
                                     </a>
 

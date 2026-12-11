@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Detalles del producto";
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
 }
 
 <style>
@@ -91,18 +92,25 @@
 </style>
 
 <div class="detalle-page">
+
     <div class="detalle-header">
-        <h2><i class="bi bi-eye me-2" style="color:#a88736;"></i>Detalles del producto</h2>
+        <h2>
+            <i class="bi bi-eye me-2" style="color:#a88736;"></i>
+            Detalles del producto
+        </h2>
         <p>Consulta toda la información registrada en el inventario.</p>
     </div>
 
     <div class="detalle-card">
+
         <div class="detalle-card-header">
-            <i class="bi bi-box-seam me-2" style="color:#a88736;"></i>@Model.Nombre
+            <i class="bi bi-box-seam me-2" style="color:#a88736;"></i>
+            @Model.Nombre
         </div>
 
         <div class="p-2">
             <div class="row g-0">
+
                 <div class="col-md-6">
                     <div class="detalle-item">
                         <div class="detalle-label">Nombre del producto</div>
@@ -120,49 +128,67 @@
                 <div class="col-md-6">
                     <div class="detalle-item">
                         <div class="detalle-label">Código de barras</div>
-                        <div class="detalle-value">@(string.IsNullOrWhiteSpace(Model.CodigoBarras) ? "No registrado" : Model.CodigoBarras)</div>
+                        <div class="detalle-value">
+                            @(string.IsNullOrWhiteSpace(Model.CodigoBarras)
+                                ? "No registrado"
+                                : Model.CodigoBarras)
+                        </div>
                     </div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="detalle-item">
                         <div class="detalle-label">Descripción</div>
-                        <div class="detalle-value">@(string.IsNullOrWhiteSpace(Model.Descripcion) ? "Sin descripción" : Model.Descripcion)</div>
+                        <div class="detalle-value">
+                            @(string.IsNullOrWhiteSpace(Model.Descripcion)
+                                ? "Sin descripción"
+                                : Model.Descripcion)
+                        </div>
                     </div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="detalle-item">
                         <div class="detalle-label">Precio de compra</div>
-                        <div class="detalle-value precio-dorado">RD$ @Model.PrecioCompra.ToString("N2")</div>
+                        <div class="detalle-value precio-dorado">
+                            RD$ @Model.PrecioCompra.ToString("N2", cultura)
+                        </div>
                     </div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="detalle-item">
                         <div class="detalle-label">Precio de venta</div>
-                        <div class="detalle-value precio-dorado">RD$ @Model.PrecioVenta.ToString("N2")</div>
+                        <div class="detalle-value precio-dorado">
+                            RD$ @Model.PrecioVenta.ToString("N2", cultura)
+                        </div>
                     </div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="detalle-item">
                         <div class="detalle-label">Existencia actual</div>
-                        <div class="detalle-value">@Model.Stock unidades</div>
+                        <div class="detalle-value">
+                            @Model.Stock.ToString("N0", cultura) unidades
+                        </div>
                     </div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="detalle-item">
                         <div class="detalle-label">Stock mínimo</div>
-                        <div class="detalle-value">@Model.StockMinimo unidades</div>
+                        <div class="detalle-value">
+                            @Model.StockMinimo.ToString("N0", cultura) unidades
+                        </div>
                     </div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="detalle-item">
                         <div class="detalle-label">Fecha de registro</div>
-                        <div class="detalle-value">@Model.FechaRegistro.ToLocalTime().ToString("dd/MM/yyyy hh:mm tt")</div>
+                        <div class="detalle-value">
+                            @Model.FechaRegistro.ToLocalTime().ToString("dd/MM/yyyy hh:mm tt")
+                        </div>
                     </div>
                 </div>
 
@@ -181,16 +207,24 @@
                         </div>
                     </div>
                 </div>
+
             </div>
         </div>
 
         <div class="d-flex flex-wrap justify-content-end gap-2 p-3 border-top">
+
             <a asp-action="Index" class="btn btn-outline-dorado px-3">
-                <i class="bi bi-arrow-left me-1"></i> Volver
+                <i class="bi bi-arrow-left me-1"></i>
+                Volver
             </a>
-            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-dorado px-3">
-                <i class="bi bi-pencil me-1"></i> Editar producto
+
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-dorado px-3">
+                <i class="bi bi-pencil me-1"></i>
+                Editar producto
             </a>
+
         </div>
     </div>
 </div>

@@ -17,7 +17,7 @@ public class MovimientosInventarioController : Controller
     }
 
     // HISTORIAL DE MOVIMIENTOS
-    public async Task<IActionResult> Index(string buscar, string tipo)
+    public async Task<IActionResult> Index(string? buscar, string? tipo)
     {
         var movimientos = _context.MovimientosInventario
             .Include(m => m.Producto)
@@ -25,6 +25,8 @@ public class MovimientosInventarioController : Controller
 
         if (!string.IsNullOrWhiteSpace(buscar))
         {
+            buscar = buscar.Trim();
+
             movimientos = movimientos.Where(m =>
                 m.Producto != null &&
                 m.Producto.Nombre.Contains(buscar));
@@ -59,86 +61,119 @@ public class MovimientosInventarioController : Controller
         return View(movimiento);
     }
 
-    // REGISTRAR MOVIMIENTO
+    // MOSTRAR FORMULARIO PARA REGISTRAR MOVIMIENTO
+    [HttpGet]
     public async Task<IActionResult> Create()
     {
         await CargarProductos();
+
         return View();
     }
 
+    // REGISTRAR MOVIMIENTO
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(MovimientoInventario movimiento)
     {
+        // VALIDAR TIPO DE MOVIMIENTO
         if (movimiento.Tipo != "Entrada" &&
             movimiento.Tipo != "Salida")
         {
             ModelState.AddModelError(
-                "Tipo",
+                nameof(movimiento.Tipo),
                 "Debe seleccionar Entrada o Salida.");
         }
 
+        // VALIDAR CANTIDAD
+        if (movimiento.Cantidad <= 0)
+        {
+            ModelState.AddModelError(
+                nameof(movimiento.Cantidad),
+                "La cantidad debe ser mayor que cero.");
+        }
+
+        // BUSCAR PRODUCTO
         var producto = await _context.Productos
             .FirstOrDefaultAsync(p => p.Id == movimiento.ProductoId);
 
         if (producto == null)
         {
             ModelState.AddModelError(
-                "ProductoId",
+                nameof(movimiento.ProductoId),
                 "El producto seleccionado no existe.");
+        }
+        else if (!producto.Activo)
+        {
+            ModelState.AddModelError(
+                nameof(movimiento.ProductoId),
+                "No se pueden registrar movimientos manuales para productos inactivos.");
         }
         else if (movimiento.Cantidad > 0 &&
                  movimiento.Tipo == "Salida" &&
                  movimiento.Cantidad > producto.Stock)
         {
             ModelState.AddModelError(
-                "Cantidad",
+                nameof(movimiento.Cantidad),
                 $"Stock insuficiente. Existencias disponibles: {producto.Stock}.");
         }
 
-        if (ModelState.IsValid && producto != null)
+        // SI HAY ERRORES, VOLVER AL FORMULARIO
+        if (!ModelState.IsValid || producto == null)
         {
-            await using var transaccion =
-                await _context.Database.BeginTransactionAsync();
+            await CargarProductos(movimiento.ProductoId);
 
-            try
-            {
-                if (movimiento.Tipo == "Entrada")
-                {
-                    producto.Stock += movimiento.Cantidad;
-                }
-                else
-                {
-                    producto.Stock -= movimiento.Cantidad;
-                }
-
-                movimiento.Fecha = DateTime.UtcNow;
-
-                _context.MovimientosInventario.Add(movimiento);
-
-                await _context.SaveChangesAsync();
-                await transaccion.CommitAsync();
-
-                TempData["Mensaje"] =
-                    "Movimiento de inventario registrado correctamente.";
-
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                await transaccion.RollbackAsync();
-
-                ModelState.AddModelError(
-                    "",
-                    "No se pudo registrar el movimiento. Inténtelo nuevamente.");
-            }
+            return View(movimiento);
         }
 
-        await CargarProductos(movimiento.ProductoId);
-        return View(movimiento);
+        // TRANSACCIÓN PARA PROTEGER EL INVENTARIO
+        await using var transaccion =
+            await _context.Database.BeginTransactionAsync();
+
+        try
+        {
+            // ACTUALIZAR EXISTENCIAS
+            if (movimiento.Tipo == "Entrada")
+            {
+                producto.Stock += movimiento.Cantidad;
+            }
+            else
+            {
+                producto.Stock -= movimiento.Cantidad;
+            }
+
+            // CONFIGURAR EL MOVIMIENTO
+            movimiento.Fecha = DateTime.UtcNow;
+
+            // LOS MOVIMIENTOS MANUALES NO PERTENECEN A UNA COMPRA
+            movimiento.CompraId = null;
+            movimiento.Compra = null;
+
+            _context.MovimientosInventario.Add(movimiento);
+
+            await _context.SaveChangesAsync();
+
+            await transaccion.CommitAsync();
+
+            TempData["Mensaje"] =
+                "Movimiento de inventario registrado correctamente.";
+
+            return RedirectToAction(nameof(Index));
+        }
+        catch
+        {
+            await transaccion.RollbackAsync();
+
+            ModelState.AddModelError(
+                "",
+                "No se pudo registrar el movimiento. Inténtelo nuevamente.");
+
+            await CargarProductos(movimiento.ProductoId);
+
+            return View(movimiento);
+        }
     }
 
-    // CARGAR PRODUCTOS EN EL SELECTOR
+    // CARGAR PRODUCTOS ACTIVOS EN EL SELECTOR
     private async Task CargarProductos(int? productoId = null)
     {
         ViewBag.Productos = new SelectList(

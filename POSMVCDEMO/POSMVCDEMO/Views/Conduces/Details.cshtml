@@ -1,0 +1,531 @@
+﻿@model PuntoVenta.Models.Ventas
+
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Detalle del conduce";
+
+    var cultura = CultureInfo.GetCultureInfo("es-DO");
+    var nombreCliente = Model.Cliente != null
+        ? $"{Model.Cliente.Nombre} {Model.Cliente.Apellidos}".Trim()
+        : "Cliente no disponible";
+
+    var condicion = Model.CondicionVenta == "Credito"
+        ? "Crédito"
+        : Model.CondicionVenta == "Consignacion"
+            ? "Consignación"
+            : Model.CondicionVenta;
+}
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    .conduce-detalle-page {
+        background: #f7f7f5;
+        min-height: 100vh;
+        padding: 25px;
+        color: #242424;
+    }
+
+    .conduce-documento {
+        max-width: 1050px;
+        margin: 0 auto;
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 10px;
+        padding: 35px;
+    }
+
+    .conduce-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 25px;
+        padding-bottom: 22px;
+        border-bottom: 2px solid #a88736;
+    }
+
+    .conduce-logo {
+        max-width: 190px;
+        max-height: 100px;
+        object-fit: contain;
+    }
+
+    .conduce-empresa {
+        color: #555;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .conduce-titulo {
+        text-align: right;
+    }
+
+        .conduce-titulo h1 {
+            color: #a88736;
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+    .conduce-numero {
+        font-size: 15px;
+        font-weight: 700;
+        margin-top: 8px;
+    }
+
+    .conduce-seccion {
+        margin-top: 25px;
+    }
+
+    .conduce-seccion-titulo {
+        color: #a88736;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-bottom: 1px solid #e8e5dc;
+        padding-bottom: 8px;
+        margin-bottom: 13px;
+    }
+
+    .conduce-dato {
+        margin-bottom: 12px;
+    }
+
+        .conduce-dato small {
+            display: block;
+            color: #777;
+            font-size: 11px;
+            margin-bottom: 3px;
+        }
+
+        .conduce-dato strong {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+    .conduce-tabla {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+        .conduce-tabla thead th {
+            background: #f5f2e9;
+            color: #5a4a25;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            padding: 12px 10px;
+            border-bottom: 1px solid #e4dcc7;
+        }
+
+        .conduce-tabla tbody td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #eeeae1;
+            font-size: 12px;
+        }
+
+    .conduce-totales {
+        width: 340px;
+        max-width: 100%;
+        margin: 20px 0 0 auto;
+    }
+
+    .conduce-total-linea {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 7px 0;
+        font-size: 13px;
+        border-bottom: 1px solid #eeeae1;
+    }
+
+    .conduce-total-final {
+        background: #f5f2e9;
+        color: #806526;
+        font-size: 17px;
+        font-weight: 800;
+        padding: 13px;
+        margin-top: 8px;
+        border-radius: 6px;
+    }
+
+    .conduce-observacion {
+        background: #faf9f6;
+        border: 1px solid #e8e5dc;
+        border-radius: 7px;
+        padding: 14px;
+        font-size: 12px;
+        min-height: 55px;
+    }
+
+    .conduce-firmas {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 70px;
+        margin-top: 65px;
+        text-align: center;
+    }
+
+    .conduce-firma-linea {
+        border-top: 1px solid #777;
+        padding-top: 9px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .conduce-footer {
+        text-align: center;
+        border-top: 1px solid #e8e5dc;
+        margin-top: 35px;
+        padding-top: 15px;
+        color: #777;
+        font-size: 11px;
+    }
+
+    .conduce-acciones {
+        max-width: 1050px;
+        margin: 0 auto 18px;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .btn-conduce-volver {
+        background: #fff;
+        border: 1px solid #dedbd2;
+        color: #555;
+        border-radius: 7px;
+        padding: 9px 16px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .btn-conduce-imprimir {
+        background: #a88736;
+        border: 1px solid #a88736;
+        color: #fff;
+        border-radius: 7px;
+        padding: 9px 18px;
+        font-weight: 600;
+    }
+
+        .btn-conduce-imprimir:hover {
+            background: #92732c;
+            color: #fff;
+        }
+
+    @@media print {
+        @@page {
+            size: letter portrait;
+            margin: 0.45in;
+        }
+
+        body {
+            background: #fff !important;
+        }
+
+        .conduce-detalle-page {
+            background: #fff !important;
+            min-height: auto;
+            padding: 0;
+        }
+
+        .conduce-acciones {
+            display: none !important;
+        }
+
+        .conduce-documento {
+            max-width: 100%;
+            border: none;
+            border-radius: 0;
+            padding: 0;
+        }
+
+        .conduce-tabla thead th {
+            background: #f5f2e9 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .conduce-total-final {
+            background: #f5f2e9 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .conduce-documento,
+        .conduce-seccion,
+        .conduce-totales,
+        .conduce-firmas {
+            break-inside: avoid;
+        }
+    }
+
+    @@media (max-width: 650px) {
+        .conduce-detalle-page {
+            padding: 10px;
+        }
+
+        .conduce-documento {
+            padding: 18px;
+        }
+
+        .conduce-top {
+            flex-direction: column;
+        }
+
+        .conduce-titulo {
+            text-align: left;
+        }
+
+            .conduce-titulo h1 {
+                font-size: 25px;
+            }
+
+        .conduce-firmas {
+            gap: 25px;
+        }
+
+        .conduce-tabla {
+            min-width: 600px;
+        }
+    }
+</style>
+
+<div class="conduce-detalle-page">
+
+    <!-- ACCIONES -->
+    <div class="conduce-acciones">
+        <a asp-controller="Conduces"
+           asp-action="Index"
+           class="btn-conduce-volver">
+            <i class="bi bi-arrow-left me-1"></i>
+            Volver a conduces
+        </a>
+
+        <button type="button"
+                class="btn-conduce-imprimir"
+                onclick="window.print()">
+            <i class="bi bi-printer me-1"></i>
+            Imprimir conduce
+        </button>
+    </div>
+
+    <!-- DOCUMENTO -->
+    <div class="conduce-documento">
+
+        <!-- ENCABEZADO DEL NEGOCIO -->
+        <div class="conduce-top">
+            <div>
+                <img src="~/images/logo-lacapra-transparente.png"
+                     asp-append-version="true"
+                     alt="Logo LA CAPRA"
+                     class="conduce-logo" />
+
+                <div class="conduce-empresa mt-2">
+                    <strong>LA CAPRA</strong><br />
+                    lacapracigar@gmail.com
+                </div>
+            </div>
+
+            <div class="conduce-titulo">
+                <h1>CONDUCE</h1>
+
+                <div class="conduce-numero">
+                    No. @Model.NumeroVenta
+                </div>
+
+                <div class="text-muted small mt-2">
+                    Fecha:
+                    @Model.FechaVenta.ToString("dd/MM/yyyy")
+                </div>
+            </div>
+        </div>
+
+        <!-- INFORMACIÓN DEL CLIENTE -->
+        <div class="conduce-seccion">
+            <div class="conduce-seccion-titulo">
+                Información del cliente
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 conduce-dato">
+                    <small>Cliente</small>
+                    <strong>@nombreCliente</strong>
+                </div>
+
+                <div class="col-md-3 conduce-dato">
+                    <small>Condición de venta</small>
+                    <strong>@condicion</strong>
+                </div>
+
+                <div class="col-md-3 conduce-dato">
+                    <small>Método de pago</small>
+                    <strong>@Model.MetodoPago</strong>
+                </div>
+            </div>
+
+            @if (Model.CondicionVenta == "Credito")
+            {
+                <div class="row">
+                    <div class="col-md-6 conduce-dato">
+                        <small>Plazo de crédito</small>
+                        <strong>
+                            @(Model.PlazoCreditoDias.HasValue
+                                ? $"{Model.PlazoCreditoDias.Value} días"
+                                : "No especificado")
+                        </strong>
+                    </div>
+
+                    <div class="col-md-6 conduce-dato">
+                        <small>Fecha de vencimiento</small>
+                        <strong>
+                            @(Model.FechaVencimiento.HasValue
+                                ? Model.FechaVencimiento.Value.ToString("dd/MM/yyyy")
+                                : "No especificada")
+                        </strong>
+                    </div>
+                </div>
+            }
+
+            @if (Model.CondicionVenta == "Consignacion")
+            {
+                <div class="row">
+                    <div class="col-md-6 conduce-dato">
+                        <small>Fecha de vencimiento</small>
+                        <strong>
+                            @(Model.FechaVencimiento.HasValue
+                                ? Model.FechaVencimiento.Value.ToString("dd/MM/yyyy")
+                                : "No especificada")
+                        </strong>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- PRODUCTOS -->
+        <div class="conduce-seccion">
+            <div class="conduce-seccion-titulo">
+                Productos entregados
+            </div>
+
+            <div class="table-responsive">
+                <table class="conduce-tabla">
+                    <thead>
+                        <tr>
+                            <th style="width:45px;">No.</th>
+                            <th>Descripción</th>
+                            <th class="text-center">Cantidad</th>
+                            <th class="text-end">Precio unitario</th>
+                            <th class="text-end">Importe</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model.Detalles != null && Model.Detalles.Any())
+                        {
+                            var numero = 1;
+
+                            foreach (var detalle in Model.Detalles)
+                            {
+                                <tr>
+                                    <td>@numero</td>
+
+                                    <td>
+                                        @(detalle.Producto?.Nombre ?? "Producto no disponible")
+                                    </td>
+
+                                    <td class="text-center">
+                                        @detalle.Cantidad
+                                    </td>
+
+                                    <td class="text-end">
+                                        @detalle.PrecioUnitario.ToString("C2", cultura)
+                                    </td>
+
+                                    <td class="text-end fw-semibold">
+                                        @detalle.Subtotal.ToString("C2", cultura)
+                                    </td>
+                                </tr>
+
+                                numero++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">
+                                    No hay productos registrados en este conduce.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TOTALES -->
+        <div class="conduce-totales">
+
+            <div class="conduce-total-linea">
+                <span>Subtotal</span>
+                <strong>@Model.Subtotal.ToString("C2", cultura)</strong>
+            </div>
+
+            <div class="conduce-total-linea">
+                <span>
+                    @(Model.AplicaItbis
+                        ? $"ITBIS ({Model.PorcentajeItbis:0.##}%)"
+                        : "ITBIS (No aplicado)")
+                </span>
+
+                <strong>@Model.MontoItbis.ToString("C2", cultura)</strong>
+            </div>
+
+            <div class="conduce-total-linea conduce-total-final">
+                <span>TOTAL</span>
+                <span>@Model.Total.ToString("C2", cultura)</span>
+            </div>
+
+        </div>
+
+        <!-- OBSERVACIONES -->
+        @if (!string.IsNullOrWhiteSpace(Model.Observacion))
+        {
+            <div class="conduce-seccion">
+                <div class="conduce-seccion-titulo">
+                    Observaciones
+                </div>
+
+                <div class="conduce-observacion">
+                    @Model.Observacion
+                </div>
+            </div>
+        }
+
+        <!-- FIRMAS -->
+        <div class="conduce-firmas">
+            <div class="conduce-firma-linea">
+                Entregado por
+            </div>
+
+            <div class="conduce-firma-linea">
+                Recibido por
+            </div>
+        </div>
+
+        <!-- PIE -->
+        <div class="conduce-footer">
+            <strong>LA CAPRA</strong><br />
+            Gracias por su preferencia.<br />
+            lacapracigar@gmail.com
+        </div>
+
+    </div>
+</div>

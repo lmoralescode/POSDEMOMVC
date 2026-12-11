@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Eliminar producto";
+    bool tieneOperaciones = ViewBag.TieneOperaciones == true;
 }
 
 <style>
@@ -75,6 +76,19 @@
             color: #fff;
         }
 
+    .btn-dorado {
+        background: #a88736;
+        color: #fff;
+        border: 1px solid #a88736;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+
+        .btn-dorado:hover {
+            background: #896b28;
+            color: #fff;
+        }
+
     .btn-outline-dorado {
         background: #fff;
         color: #987526;
@@ -89,24 +103,49 @@
 </style>
 
 <div class="eliminar-page">
+
     <div class="eliminar-header">
-        <h2><i class="bi bi-trash me-2" style="color:#a88736;"></i>Eliminar producto</h2>
-        <p>Revisa la información antes de confirmar la eliminación.</p>
+        <h2>
+            <i class="bi bi-trash me-2" style="color:#a88736;"></i>
+            @(tieneOperaciones ? "Desactivar producto" : "Eliminar producto")
+        </h2>
+
+        <p>Revisa la información antes de confirmar.</p>
     </div>
 
     <div class="eliminar-card">
+
         <div class="eliminar-card-header">
-            <i class="bi bi-exclamation-circle me-2" style="color:#b83b35;"></i>Confirmación de eliminación
+            <i class="bi bi-exclamation-circle me-2"
+               style="color:@(tieneOperaciones ? "#a88736" : "#b83b35");"></i>
+
+            @(tieneOperaciones ? "Protección del historial" : "Confirmación de eliminación")
         </div>
 
         <div class="p-4">
-            <div class="alert alert-warning">
-                <strong>Atención:</strong> ¿Estás seguro de que deseas eliminar este producto? Esta acción no se puede deshacer.
-            </div>
+
+            @if (tieneOperaciones)
+            {
+                <div class="alert alert-warning">
+                    <strong>Este producto tiene operaciones registradas.</strong>
+                    Para conservar el historial de ventas, compras y movimientos
+                    de inventario, no se eliminará físicamente. Se cambiará su
+                    estado a inactivo.
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-danger">
+                    <strong>Atención:</strong>
+                    Este producto no tiene operaciones registradas.
+                    ¿Estás seguro de que deseas eliminarlo definitivamente?
+                </div>
+            }
 
             <h5 class="mb-3 fw-bold">@Model.Nombre</h5>
 
             <div class="row g-0">
+
                 <div class="col-md-6">
                     <div class="eliminar-item">
                         <div class="eliminar-label">Categoría</div>
@@ -117,51 +156,79 @@
                 <div class="col-md-6">
                     <div class="eliminar-item">
                         <div class="eliminar-label">Código de barras</div>
-                        <div class="eliminar-value">@(string.IsNullOrWhiteSpace(Model.CodigoBarras) ? "No registrado" : Model.CodigoBarras)</div>
+                        <div class="eliminar-value">
+                            @(string.IsNullOrWhiteSpace(Model.CodigoBarras)
+                                ? "No registrado"
+                                : Model.CodigoBarras)
+                        </div>
                     </div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="eliminar-item">
                         <div class="eliminar-label">Precio de compra</div>
-                        <div class="eliminar-value precio-dorado">RD$ @Model.PrecioCompra.ToString("N2")</div>
+                        <div class="eliminar-value precio-dorado">
+                            RD$ @Model.PrecioCompra.ToString("N2")
+                        </div>
                     </div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="eliminar-item">
                         <div class="eliminar-label">Precio de venta</div>
-                        <div class="eliminar-value precio-dorado">RD$ @Model.PrecioVenta.ToString("N2")</div>
+                        <div class="eliminar-value precio-dorado">
+                            RD$ @Model.PrecioVenta.ToString("N2")
+                        </div>
                     </div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="eliminar-item">
                         <div class="eliminar-label">Existencia</div>
-                        <div class="eliminar-value">@Model.Stock unidades</div>
+                        <div class="eliminar-value">
+                            @Model.Stock unidades
+                        </div>
                     </div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="eliminar-item">
                         <div class="eliminar-label">Estado</div>
-                        <div class="eliminar-value">@(Model.Activo ? "Activo" : "Inactivo")</div>
+                        <div class="eliminar-value">
+                            @(Model.Activo ? "Activo" : "Inactivo")
+                        </div>
                     </div>
                 </div>
+
             </div>
         </div>
 
         <div class="d-flex flex-wrap justify-content-end gap-2 p-3 border-top">
+
             <a asp-action="Index" class="btn btn-outline-dorado px-3">
-                <i class="bi bi-x-circle me-1"></i> Cancelar
+                <i class="bi bi-x-circle me-1"></i>
+                Cancelar
             </a>
 
             <form asp-action="Delete" method="post">
                 <input type="hidden" asp-for="Id" />
-                <button type="submit" class="btn btn-peligro px-3">
-                    <i class="bi bi-trash me-1"></i> Confirmar eliminación
-                </button>
+
+                @if (tieneOperaciones)
+                {
+                    <button type="submit" class="btn btn-dorado px-3">
+                        <i class="bi bi-toggle-off me-1"></i>
+                        Desactivar producto
+                    </button>
+                }
+                else
+                {
+                    <button type="submit" class="btn btn-peligro px-3">
+                        <i class="bi bi-trash me-1"></i>
+                        Confirmar eliminación
+                    </button>
+                }
             </form>
+
         </div>
     </div>
 </div>

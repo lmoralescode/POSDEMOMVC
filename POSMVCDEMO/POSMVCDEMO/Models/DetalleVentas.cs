@@ -22,5 +22,8 @@ public class DetalleVentas
 
     public decimal PrecioUnitario { get; set; }
 
+    // COSTO DEL PRODUCTO AL MOMENTO DE LA VENTA
+    public decimal CostoUnitario { get; set; }
+
     public decimal Subtotal { get; set; }
 }
