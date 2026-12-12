@@ -6,7 +6,7 @@ using PuntoVenta.Models;
 
 namespace PuntoVenta.Controllers;
 
-[Authorize]
+[Authorize(Roles = "Administrador")]
 public class CuentasPorPagarController : Controller
 {
     private readonly ApplicationDbContext _context;

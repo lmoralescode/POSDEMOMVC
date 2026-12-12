@@ -1,5 +1,4 @@
-﻿
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using PuntoVenta.Data;
@@ -9,7 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace PuntoVenta.Controllers;
 
-[Authorize]
+[Authorize(Roles = "Administrador")]
 public class ComprasController : Controller
 {
     private readonly ApplicationDbContext _context;

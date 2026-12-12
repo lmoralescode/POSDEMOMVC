@@ -6,7 +6,7 @@ using PuntoVenta.Models.ViewModels;
 
 namespace POSMVCDEMO.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Administrador,Empleado")]
     public class ReportesVendedoresController : Controller
     {
         private readonly ApplicationDbContext _context;

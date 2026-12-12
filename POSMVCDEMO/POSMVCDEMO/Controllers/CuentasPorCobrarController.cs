@@ -180,6 +180,7 @@ public class CuentasPorCobrarController : Controller
 
 
     // FORMULARIO PARA REGISTRAR UN ABONO
+    [Authorize(Roles = "Administrador")]
     [HttpGet]
     public async Task<IActionResult> RegistrarAbono(int id)
     {
@@ -219,6 +220,7 @@ public class CuentasPorCobrarController : Controller
     }
 
     // GUARDAR ABONO
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RegistrarAbono(

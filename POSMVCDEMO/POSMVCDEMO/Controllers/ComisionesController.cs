@@ -6,7 +6,7 @@ using PuntoVenta.Models;
 
 namespace POSMVCDEMO.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Administrador")]
     public class ComisionesController : Controller
     {
         private readonly ApplicationDbContext _context;

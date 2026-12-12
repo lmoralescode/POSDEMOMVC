@@ -795,6 +795,9 @@
                             </ul>
                         </li>
 
+                        @if (User.IsInRole("Administrador"))
+                        {
+
                         <!-- VENDEDORES -->
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle"
@@ -829,6 +832,11 @@
                             </ul>
                         </li>
 
+                        }
+
+                        @if (User.IsInRole("Administrador"))
+                        {
+
                         <!-- REPORTES -->
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle"
@@ -853,6 +861,7 @@
                                 </li>
                             </ul>
                         </li>
+                        }
 
                     </ul>
 

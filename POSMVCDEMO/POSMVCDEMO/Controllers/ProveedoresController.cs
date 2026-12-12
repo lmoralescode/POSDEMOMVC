@@ -1,5 +1,4 @@
-﻿
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PuntoVenta.Data;
 using PuntoVenta.Models;
@@ -7,7 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace PuntoVenta.Controllers;
 
-[Authorize]
+[Authorize(Roles = "Administrador")]
 public class ProveedoresController : Controller
 {
     private readonly ApplicationDbContext _context;
