@@ -5,8 +5,12 @@
 
     var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
     decimal saldoPendiente = ViewBag.SaldoPendiente ?? 0m;
+
     var metodosPago = ViewBag.MetodosPago as string[]
         ?? Array.Empty<string>();
+
+    var saldoInvariant = saldoPendiente.ToString(
+        System.Globalization.CultureInfo.InvariantCulture);
 }
 
 <style>
@@ -112,6 +116,24 @@
             color: #222;
         }
 
+    /* BOTÓN PARA PAGAR EL SALDO COMPLETO */
+    .btn-pagar-completo {
+        display: inline-block;
+        background: #faf7ed;
+        border: 1px solid #d8c696;
+        color: #8a6d2e;
+        border-radius: 8px;
+        padding: 9px 15px;
+        margin-top: 10px;
+        font-weight: 600;
+        transition: .2s ease;
+    }
+
+        .btn-pagar-completo:hover {
+            background: #efe6cf;
+            color: #725821;
+        }
+
     .validation-summary-errors {
         color: #b42318;
         background: #fff1f0;
@@ -147,6 +169,7 @@
 
             <div class="mb-4">
                 <label class="form-label">Vendedor</label>
+
                 <input type="text"
                        class="form-control"
                        value="@Model.Nombre"
@@ -155,6 +178,7 @@
 
             <div class="saldo-card">
                 <span>Saldo pendiente de comisiones</span>
+
                 <strong>
                     @saldoPendiente.ToString("C2", cultura)
                 </strong>
@@ -187,41 +211,65 @@
                     </div>
 
                     <div class="mb-3">
+
                         <label class="form-label">
                             Monto del pago (RD$)
                         </label>
 
                         <input type="number"
+                               id="montoPago"
                                name="monto"
                                class="form-control"
                                min="0.01"
-                               max="@saldoPendiente.ToString(
-                                   System.Globalization.CultureInfo.InvariantCulture)"
+                               max="@saldoInvariant"
                                step="0.01"
                                required
                                placeholder="Ej. 1500.00" />
 
-                        <span class="text-muted small">
-                            No puede superar el saldo pendiente.
+                        <!-- BOTÓN PARA COLOCAR EL SALDO COMPLETO -->
+                        <button type="button"
+                                id="btnPagarCompleto"
+                                class="btn-pagar-completo">
+
+                            <i class="bi bi-check2-circle me-1"></i>
+                            Pagar saldo completo
+
+                        </button>
+
+                        <span class="text-muted small d-block mt-2">
+                            Puedes ingresar un monto parcial o seleccionar
+                            el saldo completo pendiente.
                         </span>
+
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Método de pago</label>
+
+                        <label class="form-label">
+                            Método de pago
+                        </label>
 
                         <select name="metodoPago"
                                 class="form-select"
                                 required>
-                            <option value="">Seleccione un método</option>
+
+                            <option value="">
+                                Seleccione un método
+                            </option>
 
                             @foreach (var metodo in metodosPago)
                             {
-                                <option value="@metodo">@metodo</option>
+                                <option value="@metodo">
+                                    @metodo
+                                </option>
                             }
+
                         </select>
+
                     </div>
 
                     <div class="mb-3">
+
                         <label class="form-label">
                             Observación (opcional)
                         </label>
@@ -231,9 +279,11 @@
                                   rows="3"
                                   maxlength="250"
                                   placeholder="Detalles adicionales del pago..."></textarea>
+
                     </div>
 
                     <div class="acciones">
+
                         <a asp-action="Index"
                            asp-route-vendedorId="@Model.Id"
                            class="btn-volver">
@@ -244,6 +294,7 @@
                             <i class="bi bi-check-circle me-1"></i>
                             Registrar pago
                         </button>
+
                     </div>
 
                 </form>
@@ -252,3 +303,37 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const botonCompleto =
+            document.getElementById("btnPagarCompleto");
+
+        const campoMonto =
+            document.getElementById("montoPago");
+
+        const saldoPendiente = "@saldoInvariant";
+
+        if (botonCompleto && campoMonto) {
+
+            botonCompleto.addEventListener("click", function () {
+
+                campoMonto.value = saldoPendiente;
+
+                campoMonto.dispatchEvent(
+                    new Event("input", { bubbles: true })
+                );
+
+                campoMonto.dispatchEvent(
+                    new Event("change", { bubbles: true })
+                );
+
+                campoMonto.focus();
+
+            });
+
+        }
+
+    });
+</script>
