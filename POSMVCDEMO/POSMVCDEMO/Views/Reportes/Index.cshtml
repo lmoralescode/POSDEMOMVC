@@ -1,11 +1,15 @@
 ﻿@model IEnumerable<PuntoVenta.Models.Ventas>
 
 @using System.Globalization
+@using PuntoVenta.Models.ViewModels
 
 @{
     ViewData["Title"] = "Reportes";
 
     var cultura = CultureInfo.GetCultureInfo("es-DO");
+
+    var gerencial = ViewBag.ReporteGerencial as ReporteGerencialViewModel
+        ?? new ReporteGerencialViewModel();
 
     string Moneda(decimal valor) =>
         valor.ToString("C2", cultura);
@@ -226,6 +230,58 @@
     .table-responsive {
         border-radius: 8px;
     }
+
+    
+    /* PANEL GERENCIAL */
+    .panel-gerencial {
+        background: #fff;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 20px;
+    }
+
+    .panel-gerencial-titulo {
+        font-weight: 750;
+        margin-bottom: 18px;
+        color: #242424;
+    }
+
+    .panel-gerencial-subtitulo {
+        font-size: 12px;
+        font-weight: 700;
+        color: #a88736;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 22px 0 12px;
+    }
+
+    .panel-gerencial .indicador-card {
+        min-height: 105px;
+    }
+
+        .panel-gerencial .indicador-card h4 {
+            overflow-wrap: anywhere;
+        }
+
+        .panel-gerencial .indicador-card .detalle {
+            color: #888;
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        .panel-gerencial .indicador-card.alerta {
+            border-left: 4px solid #b42318;
+        }
+
+        .panel-gerencial .indicador-card.destacado {
+            border-left: 4px solid #a88736;
+        }
+
+        .panel-gerencial .indicador-card.exito {
+            border-left: 4px solid #27804b;
+        }
+
 
     @@media(max-width:768px) {
         .reportes-header {
@@ -476,8 +532,9 @@
             </div>
 
             <button type="button" class="btn btn-outline-dark"
-                    data-print-section="ventas">
-                Imprimir
+                    data-print-section="panel-gerencial">
+                <i class="bi bi-printer me-1"></i>
+                Imprimir panel
             </button>
 
         </div>
@@ -579,6 +636,17 @@
         <li class="nav-item">
             <button class="nav-link active"
                     data-bs-toggle="tab"
+                    data-bs-target="#panel-gerencial"
+                    type="button"
+                    role="tab">
+                <i class="bi bi-speedometer2 me-1"></i>
+                Panel gerencial
+            </button>
+        </li>
+
+        <li class="nav-item">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
                     data-bs-target="#ventas"
                     type="button"
                     role="tab">
@@ -647,8 +715,257 @@
     <!-- CONTENIDO DE LAS PESTAÑAS -->
     <div class="tab-content" id="reportesTabsContent">
 
-        <!-- 1. VENTAS GENERALES -->
+        
+        <!-- PANEL GERENCIAL -->
         <div class="tab-pane fade show active"
+             id="panel-gerencial"
+             role="tabpanel">
+
+            <div class="panel-gerencial">
+
+                <div class="reporte-titulo">
+                    <div>
+                        <h5 class="panel-gerencial-titulo">
+                            <i class="bi bi-speedometer2 texto-dorado me-2"></i>
+                            Panel Gerencial
+                        </h5>
+
+                        <p class="text-muted small mb-0">
+                            Resumen general del desempeño comercial y financiero.
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-dorado no-print"
+                            data-print-section="panel-gerencial">
+                        <i class="bi bi-printer me-1"></i>
+                        Imprimir
+                    </button>
+                </div>
+
+                <div class="small text-muted mb-3">
+                    Período:
+                    <strong>
+                        @gerencial.FechaDesde?.ToString("dd/MM/yyyy")
+                        al
+                        @gerencial.FechaHasta?.ToString("dd/MM/yyyy")
+                    </strong>
+                </div>
+
+                <!-- ACTIVIDAD COMERCIAL -->
+                <div class="panel-gerencial-subtitulo">
+                    <i class="bi bi-graph-up me-1"></i>
+                    Actividad comercial
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-6 col-xl-3">
+                        <div class="indicador-card destacado">
+                            <small>Ventas registradas</small>
+                            <h4>@gerencial.CantidadVentas</h4>
+                            <div class="detalle">Ventas completadas</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-3">
+                        <div class="indicador-card destacado">
+                            <small>Total vendido</small>
+                            <h4>@Moneda(gerencial.TotalVendido)</h4>
+                            <div class="detalle">Incluye ITBIS</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-3">
+                        <div class="indicador-card">
+                            <small>Ventas sin ITBIS</small>
+                            <h4>@Moneda(gerencial.TotalSinItbis)</h4>
+                            <div class="detalle">Base de ventas</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-3">
+                        <div class="indicador-card">
+                            <small>ITBIS generado</small>
+                            <h4>@Moneda(gerencial.TotalItbis)</h4>
+                            <div class="detalle">Impuesto de las ventas</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-3">
+                        <div class="indicador-card">
+                            <small>Compras registradas</small>
+                            <h4>@gerencial.CantidadCompras</h4>
+                            <div class="detalle">Compras completadas</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-3">
+                        <div class="indicador-card">
+                            <small>Total comprado</small>
+                            <h4>@Moneda(gerencial.TotalComprado)</h4>
+                            <div class="detalle">Importe de compras</div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- FINANZAS -->
+                <div class="panel-gerencial-subtitulo">
+                    <i class="bi bi-wallet2 me-1"></i>
+                    Situación financiera
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-6 col-xl-3">
+                        <div class="indicador-card exito">
+                            <small>Total cobrado</small>
+                            <h4>@Moneda(gerencial.TotalCobrado)</h4>
+                            <div class="detalle">Dinero recibido en el período</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-3">
+                        <div class="indicador-card">
+                            <small>Cuentas por cobrar</small>
+                            <h4>@Moneda(gerencial.TotalCuentasPorCobrar)</h4>
+                            <div class="detalle">Saldo pendiente de clientes</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-3">
+                        <div class="indicador-card">
+                            <small>Cuentas por pagar</small>
+                            <h4>@Moneda(gerencial.TotalCuentasPorPagar)</h4>
+                            <div class="detalle">Saldo pendiente a proveedores</div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RENTABILIDAD -->
+                <div class="panel-gerencial-subtitulo">
+                    <i class="bi bi-currency-dollar me-1"></i>
+                    Rentabilidad del período
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-6 col-xl-4">
+                        <div class="indicador-card">
+                            <small>Costo de mercancía vendida</small>
+                            <h4>@Moneda(gerencial.CostoMercanciaVendida)</h4>
+                            <div class="detalle">Costo histórico registrado</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="indicador-card exito">
+                            <small>Ganancia bruta</small>
+                            <h4>@Moneda(gerencial.GananciaBruta)</h4>
+                            <div class="detalle">Ingresos menos costo</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="indicador-card destacado">
+                            <small>Margen de ganancia</small>
+                            <h4>@gerencial.MargenGanancia.ToString("N2")%</h4>
+                            <div class="detalle">Sobre ingresos con costo registrado</div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- INVENTARIO -->
+                <div class="panel-gerencial-subtitulo">
+                    <i class="bi bi-box-seam me-1"></i>
+                    Estado actual del inventario
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-6 col-xl-3">
+                        <div class="indicador-card">
+                            <small>Productos activos</small>
+                            <h4>@gerencial.TotalProductos</h4>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-3">
+                        <div class="indicador-card">
+                            <small>Unidades disponibles</small>
+                            <h4>@gerencial.TotalUnidadesInventario</h4>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-3">
+                        <div class="indicador-card destacado">
+                            <small>Valor del inventario</small>
+                            <h4>@Moneda(gerencial.ValorInventario)</h4>
+                            <div class="detalle">Valorado al costo de compra</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-3">
+                        <div class="indicador-card alerta">
+                            <small>Productos con stock bajo</small>
+                            <h4>@gerencial.ProductosStockBajo</h4>
+                            <div class="detalle">Requieren atención</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-3">
+                        <div class="indicador-card alerta">
+                            <small>Productos agotados</small>
+                            <h4>@gerencial.ProductosAgotados</h4>
+                            <div class="detalle">Sin existencias</div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RELACIONES COMERCIALES -->
+                <div class="panel-gerencial-subtitulo">
+                    <i class="bi bi-people me-1"></i>
+                    Relaciones comerciales
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-6 col-xl-3">
+                        <div class="indicador-card">
+                            <small>Clientes activos</small>
+                            <h4>@gerencial.TotalClientesActivos</h4>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-3">
+                        <div class="indicador-card">
+                            <small>Proveedores activos</small>
+                            <h4>@gerencial.TotalProveedoresActivos</h4>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="alert alert-light border mt-4 mb-0">
+                    <i class="bi bi-info-circle texto-dorado me-2"></i>
+                    <span class="small">
+                        Las ventas y compras corresponden al período seleccionado.
+                        Los cobros se calculan según los pagos recibidos durante ese período.
+                        Las cuentas pendientes y el inventario muestran la situación actual.
+                        La ganancia bruta no incluye gastos operativos ni representa
+                        la utilidad neta.
+                    </span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 1. VENTAS GENERALES -->
+        <div class="tab-pane fade"
              id="ventas"
              role="tabpanel">
 
@@ -662,7 +979,7 @@
 
                     <button type="button"
                             class="btn btn-sm btn-outline-dorado no-print"
-                            onclick="imprimirSeccion('ventas')">
+                            data-print-section="ventas">
                         <i class="bi bi-printer me-1"></i>
                         Imprimir
                     </button>
@@ -826,7 +1143,7 @@
 
                     <button type="button"
                             class="btn btn-sm btn-outline-dorado no-print"
-                            onclick="imprimirSeccion('clientes')">
+                            data-print-section="clientes">
                         <i class="bi bi-printer me-1"></i>
                         Imprimir
                     </button>
@@ -880,7 +1197,7 @@
 
                     <button type="button"
                             class="btn btn-sm btn-outline-dorado no-print"
-                            onclick="imprimirSeccion('productos')">
+                            data-print-section="productos">
                         <i class="bi bi-printer me-1"></i>
                         Imprimir
                     </button>
@@ -930,7 +1247,7 @@
 
                     <button type="button"
                             class="btn btn-sm btn-outline-dorado no-print"
-                            onclick="imprimirSeccion('rentabilidad')">
+                            data-print-section="rentabilidad">
                         <i class="bi bi-printer me-1"></i>
                         Imprimir
                     </button>
@@ -1013,7 +1330,7 @@
 
                     <button type="button"
                             class="btn btn-sm btn-outline-dorado no-print"
-                            onclick="imprimirSeccion('movimientos')">
+                            data-print-section="movimientos">
                         <i class="bi bi-printer me-1"></i>
                         Imprimir
                     </button>
@@ -1133,7 +1450,7 @@
 
                     <button type="button"
                             class="btn btn-sm btn-outline-dorado no-print"
-                            onclick="imprimirSeccion('cuentas')">
+                            data-print-section="cuentas">
                         <i class="bi bi-printer me-1"></i>
                         Imprimir
                     </button>

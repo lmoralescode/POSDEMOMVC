@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PuntoVenta.Data;
 using PuntoVenta.Models;
+using PuntoVenta.Models.ViewModels;
 
 namespace PuntoVenta.Controllers;
 
@@ -160,7 +161,7 @@ public class ReportesController : Controller
             detalles.Count - detallesConCosto.Count;
 
         // ==========================================
-        // 5. COBROS Y PAGOS
+        // 5. COBROS Y PAGOS DEL PERÍODO
         // ==========================================
 
         var cobros = await _context.AbonosVenta
@@ -181,15 +182,17 @@ public class ReportesController : Controller
             .OrderByDescending(a => a.FechaPago)
             .ToListAsync();
 
+        decimal totalCobrado = cobros.Sum(a => a.Monto);
+        decimal totalPagado = pagos.Sum(a => a.Monto);
+
         ViewBag.Cobros = cobros;
         ViewBag.Pagos = pagos;
 
-        ViewBag.TotalCobrado = cobros.Sum(a => a.Monto);
-        ViewBag.TotalPagado = pagos.Sum(a => a.Monto);
+        ViewBag.TotalCobrado = totalCobrado;
+        ViewBag.TotalPagado = totalPagado;
 
         ViewBag.BalanceMovimientos =
-            cobros.Sum(a => a.Monto) -
-            pagos.Sum(a => a.Monto);
+            totalCobrado - totalPagado;
 
         // ==========================================
         // 6. CUENTAS PENDIENTES POR COBRAR
@@ -226,18 +229,20 @@ public class ReportesController : Controller
 
         ViewBag.CuentasPorCobrar = cuentasPorCobrar;
 
-        ViewBag.TotalPorCobrar =
+        decimal totalPorCobrar =
             cuentasPorCobrar.Sum(c => c.Saldo);
 
-        ViewBag.CuentasVencidas = cuentasPorCobrar
+        ViewBag.TotalPorCobrar = totalPorCobrar;
+
+        var cuentasVencidas = cuentasPorCobrar
             .Where(c =>
                 c.FechaVencimiento.HasValue &&
                 c.FechaVencimiento.Value.Date < DateTime.Today)
             .ToList();
 
+        ViewBag.CuentasVencidas = cuentasVencidas;
         ViewBag.TotalVencido =
-            ((IEnumerable<dynamic>)ViewBag.CuentasVencidas)
-            .Sum(c => (decimal)c.Saldo);
+            cuentasVencidas.Sum(c => c.Saldo);
 
         // ==========================================
         // 7. CUENTAS PENDIENTES POR PAGAR
@@ -251,22 +256,122 @@ public class ReportesController : Controller
 
         ViewBag.CuentasPorPagar = cuentasPorPagar;
 
-        ViewBag.TotalPorPagar =
+        decimal totalPorPagar =
             cuentasPorPagar.Sum(c => c.SaldoPendiente);
 
-        ViewBag.PagosVencidos = cuentasPorPagar
+        ViewBag.TotalPorPagar = totalPorPagar;
+
+        var pagosVencidos = cuentasPorPagar
             .Where(c =>
                 c.FechaVencimiento.Date < DateTime.Today)
             .ToList();
 
+        ViewBag.PagosVencidos = pagosVencidos;
+
         ViewBag.TotalPagosVencidos =
-            cuentasPorPagar
-                .Where(c =>
-                    c.FechaVencimiento.Date < DateTime.Today)
-                .Sum(c => c.SaldoPendiente);
+            pagosVencidos.Sum(c => c.SaldoPendiente);
 
         // ==========================================
-        // FILTROS DE FECHAS
+        // 8. COMPRAS DEL PERÍODO
+        // ==========================================
+
+        var compras = await _context.Compras
+            .Where(c =>
+                c.Estado == "Completada" &&
+                c.FechaCompra >= fechaDesde &&
+                c.FechaCompra < fechaLimite)
+            .ToListAsync();
+
+        decimal totalComprado =
+            compras.Sum(c => c.Total);
+
+        // ==========================================
+        // 9. INVENTARIO ACTUAL
+        // ==========================================
+
+        var productosActivos = await _context.Productos
+            .Where(p => p.Activo)
+            .ToListAsync();
+
+        int totalProductos = productosActivos.Count;
+
+        int totalUnidadesInventario =
+            productosActivos.Sum(p => p.Stock);
+
+        decimal valorInventario =
+            productosActivos.Sum(p =>
+                p.PrecioCompra * p.Stock);
+
+        int productosStockBajo =
+            productosActivos.Count(p =>
+                p.Stock > 0 &&
+                p.Stock <= p.StockMinimo);
+
+        int productosAgotados =
+            productosActivos.Count(p => p.Stock <= 0);
+
+        // ==========================================
+        // 10. CLIENTES Y PROVEEDORES ACTIVOS
+        // ==========================================
+
+        int totalClientesActivos =
+            await _context.Clientes.CountAsync(c => c.Activo);
+
+        int totalProveedoresActivos =
+            await _context.Proveedores.CountAsync(p => p.Activo);
+
+        // ==========================================
+        // 11. CONSTRUIR PANEL GERENCIAL
+        // ==========================================
+
+        var reporteGerencial = new ReporteGerencialViewModel
+        {
+            FechaDesde = fechaDesde,
+            FechaHasta = hasta.Value.Date,
+
+            // Ventas
+            CantidadVentas = ventas.Count,
+            TotalVendido = ventas.Sum(v => v.Total),
+            TotalSinItbis = ventas.Sum(v => v.Subtotal),
+            TotalItbis = ventas.Sum(v => v.MontoItbis),
+
+            // Cobros
+            TotalCobrado = totalCobrado,
+
+            // Compras
+            CantidadCompras = compras.Count,
+            TotalComprado = totalComprado,
+
+            // Rentabilidad
+            CostoMercanciaVendida = costoProductosVendidos,
+            GananciaBruta = gananciaBruta,
+
+            MargenGanancia = ingresosConCostoRegistrado > 0
+                ? (gananciaBruta / ingresosConCostoRegistrado) * 100m
+                : 0m,
+
+            // Cuentas
+            TotalCuentasPorCobrar = totalPorCobrar,
+            TotalCuentasPorPagar = totalPorPagar,
+
+            // Inventario
+            TotalProductos = totalProductos,
+            TotalUnidadesInventario = totalUnidadesInventario,
+            ValorInventario = valorInventario,
+            ProductosStockBajo = productosStockBajo,
+            ProductosAgotados = productosAgotados,
+
+            // Clientes y proveedores
+            TotalClientesActivos = totalClientesActivos,
+            TotalProveedoresActivos = totalProveedoresActivos
+        };
+
+        // Se conserva la vista actual y su modelo.
+        // El panel gerencial estará disponible mediante ViewBag.
+        ViewBag.ReporteGerencial = reporteGerencial;
+
+        // ==========================================
+        // 12. FILTROS DE FECHAS
         // ==========================================
 
         ViewBag.Desde = fechaDesde.ToString("yyyy-MM-dd");
