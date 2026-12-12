@@ -15,6 +15,8 @@
         min-height: 100vh;
         padding: 25px;
         color: #242424;
+        max-width: 1550px;
+        margin: auto;
     }
 
     .pagos-header {
@@ -23,7 +25,7 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 15px;
-        margin-bottom: 25px;
+        margin-bottom: 22px;
     }
 
         .pagos-header h2 {
@@ -33,15 +35,33 @@
 
         .pagos-header p {
             color: #777;
-            margin: 5px 0 0;
+            margin: 6px 0 0;
+        }
+
+    .btn-oro {
+        background: #a88736;
+        border: 1px solid #a88736;
+        color: white;
+        font-weight: 600;
+        padding: 10px 17px;
+        border-radius: 8px;
+    }
+
+        .btn-oro:hover {
+            background: #92732b;
+            border-color: #92732b;
+            color: white;
         }
 
     .pagos-card {
         background: white;
         border: 1px solid #e8e5dc;
+        border-left: 4px solid #278451;
         border-radius: 12px;
         padding: 22px;
         margin-bottom: 25px;
+        height: 100%;
+        box-shadow: 0 2px 8px rgba(0,0,0,.025);
     }
 
         .pagos-card .card-label {
@@ -51,9 +71,10 @@
         }
 
         .pagos-card .card-value {
-            font-size: 26px;
+            font-size: 27px;
             font-weight: 700;
-            color: #a88736;
+            color: #237447;
+            overflow-wrap: anywhere;
         }
 
     .pagos-filtros {
@@ -72,19 +93,23 @@
 
         .pagos-filtros .form-select {
             border-color: #ddd8ca;
-            min-height: 42px;
+            min-height: 44px;
         }
 
-    .btn-oro {
-        background: #a88736;
-        border: 1px solid #a88736;
-        color: white;
-        font-weight: 600;
+    .pagos-seccion {
+        margin-bottom: 14px;
     }
 
-        .btn-oro:hover {
-            background: #92732b;
-            color: white;
+        .pagos-seccion h5 {
+            font-size: 17px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .pagos-seccion p {
+            color: #777;
+            font-size: 13px;
+            margin: 5px 0 0;
         }
 
     .pagos-tabla {
@@ -118,46 +143,161 @@
     .recibo {
         color: #a88736;
         font-weight: 700;
+        white-space: nowrap;
     }
+
+    .vendedor-pago {
+        font-weight: 700;
+        color: #242424;
+    }
+
+    .monto-pago {
+        color: #237447;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .metodo-pago {
+        display: inline-block;
+        background: #f4f1e9;
+        color: #51472f;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .btn-detalle {
+        border: 1px solid #ddd3bb;
+        color: #92732b;
+        background: white;
+        border-radius: 7px;
+        padding: 6px 10px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+        .btn-detalle:hover {
+            background: #f7f2e5;
+            color: #806321;
+        }
 
     .detalle-pago {
         background: #faf9f6;
         border: 1px solid #eee9dd;
-        border-radius: 8px;
-        padding: 12px;
-        margin-top: 8px;
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 10px;
+        min-width: 320px;
     }
 
-        .detalle-pago table {
-            background: white;
-            margin-top: 8px;
-        }
+    .detalle-pago-titulo {
+        font-weight: 700;
+        color: #51472f;
+        margin-bottom: 5px;
+    }
 
-        .detalle-pago th,
-        .detalle-pago td {
-            padding: 8px;
-            font-size: 12px;
+    .detalle-pago-descripcion {
+        font-size: 12px;
+        color: #777;
+        margin-bottom: 12px;
+    }
+
+    .detalle-pago table {
+        background: white;
+        margin: 0;
+    }
+
+    .detalle-pago th,
+    .detalle-pago td {
+        padding: 9px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .detalle-pago thead {
+        background: #f4f1e9;
+    }
+
+    .detalle-total {
+        text-align: right;
+        font-weight: 700;
+        color: #237447;
+        padding-top: 12px;
+    }
+
+    .btn-recibo {
+        background: white;
+        border: 1px solid #a88736;
+        color: #92732b;
+        border-radius: 7px;
+        font-weight: 600;
+        padding: 7px 11px;
+        white-space: nowrap;
+    }
+
+        .btn-recibo:hover {
+            background: #a88736;
+            color: white;
         }
 
     .sin-registros {
-        padding: 45px 20px;
+        padding: 50px 20px;
         text-align: center;
         color: #777;
     }
 
+        .sin-registros i {
+            color: #a88736;
+        }
+
     @@media (max-width: 768px) {
         .pagos-page {
             padding: 15px;
+        }
+
+        .pagos-header {
+            align-items: stretch;
+        }
+
+            .pagos-header > a {
+                text-align: center;
+            }
+
+        .pagos-card {
+            padding: 18px;
+        }
+
+            .pagos-card .card-value {
+                font-size: 23px;
+            }
+
+        .pagos-filtros {
+            padding: 15px;
+        }
+
+        .pagos-tabla th,
+        .pagos-tabla td {
+            padding: 11px;
         }
     }
 </style>
 
 <div class="pagos-page">
 
+    <!-- ENCABEZADO -->
     <div class="pagos-header">
+
         <div>
-            <h2>Historial de pagos de comisiones</h2>
-            <p>Consulta los recibos y la distribución de los pagos.</p>
+            <h2>
+                <i class="bi bi-receipt me-2" style="color:#a88736;"></i>
+                Historial de pagos de comisiones
+            </h2>
+
+            <p>
+                Consulta los pagos realizados a los vendedores y sus respectivos comprobantes.
+            </p>
         </div>
 
         <a asp-action="Index"
@@ -165,18 +305,27 @@
             <i class="bi bi-arrow-left me-1"></i>
             Volver a comisiones
         </a>
+
     </div>
 
-    <!-- TOTAL PAGADO -->
-    <div class="row">
+    <!-- RESUMEN -->
+    <div class="row g-3">
+
         <div class="col-md-4">
             <div class="pagos-card">
-                <div class="card-label">Total pagado</div>
+
+                <div class="card-label">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Total de comisiones pagadas
+                </div>
+
                 <div class="card-value">
                     @totalPagado.ToString("C2", cultura)
                 </div>
+
             </div>
         </div>
+
     </div>
 
     <!-- FILTRO -->
@@ -187,9 +336,10 @@
         <div class="row g-3 align-items-end">
 
             <div class="col-md-6">
-                <label>Vendedor</label>
+                <label>Consultar pagos por vendedor</label>
 
                 <select name="vendedorId" class="form-select">
+
                     <option value="">Todos los vendedores</option>
 
                     @foreach (var vendedor in
@@ -208,28 +358,43 @@
                             </option>
                         }
                     }
+
                 </select>
             </div>
 
             <div class="col-md-3">
-                <button type="submit"
-                        class="btn btn-oro w-100">
+                <button type="submit" class="btn btn-oro w-100">
                     <i class="bi bi-search me-1"></i>
-                    Filtrar
+                    Consultar
                 </button>
             </div>
 
             <div class="col-md-3">
                 <a asp-action="Pagos"
                    class="btn btn-outline-secondary w-100">
-                    Limpiar
+                    Limpiar filtros
                 </a>
             </div>
 
         </div>
+
     </form>
 
-    <!-- TABLA DE PAGOS -->
+    <!-- HISTORIAL -->
+    <div class="pagos-seccion">
+
+        <h5>
+            <i class="bi bi-clock-history me-1" style="color:#a88736;"></i>
+            Registro de pagos realizados
+        </h5>
+
+        <p>
+            Cada registro representa un pago efectuado a un vendedor.
+            Puedes consultar su distribución o imprimir el recibo correspondiente.
+        </p>
+
+    </div>
+
     <div class="pagos-tabla">
 
         <div class="table-responsive">
@@ -238,46 +403,52 @@
 
                 <thead>
                     <tr>
-                        <th>Fecha</th>
-                        <th>Recibo</th>
+                        <th>Fecha del pago</th>
+                        <th>Número de recibo</th>
                         <th>Vendedor</th>
-                        <th>Método</th>
-                        <th>Monto</th>
+                        <th>Método de pago</th>
+                        <th>Monto pagado</th>
                         <th>Observación</th>
-                        <th>Distribución</th>
-                        <th>Acciones</th>
+                        <th>Conduces relacionados</th>
+                        <th>Comprobante</th>
                     </tr>
                 </thead>
 
                 <tbody>
 
-                    @if (Model.Any())
+                    @if (Model != null && Model.Any())
                     {
                         foreach (var pago in Model)
                         {
                             <tr>
+
                                 <td>
                                     @pago.FechaPago.ToString("dd/MM/yyyy HH:mm")
                                 </td>
 
                                 <td>
                                     <span class="recibo">
+                                        <i class="bi bi-receipt me-1"></i>
                                         @pago.NumeroRecibo
                                     </span>
                                 </td>
 
                                 <td>
-                                    @(pago.Vendedor?.Nombre ?? "Vendedor")
+                                    <span class="vendedor-pago">
+                                        @(pago.Vendedor?.Nombre ?? "Vendedor")
+                                    </span>
                                 </td>
 
                                 <td>
-                                    @pago.MetodoPago
+                                    <span class="metodo-pago">
+                                        @pago.MetodoPago
+                                    </span>
                                 </td>
 
                                 <td>
-                                    <strong>
+                                    <span class="monto-pago">
                                         @pago.Monto.ToString("C2", cultura)
-                                    </strong>
+                                    </span>
                                 </td>
 
                                 <td>
@@ -286,21 +457,30 @@
                                         : pago.Observacion)
                                 </td>
 
-                                <!-- DISTRIBUCIÓN -->
+                                <!-- DISTRIBUCIÓN DEL PAGO -->
                                 <td>
+
                                     <details>
-                                        <summary style="cursor:pointer;color:#a88736;font-weight:600;">
-                                            Ver detalle
+
+                                        <summary class="btn-detalle">
+                                            <i class="bi bi-list-ul me-1"></i>
+                                            Ver distribución
                                         </summary>
 
                                         <div class="detalle-pago">
 
-                                            <strong>
+                                            <div class="detalle-pago-titulo">
                                                 Distribución del recibo
-                                            </strong>
+                                            </div>
+
+                                            <div class="detalle-pago-descripcion">
+                                                Conduces y comisiones a los que se aplicó este pago.
+                                            </div>
 
                                             <div class="table-responsive">
+
                                                 <table class="table table-sm table-bordered">
+
                                                     <thead>
                                                         <tr>
                                                             <th>Conduce</th>
@@ -310,13 +490,17 @@
                                                     </thead>
 
                                                     <tbody>
+
                                                         @foreach (var detalle in
-                                                            pago.Detalles.OrderBy(d =>
-                                                                d.ComisionVendedor?.FechaGeneracion))
+                                                            (pago.Detalles ?? new List<PuntoVenta.Models.DetallePagoComision>())
+                                                            .OrderBy(d => d.ComisionVendedor?.FechaGeneracion))
                                                         {
                                                             <tr>
+
                                                                 <td>
-                                                                    @(detalle.ComisionVendedor?.Venta?.NumeroVenta ?? "-")
+                                                                    <strong>
+                                                                        @(detalle.ComisionVendedor?.Venta?.NumeroVenta ?? "-")
+                                                                    </strong>
                                                                 </td>
 
                                                                 <td>
@@ -325,31 +509,47 @@
                                                                 </td>
 
                                                                 <td>
-                                                                    <strong>
+                                                                    <strong class="text-success">
                                                                         @detalle.MontoAplicado.ToString("C2", cultura)
                                                                     </strong>
                                                                 </td>
+
                                                             </tr>
                                                         }
+
                                                     </tbody>
+
                                                 </table>
+
+                                            </div>
+
+                                            <div class="detalle-total">
+                                                Total del recibo:
+                                                @pago.Monto.ToString("C2", cultura)
                                             </div>
 
                                         </div>
+
                                     </details>
+
                                 </td>
 
-                                <!-- ACCIÓN: VER E IMPRIMIR RECIBO -->
+                                <!-- RECIBO -->
                                 <td>
+
                                     <a asp-action="Recibo"
                                        asp-route-id="@pago.Id"
-                                       class="btn btn-sm btn-outline-secondary"
+                                       class="btn btn-recibo"
                                        target="_blank"
                                        title="Ver e imprimir recibo">
-                                        <i class="bi bi-printer"></i>
-                                        Recibo
+
+                                        <i class="bi bi-printer me-1"></i>
+                                        Imprimir recibo
+
                                     </a>
+
                                 </td>
+
                             </tr>
                         }
                     }
@@ -357,7 +557,9 @@
                     {
                         <tr>
                             <td colspan="8">
+
                                 <div class="sin-registros">
+
                                     <i class="bi bi-receipt fs-1"></i>
 
                                     <h5 class="mt-3">
@@ -365,10 +567,12 @@
                                     </h5>
 
                                     <p class="mb-0">
-                                        Los recibos aparecerán aquí cuando
-                                        registres pagos de comisiones.
+                                        Los pagos de comisiones aparecerán aquí cuando
+                                        registres una liquidación para un vendedor.
                                     </p>
+
                                 </div>
+
                             </td>
                         </tr>
                     }

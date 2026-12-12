@@ -19,6 +19,8 @@
         min-height: 100vh;
         padding: 25px;
         color: #242424;
+        max-width: 1550px;
+        margin: auto;
     }
 
     .comisiones-header {
@@ -26,8 +28,8 @@
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-        gap: 15px;
-        margin-bottom: 25px;
+        gap: 18px;
+        margin-bottom: 22px;
     }
 
         .comisiones-header h2 {
@@ -37,7 +39,70 @@
 
         .comisiones-header p {
             color: #777;
-            margin: 5px 0 0;
+            margin: 6px 0 0;
+        }
+
+    .comisiones-acciones {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-oro {
+        background: #a88736;
+        border: 1px solid #a88736;
+        color: white;
+        font-weight: 600;
+        padding: 10px 17px;
+        border-radius: 8px;
+    }
+
+        .btn-oro:hover {
+            background: #92732b;
+            border-color: #92732b;
+            color: white;
+        }
+
+    .btn-historial {
+        border: 1px solid #a88736;
+        color: #92732b;
+        background: white;
+        font-weight: 600;
+        padding: 10px 17px;
+        border-radius: 8px;
+    }
+
+        .btn-historial:hover {
+            background: #f7f2e5;
+            color: #806321;
+        }
+
+    .comisiones-ayuda {
+        background: white;
+        border: 1px solid #e8e5dc;
+        border-left: 4px solid #a88736;
+        border-radius: 10px;
+        padding: 15px 18px;
+        margin-bottom: 22px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+        .comisiones-ayuda i {
+            color: #a88736;
+            font-size: 22px;
+        }
+
+        .comisiones-ayuda strong {
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .comisiones-ayuda p {
+            margin: 0;
+            color: #777;
+            font-size: 13px;
         }
 
     .comisiones-card {
@@ -46,6 +111,7 @@
         border-radius: 12px;
         padding: 22px;
         height: 100%;
+        box-shadow: 0 2px 8px rgba(0,0,0,.025);
     }
 
         .comisiones-card .card-label {
@@ -58,6 +124,7 @@
             font-size: 25px;
             font-weight: 700;
             color: #242424;
+            overflow-wrap: anywhere;
         }
 
         .comisiones-card.generado {
@@ -89,20 +156,20 @@
         .comisiones-filtros .form-control,
         .comisiones-filtros .form-select {
             border-color: #ddd8ca;
-            min-height: 42px;
+            min-height: 44px;
         }
 
-    .btn-oro {
-        background: #a88736;
-        border: 1px solid #a88736;
-        color: white;
-        font-weight: 600;
+    .comisiones-seccion-titulo {
+        font-size: 17px;
+        font-weight: 700;
+        margin: 0;
     }
 
-        .btn-oro:hover {
-            background: #92732b;
-            color: white;
-        }
+    .comisiones-seccion-descripcion {
+        color: #777;
+        font-size: 13px;
+        margin: 5px 0 15px;
+    }
 
     .comisiones-tabla {
         background: white;
@@ -138,6 +205,7 @@
         border-radius: 20px;
         font-size: 11px;
         font-weight: 700;
+        white-space: nowrap;
     }
 
     .estado-pendiente {
@@ -161,33 +229,64 @@
         color: #777;
     }
 
+        .sin-registros i {
+            color: #a88736;
+        }
+
     @@media (max-width: 768px) {
         .comisiones-page {
             padding: 15px;
         }
 
-        .comisiones-card .card-value {
-            font-size: 21px;
+        .comisiones-header {
+            align-items: stretch;
+        }
+
+        .comisiones-acciones {
+            width: 100%;
+        }
+
+            .comisiones-acciones a {
+                flex: 1;
+                text-align: center;
+            }
+
+        .comisiones-card {
+            padding: 18px;
+        }
+
+            .comisiones-card .card-value {
+                font-size: 21px;
+            }
+
+        .comisiones-filtros {
+            padding: 15px;
         }
     }
 </style>
 
 <div class="comisiones-page">
 
-
-
+    <!-- ENCABEZADO -->
     <div class="comisiones-header">
+
         <div>
-            <h2>Comisiones de vendedores</h2>
-            <p>Historial y control de comisiones generadas.</p>
+            <h2>
+                <i class="bi bi-wallet2 me-2" style="color:#a88736;"></i>
+                Comisiones de vendedores
+            </h2>
+
+            <p>
+                Control de comisiones generadas, pagos realizados y saldos pendientes.
+            </p>
         </div>
 
-        <div class="d-flex gap-2 flex-wrap">
+        <div class="comisiones-acciones">
 
             <a asp-action="Pagos"
                asp-route-vendedorId="@vendedorSeleccionado"
-               class="btn btn-outline-secondary">
-                <i class="bi bi-receipt me-1"></i>
+               class="btn btn-historial">
+                <i class="bi bi-clock-history me-1"></i>
                 Historial de pagos
             </a>
 
@@ -197,21 +296,47 @@
                    asp-route-vendedorId="@vendedorSeleccionado.Value"
                    class="btn btn-oro">
                     <i class="bi bi-cash-coin me-1"></i>
-                    Registrar pago
+                    Pagar comisión
                 </a>
+            }
+            else
+            {
+                <button type="button"
+                        class="btn btn-oro"
+                        disabled
+                        title="Selecciona un vendedor con comisiones pendientes">
+                    <i class="bi bi-cash-coin me-1"></i>
+                    Pagar comisión
+                </button>
             }
 
         </div>
     </div>
 
+    <!-- ORIENTACIÓN -->
+    <div class="comisiones-ayuda">
+        <i class="bi bi-info-circle"></i>
 
+        <div>
+            <strong>¿Cómo realizar un pago de comisión?</strong>
+            <p>
+                Selecciona un vendedor en los filtros. Si tiene comisiones pendientes,
+                podrás utilizar el botón «Pagar comisión». Desde «Historial de pagos»
+                podrás consultar los pagos registrados.
+            </p>
+        </div>
+    </div>
 
-    <!-- RESUMEN DE COMISIONES -->
+    <!-- RESUMEN -->
     <div class="row g-3">
 
         <div class="col-md-4">
             <div class="comisiones-card generado">
-                <div class="card-label">Total generado</div>
+                <div class="card-label">
+                    <i class="bi bi-graph-up me-1"></i>
+                    Total de comisiones generadas
+                </div>
+
                 <div class="card-value">
                     @totalGenerado.ToString("C2", cultura)
                 </div>
@@ -220,7 +345,11 @@
 
         <div class="col-md-4">
             <div class="comisiones-card pagado">
-                <div class="card-label">Total pagado</div>
+                <div class="card-label">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Total de comisiones pagadas
+                </div>
+
                 <div class="card-value">
                     @totalPagado.ToString("C2", cultura)
                 </div>
@@ -229,7 +358,11 @@
 
         <div class="col-md-4">
             <div class="comisiones-card pendiente">
-                <div class="card-label">Total pendiente</div>
+                <div class="card-label">
+                    <i class="bi bi-hourglass-split me-1"></i>
+                    Saldo de comisiones pendientes
+                </div>
+
                 <div class="card-value">
                     @totalPendiente.ToString("C2", cultura)
                 </div>
@@ -244,7 +377,7 @@
         <div class="row g-3 align-items-end">
 
             <div class="col-md-5">
-                <label>Vendedor</label>
+                <label>Seleccionar vendedor</label>
 
                 <select name="vendedorId" class="form-select">
                     <option value="">Todos los vendedores</option>
@@ -269,12 +402,12 @@
             </div>
 
             <div class="col-md-4">
-                <label>Estado</label>
+                <label>Estado de la comisión</label>
 
                 <select name="estado" class="form-select">
                     <option value="Todos"
                             selected="@(estadoSeleccionado == "Todos")">
-                        Todos
+                        Todos los estados
                     </option>
 
                     <option value="Pendiente"
@@ -291,7 +424,8 @@
 
             <div class="col-md-3 d-flex gap-2">
                 <button type="submit" class="btn btn-oro flex-fill">
-                    <i class="bi bi-search"></i> Filtrar
+                    <i class="bi bi-search me-1"></i>
+                    Filtrar
                 </button>
 
                 <a asp-action="Index"
@@ -303,7 +437,17 @@
         </div>
     </form>
 
-    <!-- HISTORIAL -->
+    <!-- DETALLE DE COMISIONES -->
+    <div class="mb-3">
+        <h5 class="comisiones-seccion-titulo">
+            Detalle de comisiones generadas
+        </h5>
+
+        <p class="comisiones-seccion-descripcion">
+            Consulta los conduces, clientes, cobros y comisiones correspondientes a cada vendedor.
+        </p>
+    </div>
+
     <div class="comisiones-tabla">
 
         <div class="table-responsive">
@@ -319,14 +463,14 @@
                         <th>Cobrado</th>
                         <th>Ganancia</th>
                         <th>% Comisión</th>
-                        <th>Comisión</th>
+                        <th>Comisión generada</th>
                         <th>Estado</th>
                     </tr>
                 </thead>
 
                 <tbody>
 
-                    @if (Model.Any())
+                    @if (Model != null && Model.Any())
                     {
                         foreach (var comision in Model)
                         {
