@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PuntoVenta.Data;
 using PuntoVenta.Models.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 
 namespace PuntoVenta.Controllers;
 
+[Authorize]
 public class VencimientosController : Controller
 {
     private readonly ApplicationDbContext _context;

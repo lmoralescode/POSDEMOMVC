@@ -1,4 +1,4 @@
-﻿
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PuntoVenta.Data;
@@ -7,6 +7,7 @@ using static PuntoVenta.Models.ViewModels.HistorialVentaClienteViewModel;
 
 namespace PuntoVenta.Controllers;
 
+[Authorize]
 public class HistorialClientesController : Controller
 {
     private readonly ApplicationDbContext _context;

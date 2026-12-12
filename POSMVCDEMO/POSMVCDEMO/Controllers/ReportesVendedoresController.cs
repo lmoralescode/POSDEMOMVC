@@ -1,4 +1,4 @@
-﻿
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PuntoVenta.Data;
@@ -6,6 +6,7 @@ using PuntoVenta.Models.ViewModels;
 
 namespace POSMVCDEMO.Controllers
 {
+    [Authorize]
     public class ReportesVendedoresController : Controller
     {
         private readonly ApplicationDbContext _context;

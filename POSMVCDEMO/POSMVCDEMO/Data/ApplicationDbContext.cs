@@ -1,10 +1,11 @@
 ﻿
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using PuntoVenta.Models;
 
 namespace PuntoVenta.Data;
 
-public class ApplicationDbContext : DbContext
+public class ApplicationDbContext : IdentityDbContext<Usuario>
 {
     public ApplicationDbContext(
         DbContextOptions<ApplicationDbContext> options)
@@ -241,7 +242,6 @@ public class ApplicationDbContext : DbContext
             .IsUnique()
             .HasFilter("\"AbonoVentaId\" IS NOT NULL");
 
-
         // RELACIÓN ENTRE PAGOS Y DETALLES DE PAGOS DE COMISIONES
         modelBuilder.Entity<DetallePagoComision>()
             .HasOne(d => d.PagoComision)
@@ -254,7 +254,5 @@ public class ApplicationDbContext : DbContext
             .WithMany()
             .HasForeignKey(d => d.ComisionVendedorId)
             .OnDelete(DeleteBehavior.Restrict);
-
     }
-
 }

@@ -1,0 +1,170 @@
+﻿@model POSMVCDEMO.Controllers.EditarUsuarioViewModel
+
+@{
+    ViewData["Title"] = "Editar usuario";
+}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <a asp-action="Index"
+           class="text-decoration-none small"
+           style="color:#A88736;">
+            <i class="bi bi-arrow-left me-1"></i>
+            Volver a usuarios
+        </a>
+
+        <h2 class="fw-bold mt-2 mb-1" style="color:#242424;">
+            Editar usuario
+        </h2>
+
+        <p class="text-muted mb-0">
+            Modifica los datos y permisos de esta cuenta.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm"
+         style="border-radius:14px; max-width:850px;">
+
+        <div class="card-body p-4 p-md-5">
+
+            <div class="d-flex align-items-center gap-3 mb-4">
+
+                <div class="rounded-3 d-flex align-items-center justify-content-center"
+                     style="width:50px;height:50px;background:#f3eee1;color:#A88736;">
+
+                    <i class="bi bi-person-gear fs-3"></i>
+
+                </div>
+
+                <div>
+                    <h5 class="fw-bold mb-1">
+                        Información del usuario
+                    </h5>
+
+                    <small class="text-muted">
+                        Actualiza la información de la cuenta.
+                    </small>
+                </div>
+
+            </div>
+
+            <form asp-action="Editar" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input asp-for="Id" type="hidden" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger"
+                     role="alert"></div>
+
+                <div class="row g-3">
+
+                    <div class="col-12">
+
+                        <label asp-for="NombreCompleto"
+                               class="form-label fw-semibold">
+                            Nombre completo
+                        </label>
+
+                        <input asp-for="NombreCompleto"
+                               class="form-control"
+                               placeholder="Nombre y apellidos" />
+
+                        <span asp-validation-for="NombreCompleto"
+                              class="text-danger small"></span>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Email"
+                               class="form-label fw-semibold">
+                            Correo electrónico
+                        </label>
+
+                        <input asp-for="Email"
+                               type="email"
+                               class="form-control" />
+
+                        <span asp-validation-for="Email"
+                              class="text-danger small"></span>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label asp-for="UserName"
+                               class="form-label fw-semibold">
+                            Nombre de usuario
+                        </label>
+
+                        <input asp-for="UserName"
+                               class="form-control" />
+
+                        <span asp-validation-for="UserName"
+                              class="text-danger small"></span>
+
+                    </div>
+
+                    <div class="col-12">
+
+                        <label asp-for="Rol"
+                               class="form-label fw-semibold">
+                            Rol del usuario
+                        </label>
+
+                        <select asp-for="Rol" class="form-select">
+
+                            <option value="Empleado">
+                                Empleado
+                            </option>
+
+                            <option value="Administrador">
+                                Administrador
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="Rol"
+                              class="text-danger small"></span>
+
+                        <small class="text-muted">
+                            El Administrador tiene acceso a la gestión
+                            de usuarios y permisos.
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex justify-content-end gap-2 flex-wrap">
+
+                    <a asp-action="Index"
+                       class="btn btn-light border px-4">
+                        Cancelar
+                    </a>
+
+                    <button type="submit"
+                            class="btn text-white px-4"
+                            style="background:#A88736;">
+
+                        <i class="bi bi-check-lg me-1"></i>
+                        Guardar cambios
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

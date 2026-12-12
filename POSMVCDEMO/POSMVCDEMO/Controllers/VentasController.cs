@@ -5,9 +5,11 @@ using Microsoft.EntityFrameworkCore;
 using PuntoVenta.Data;
 using PuntoVenta.Models;
 using PuntoVenta.Models.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 
 namespace PuntoVenta.Controllers;
 
+[Authorize]
 public class VentasController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -18,6 +20,7 @@ public class VentasController : Controller
     }
 
     // HISTORIAL DE VENTAS
+    // ADMINISTRADOR Y EMPLEADO
     public async Task<IActionResult> Index(
         string? buscar,
         DateTime? desde,
@@ -72,6 +75,8 @@ public class VentasController : Controller
     }
 
     // FORMULARIO PARA NUEVA VENTA
+    // ADMINISTRADOR Y EMPLEADO
+    [Authorize(Roles = "Administrador,Empleado")]
     [HttpGet]
     public async Task<IActionResult> Create()
     {
@@ -81,6 +86,8 @@ public class VentasController : Controller
     }
 
     // REGISTRAR VENTA
+    // ADMINISTRADOR Y EMPLEADO
+    [Authorize(Roles = "Administrador,Empleado")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(VentaViewModel model)
@@ -325,7 +332,6 @@ public class VentasController : Controller
                 producto.Stock -= detalle.Cantidad;
             }
 
-
             _context.Ventas.Add(venta);
 
             await _context.SaveChangesAsync();
@@ -384,7 +390,6 @@ public class VentasController : Controller
             // CONFIRMAR LA TRANSACCIÓN
             await transaccion.CommitAsync();
 
-
             TempData["MensajeExito"] =
                 "La venta se registró correctamente.";
 
@@ -409,6 +414,8 @@ public class VentasController : Controller
     }
 
     // EDITAR VENTA - MOSTRAR FORMULARIO
+    // SOLO ADMINISTRADOR
+    [Authorize(Roles = "Administrador")]
     [HttpGet]
     public async Task<IActionResult> Edit(int? id)
     {
@@ -477,6 +484,8 @@ public class VentasController : Controller
     }
 
     // EDITAR VENTA - GUARDAR CAMBIOS
+    // SOLO ADMINISTRADOR
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
@@ -927,6 +936,7 @@ public class VentasController : Controller
     }
 
     // DETALLES DE UNA VENTA
+    // ADMINISTRADOR Y EMPLEADO
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)

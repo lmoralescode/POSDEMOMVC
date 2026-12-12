@@ -4,9 +4,11 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using PuntoVenta.Data;
 using PuntoVenta.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace PuntoVenta.Controllers;
 
+[Authorize]
 public class MovimientosInventarioController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -62,6 +64,8 @@ public class MovimientosInventarioController : Controller
     }
 
     // MOSTRAR FORMULARIO PARA REGISTRAR MOVIMIENTO
+    // SOLO ADMINISTRADOR
+    [Authorize(Roles = "Administrador")]
     [HttpGet]
     public async Task<IActionResult> Create()
     {
@@ -71,6 +75,8 @@ public class MovimientosInventarioController : Controller
     }
 
     // REGISTRAR MOVIMIENTO
+    // SOLO ADMINISTRADOR
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(MovimientoInventario movimiento)

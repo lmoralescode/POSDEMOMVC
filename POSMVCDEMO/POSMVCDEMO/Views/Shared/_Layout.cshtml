@@ -1,4 +1,11 @@
-﻿
+﻿@using Microsoft.AspNetCore.Identity
+@using PuntoVenta.Models
+@inject UserManager<Usuario> UserManager
+
+@{
+    var usuarioActual = await UserManager.GetUserAsync(User);
+}
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -212,6 +219,73 @@
         .navbar-toggler-icon {
             width: 1.35em;
             height: 1.35em;
+        }
+
+        /* USUARIO Y CIERRE DE SESIÓN */
+        .usuario-sesion {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: 15px;
+            padding-left: 15px;
+            border-left: 1px solid var(--borde);
+        }
+
+        .usuario-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.3;
+            min-width: 0;
+        }
+
+            .usuario-info small {
+                color: #999;
+                font-size: 10px;
+                font-weight: 600;
+            }
+
+            .usuario-info strong {
+                color: var(--texto);
+                font-size: 12px;
+                max-width: 145px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+        .btn-cerrar-sesion {
+            border: 1px solid var(--borde);
+            background: white;
+            color: #555;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all .2s ease;
+        }
+
+            .btn-cerrar-sesion:hover {
+                background: var(--oro-claro);
+                color: #92742e;
+                border-color: var(--oro);
+            }
+
+        @@media (max-width: 1199.98px) {
+            .usuario-sesion {
+                margin: 8px 0 5px;
+                padding: 12px 5px 5px;
+                border-left: none;
+                border-top: 1px solid var(--borde);
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .usuario-info strong {
+                max-width: 220px;
+            }
         }
 
         /* CONTENIDO GENERAL */
@@ -781,6 +855,36 @@
                         </li>
 
                     </ul>
+
+                    <!-- USUARIO Y CIERRE DE SESIÓN -->
+                    <div class="usuario-sesion">
+
+                        <div class="usuario-info">
+                            <small>SESIÓN ACTIVA</small>
+
+                            <strong>
+                                @(usuarioActual?.NombreCompleto
+                                    ?? User.Identity?.Name
+                                    ?? "Usuario")
+                            </strong>
+                        </div>
+
+                        <form asp-controller="Usuarios"
+                              asp-action="Logout"
+                              method="post">
+
+                            <button type="submit"
+                                    class="btn-cerrar-sesion">
+
+                                <i class="bi bi-box-arrow-right"></i>
+                                Salir
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
                 </div>
             </div>
         </nav>

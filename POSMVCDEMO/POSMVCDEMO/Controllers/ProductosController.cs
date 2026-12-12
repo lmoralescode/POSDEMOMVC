@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PuntoVenta.Data;
 using PuntoVenta.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace PuntoVenta.Controllers;
 
+[Authorize]
 public class ProductosController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -53,15 +55,16 @@ public class ProductosController : Controller
         return View(producto);
     }
 
-    // REGISTRAR
+    // REGISTRAR: SOLO ADMINISTRADOR
+    [Authorize(Roles = "Administrador")]
     public IActionResult Create()
     {
         return View(new Productos());
     }
 
-
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Create(Productos producto)
     {
         if (await _context.Productos.AnyAsync(p =>
@@ -86,10 +89,8 @@ public class ProductosController : Controller
 
             _context.Productos.Add(producto);
 
-            // Guardar primero para obtener el ID del producto.
             await _context.SaveChangesAsync();
 
-            // Registrar la existencia inicial en el historial.
             if (producto.Stock > 0)
             {
                 var movimiento = new MovimientoInventario
@@ -126,8 +127,8 @@ public class ProductosController : Controller
         }
     }
 
-
-    // EDITAR
+    // EDITAR: SOLO ADMINISTRADOR
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -143,6 +144,7 @@ public class ProductosController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Edit(int id, Productos producto)
     {
         if (id != producto.Id)
@@ -153,8 +155,6 @@ public class ProductosController : Controller
         if (existente == null)
             return NotFound();
 
-        // CONSERVAR EXISTENCIAS Y FECHA DE REGISTRO
-        // NO SE PERMITE MODIFICAR EL STOCK DESDE ESTA PANTALLA.
         producto.Stock = existente.Stock;
         producto.FechaRegistro = existente.FechaRegistro;
 
@@ -190,7 +190,8 @@ public class ProductosController : Controller
         return View(producto);
     }
 
-    // CONFIRMAR ELIMINACIÓN O DESACTIVACIÓN
+    // ELIMINAR O DESACTIVAR: SOLO ADMINISTRADOR
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -210,6 +211,7 @@ public class ProductosController : Controller
 
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var producto = await _context.Productos.FindAsync(id);
@@ -217,13 +219,11 @@ public class ProductosController : Controller
         if (producto == null)
             return NotFound();
 
-        // VERIFICAR SI EL PRODUCTO TIENE HISTORIAL
         var tieneOperaciones =
             await TieneOperacionesAsync(producto.Id);
 
         if (tieneOperaciones)
         {
-            // CONSERVAR EL HISTORIAL Y DESACTIVAR
             producto.Activo = false;
 
             await _context.SaveChangesAsync();
@@ -234,7 +234,6 @@ public class ProductosController : Controller
         }
         else
         {
-            // ELIMINAR SOLAMENTE SI NO TIENE OPERACIONES
             _context.Productos.Remove(producto);
 
             await _context.SaveChangesAsync();

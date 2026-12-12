@@ -1,0 +1,329 @@
+﻿@model POSMVCDEMO.Controllers.LoginViewModel
+
+@{
+    ViewData["Title"] = "Iniciar sesión";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Acceso - LA CAPRA CIGAR</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f7f7f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            color: #242424;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 430px;
+        }
+
+        .login-card {
+            background: #fff;
+            border: 1px solid #e8e5dc;
+            border-radius: 17px;
+            padding: 38px 35px;
+            box-shadow: 0 12px 35px rgba(0,0,0,.06);
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+            .logo-container img {
+                width: 175px;
+                max-width: 100%;
+                height: auto;
+                object-fit: contain;
+            }
+
+        .brand-title {
+            text-align: center;
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .brand-subtitle {
+            text-align: center;
+            color: #888;
+            font-size: 12px;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+        }
+
+        .login-title {
+            font-size: 23px;
+            font-weight: 650;
+            text-align: center;
+            margin-bottom: 7px;
+        }
+
+        .login-description {
+            text-align: center;
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 28px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+            .input-group input {
+                width: 100%;
+                height: 47px;
+                border: 1px solid #dedbd2;
+                border-radius: 8px;
+                padding: 0 43px 0 14px;
+                font-size: 14px;
+                outline: none;
+                transition: .2s;
+            }
+
+                .input-group input:focus {
+                    border-color: #a88736;
+                    box-shadow: 0 0 0 3px rgba(168,135,54,.12);
+                }
+
+        .input-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a88736;
+            font-size: 17px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #a88736;
+            cursor: pointer;
+            font-size: 17px;
+        }
+
+        .remember-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #666;
+            margin: 5px 0 23px;
+        }
+
+            .remember-container input {
+                accent-color: #a88736;
+            }
+
+        .btn-login {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 8px;
+            background: #a88736;
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+            .btn-login:hover {
+                background: #8f7029;
+            }
+
+        .validation-summary-errors {
+            background: #fff1f0;
+            border: 1px solid #f1c7c4;
+            color: #a52a2a;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+            .validation-summary-errors ul {
+                margin: 0;
+                padding-left: 18px;
+            }
+
+        .validation-summary-valid {
+            display: none;
+        }
+
+        .footer-login {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 11px;
+            color: #999;
+        }
+
+        .gold-line {
+            width: 55px;
+            height: 3px;
+            background: #a88736;
+            margin: 0 auto 25px;
+            border-radius: 5px;
+        }
+
+        @@media (max-width: 480px) {
+            body {
+                padding: 15px;
+            }
+
+            .login-card {
+                padding: 30px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="login-card">
+
+            <div class="logo-container">
+                <img src="~/images/logo-lacra-transparente.png"
+                     alt="LA CAPRA CIGAR" />
+            </div>
+
+            <div class="brand-title">LA CAPRA CIGAR</div>
+
+            <div class="brand-subtitle">
+                SISTEMA DE ADMINISTRACIÓN COMERCIAL
+            </div>
+
+            <div class="gold-line"></div>
+
+            <div class="login-title">Bienvenido</div>
+
+            <div class="login-description">
+                Ingresa tus credenciales para continuar
+            </div>
+
+            <form asp-controller="Usuarios"
+                  asp-action="Login"
+                  asp-route-returnUrl="@ViewBag.ReturnUrl"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"></div>
+
+                <label class="form-label">Correo electrónico</label>
+
+                <div class="input-group">
+                    <input asp-for="Email"
+                           type="email"
+                           placeholder="correo@ejemplo.com"
+                           autocomplete="username" />
+
+                    <i class="bi bi-envelope input-icon"></i>
+                </div>
+
+                <label class="form-label">Contraseña</label>
+
+                <div class="input-group">
+                    <input asp-for="Password"
+                           id="password"
+                           type="password"
+                           placeholder="Ingresa tu contraseña"
+                           autocomplete="current-password" />
+
+                    <button type="button"
+                            class="password-toggle"
+                            onclick="mostrarPassword()"
+                            aria-label="Mostrar u ocultar contraseña">
+                        <i class="bi bi-eye" id="iconPassword"></i>
+                    </button>
+                </div>
+
+                <div class="remember-container">
+                    <input asp-for="Recordarme" />
+                    <label asp-for="Recordarme">
+                        Mantener sesión iniciada
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    INICIAR SESIÓN
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="footer-login">
+            © @DateTime.Now.Year LA CAPRA CIGAR
+            <br />
+            Sistema de Punto de Venta
+        </div>
+
+    </div>
+
+    <script>
+
+        function mostrarPassword() {
+            const password = document.getElementById("password");
+            const icono = document.getElementById("iconPassword");
+
+            if (!(password instanceof HTMLInputElement)) {
+                return;
+            }
+
+            if (!(icono instanceof HTMLElement)) {
+                return;
+            }
+
+            if (password.type === "password") {
+                password.type = "text";
+                icono.classList.replace("bi-eye", "bi-eye-slash");
+            } else {
+                password.type = "password";
+                icono.classList.replace("bi-eye-slash", "bi-eye");
+            }
+        }
+
+    </script>
+
+</body>
+</html>

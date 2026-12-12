@@ -1,4 +1,4 @@
-﻿
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PuntoVenta.Data;
@@ -6,6 +6,7 @@ using PuntoVenta.Models;
 
 namespace PuntoVenta.Controllers;
 
+[Authorize]
 public class CuentasPorPagarController : Controller
 {
     private readonly ApplicationDbContext _context;

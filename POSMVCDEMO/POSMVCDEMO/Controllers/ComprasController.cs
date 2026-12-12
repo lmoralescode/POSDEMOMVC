@@ -5,9 +5,11 @@ using Microsoft.EntityFrameworkCore;
 using PuntoVenta.Data;
 using PuntoVenta.Models;
 using PuntoVenta.Models.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 
 namespace PuntoVenta.Controllers;
 
+[Authorize]
 public class ComprasController : Controller
 {
     private readonly ApplicationDbContext _context;
