@@ -13,7 +13,7 @@
     .pagos-page {
         background: #F7F7F5;
         min-height: 100vh;
-        padding: 25px;
+        padding: 30px;
         color: #242424;
         max-width: 1550px;
         margin: auto;
@@ -24,18 +24,20 @@
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-        gap: 15px;
-        margin-bottom: 22px;
+        gap: 20px;
+        margin-bottom: 30px;
     }
 
         .pagos-header h2 {
             font-weight: 700;
             margin: 0;
+            font-size: 25px;
         }
 
         .pagos-header p {
             color: #777;
-            margin: 6px 0 0;
+            margin: 8px 0 0;
+            line-height: 1.5;
         }
 
     .btn-oro {
@@ -43,7 +45,7 @@
         border: 1px solid #a88736;
         color: white;
         font-weight: 600;
-        padding: 10px 17px;
+        padding: 11px 18px;
         border-radius: 8px;
     }
 
@@ -53,55 +55,68 @@
             color: white;
         }
 
+    /* RESUMEN */
+
+    .pagos-resumen {
+        margin-bottom: 28px;
+    }
+
     .pagos-card {
         background: white;
         border: 1px solid #e8e5dc;
         border-left: 4px solid #278451;
         border-radius: 12px;
-        padding: 22px;
-        margin-bottom: 25px;
+        padding: 25px;
+        min-height: 125px;
         height: 100%;
-        box-shadow: 0 2px 8px rgba(0,0,0,.025);
+        box-shadow: 0 3px 12px rgba(0,0,0,.035);
     }
 
         .pagos-card .card-label {
             color: #777;
             font-size: 13px;
-            margin-bottom: 8px;
+            margin-bottom: 12px;
         }
 
         .pagos-card .card-value {
-            font-size: 27px;
+            font-size: 28px;
             font-weight: 700;
             color: #237447;
             overflow-wrap: anywhere;
         }
 
+    /* FILTROS */
+
     .pagos-filtros {
         background: white;
         border: 1px solid #e8e5dc;
         border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 25px;
+        padding: 25px;
+        margin-bottom: 32px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.025);
     }
 
         .pagos-filtros label {
+            display: block;
             font-weight: 600;
             font-size: 13px;
-            margin-bottom: 7px;
+            margin-bottom: 9px;
         }
 
         .pagos-filtros .form-select {
             border-color: #ddd8ca;
-            min-height: 44px;
+            min-height: 45px;
+            border-radius: 7px;
         }
 
+    /* SECCIÓN */
+
     .pagos-seccion {
-        margin-bottom: 14px;
+        margin-bottom: 18px;
     }
 
         .pagos-seccion h5 {
-            font-size: 17px;
+            font-size: 18px;
             font-weight: 700;
             margin: 0;
         }
@@ -109,19 +124,24 @@
         .pagos-seccion p {
             color: #777;
             font-size: 13px;
-            margin: 5px 0 0;
+            margin: 7px 0 0;
+            line-height: 1.5;
         }
+
+    /* TABLA */
 
     .pagos-tabla {
         background: white;
         border: 1px solid #e8e5dc;
         border-radius: 12px;
         overflow: hidden;
+        box-shadow: 0 3px 12px rgba(0,0,0,.025);
     }
 
         .pagos-tabla table {
             margin: 0;
             vertical-align: middle;
+            min-width: 1050px;
         }
 
         .pagos-tabla thead {
@@ -130,14 +150,16 @@
 
         .pagos-tabla th {
             color: #51472f;
-            font-size: 13px;
+            font-size: 12px;
             white-space: nowrap;
-            padding: 15px;
+            padding: 17px 14px;
+            border-bottom: 1px solid #e8e0ce;
         }
 
         .pagos-tabla td {
-            padding: 14px 15px;
-            font-size: 13px;
+            padding: 16px 14px;
+            font-size: 12px;
+            vertical-align: middle;
         }
 
     .recibo {
@@ -161,7 +183,7 @@
         display: inline-block;
         background: #f4f1e9;
         color: #51472f;
-        padding: 5px 10px;
+        padding: 6px 11px;
         border-radius: 20px;
         font-size: 11px;
         font-weight: 700;
@@ -169,13 +191,16 @@
     }
 
     .btn-detalle {
+        display: inline-block;
         border: 1px solid #ddd3bb;
         color: #92732b;
         background: white;
         border-radius: 7px;
-        padding: 6px 10px;
-        font-size: 12px;
+        padding: 8px 11px;
+        font-size: 11px;
         font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
     }
 
         .btn-detalle:hover {
@@ -187,32 +212,34 @@
         background: #faf9f6;
         border: 1px solid #eee9dd;
         border-radius: 10px;
-        padding: 15px;
-        margin-top: 10px;
+        padding: 18px;
+        margin-top: 12px;
         min-width: 320px;
     }
 
     .detalle-pago-titulo {
         font-weight: 700;
         color: #51472f;
-        margin-bottom: 5px;
+        margin-bottom: 6px;
     }
 
     .detalle-pago-descripcion {
         font-size: 12px;
         color: #777;
-        margin-bottom: 12px;
+        margin-bottom: 14px;
+        line-height: 1.5;
     }
 
     .detalle-pago table {
         background: white;
         margin: 0;
+        min-width: 450px;
     }
 
     .detalle-pago th,
     .detalle-pago td {
-        padding: 9px;
-        font-size: 12px;
+        padding: 10px;
+        font-size: 11px;
         white-space: nowrap;
     }
 
@@ -224,7 +251,8 @@
         text-align: right;
         font-weight: 700;
         color: #237447;
-        padding-top: 12px;
+        padding-top: 14px;
+        font-size: 12px;
     }
 
     .btn-recibo {
@@ -233,8 +261,9 @@
         color: #92732b;
         border-radius: 7px;
         font-weight: 600;
-        padding: 7px 11px;
+        padding: 9px 12px;
         white-space: nowrap;
+        font-size: 11px;
     }
 
         .btn-recibo:hover {
@@ -242,8 +271,10 @@
             color: white;
         }
 
+    /* SIN REGISTROS */
+
     .sin-registros {
-        padding: 50px 20px;
+        padding: 55px 20px;
         text-align: center;
         color: #777;
     }
@@ -252,34 +283,217 @@
             color: #a88736;
         }
 
+    /* TARJETAS MÓVILES */
+
+    .pagos-movil {
+        display: none;
+    }
+
+    .pago-movil-card {
+        background: white;
+        border: 1px solid #e8e5dc;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 18px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.035);
+    }
+
+    .pago-movil-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding-bottom: 15px;
+        margin-bottom: 15px;
+        border-bottom: 1px solid #eee9dd;
+    }
+
+    .pago-movil-fecha {
+        color: #777;
+        font-size: 11px;
+        margin-bottom: 6px;
+    }
+
+    .pago-movil-recibo {
+        color: #a88736;
+        font-weight: 700;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .pago-movil-monto {
+        color: #237447;
+        font-size: 17px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .pago-movil-datos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 17px 15px;
+    }
+
+    .pago-movil-dato {
+        min-width: 0;
+    }
+
+        .pago-movil-dato small {
+            display: block;
+            color: #888;
+            font-size: 10px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+        }
+
+        .pago-movil-dato strong {
+            display: block;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+    .pago-movil-acciones {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid #eee9dd;
+    }
+
+        .pago-movil-acciones .btn-recibo {
+            width: 100%;
+            text-align: center;
+        }
+
+        .pago-movil-acciones details {
+            width: 100%;
+        }
+
+        .pago-movil-acciones .btn-detalle {
+            width: 100%;
+            text-align: center;
+        }
+
+        .pago-movil-acciones .detalle-pago {
+            min-width: 0;
+            width: 100%;
+        }
+
+            .pago-movil-acciones .detalle-pago .table-responsive {
+                overflow-x: auto;
+            }
+
+    /* TABLETS */
+
+    @@media (max-width: 992px) {
+        .pagos-page {
+            padding: 22px;
+        }
+
+        .pagos-card {
+            padding: 20px;
+        }
+
+        .pagos-filtros {
+            padding: 20px;
+        }
+    }
+
+    /* CELULARES */
+
     @@media (max-width: 768px) {
         .pagos-page {
-            padding: 15px;
+            padding: 18px 14px;
         }
 
         .pagos-header {
             align-items: stretch;
+            gap: 17px;
+            margin-bottom: 23px;
         }
 
+            .pagos-header h2 {
+                font-size: 21px;
+                line-height: 1.4;
+            }
+
+            .pagos-header p {
+                font-size: 13px;
+                line-height: 1.6;
+            }
+
             .pagos-header > a {
+                width: 100%;
                 text-align: center;
             }
 
+        .pagos-resumen {
+            margin-bottom: 22px;
+        }
+
         .pagos-card {
-            padding: 18px;
+            padding: 21px;
+            min-height: auto;
         }
 
             .pagos-card .card-value {
-                font-size: 23px;
+                font-size: 25px;
             }
 
         .pagos-filtros {
-            padding: 15px;
+            padding: 19px;
+            margin-bottom: 26px;
         }
 
-        .pagos-tabla th,
-        .pagos-tabla td {
-            padding: 11px;
+            .pagos-filtros .row {
+                row-gap: 14px;
+            }
+
+        .pagos-seccion {
+            margin-bottom: 16px;
+        }
+
+            .pagos-seccion h5 {
+                font-size: 16px;
+                line-height: 1.5;
+            }
+
+            .pagos-seccion p {
+                line-height: 1.6;
+            }
+
+        .pagos-tabla {
+            display: none;
+        }
+
+        .pagos-movil {
+            display: block;
+        }
+    }
+
+    @@media (max-width: 400px) {
+        .pagos-page {
+            padding: 14px 10px;
+        }
+
+        .pago-movil-card {
+            padding: 16px;
+            margin-bottom: 15px;
+        }
+
+        .pago-movil-header {
+            flex-direction: column;
+        }
+
+        .pago-movil-datos {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .pagos-card .card-value {
+            font-size: 23px;
         }
     }
 </style>
@@ -287,6 +501,7 @@
 <div class="pagos-page">
 
     <!-- ENCABEZADO -->
+
     <div class="pagos-header">
 
         <div>
@@ -300,8 +515,7 @@
             </p>
         </div>
 
-        <a asp-action="Index"
-           class="btn btn-outline-secondary">
+        <a asp-action="Index" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left me-1"></i>
             Volver a comisiones
         </a>
@@ -309,9 +523,10 @@
     </div>
 
     <!-- RESUMEN -->
-    <div class="row g-3">
 
-        <div class="col-md-4">
+    <div class="row g-4 pagos-resumen">
+
+        <div class="col-12 col-md-6 col-lg-4">
             <div class="pagos-card">
 
                 <div class="card-label">
@@ -329,13 +544,12 @@
     </div>
 
     <!-- FILTRO -->
-    <form asp-action="Pagos"
-          method="get"
-          class="pagos-filtros">
 
-        <div class="row g-3 align-items-end">
+    <form asp-action="Pagos" method="get" class="pagos-filtros">
 
-            <div class="col-md-6">
+        <div class="row g-4 align-items-end">
+
+            <div class="col-12 col-md-6">
                 <label>Consultar pagos por vendedor</label>
 
                 <select name="vendedorId" class="form-select">
@@ -362,16 +576,15 @@
                 </select>
             </div>
 
-            <div class="col-md-3">
+            <div class="col-12 col-md-3">
                 <button type="submit" class="btn btn-oro w-100">
                     <i class="bi bi-search me-1"></i>
                     Consultar
                 </button>
             </div>
 
-            <div class="col-md-3">
-                <a asp-action="Pagos"
-                   class="btn btn-outline-secondary w-100">
+            <div class="col-12 col-md-3">
+                <a asp-action="Pagos" class="btn btn-outline-secondary w-100">
                     Limpiar filtros
                 </a>
             </div>
@@ -381,6 +594,7 @@
     </form>
 
     <!-- HISTORIAL -->
+
     <div class="pagos-seccion">
 
         <h5>
@@ -395,30 +609,32 @@
 
     </div>
 
-    <div class="pagos-tabla">
+    @if (Model != null && Model.Any())
+    {
+        <!-- TABLA PARA COMPUTADORAS Y TABLETS -->
 
-        <div class="table-responsive">
+        <div class="pagos-tabla">
 
-            <table class="table table-hover">
+            <div class="table-responsive">
 
-                <thead>
-                    <tr>
-                        <th>Fecha del pago</th>
-                        <th>Número de recibo</th>
-                        <th>Vendedor</th>
-                        <th>Método de pago</th>
-                        <th>Monto pagado</th>
-                        <th>Observación</th>
-                        <th>Conduces relacionados</th>
-                        <th>Comprobante</th>
-                    </tr>
-                </thead>
+                <table class="table table-hover">
 
-                <tbody>
+                    <thead>
+                        <tr>
+                            <th>Fecha del pago</th>
+                            <th>Número de recibo</th>
+                            <th>Vendedor</th>
+                            <th>Método de pago</th>
+                            <th>Monto pagado</th>
+                            <th>Observación</th>
+                            <th>Conduces relacionados</th>
+                            <th>Comprobante</th>
+                        </tr>
+                    </thead>
 
-                    @if (Model != null && Model.Any())
-                    {
-                        foreach (var pago in Model)
+                    <tbody>
+
+                        @foreach (var pago in Model)
                         {
                             <tr>
 
@@ -457,7 +673,6 @@
                                         : pago.Observacion)
                                 </td>
 
-                                <!-- DISTRIBUCIÓN DEL PAGO -->
                                 <td>
 
                                     <details>
@@ -496,7 +711,6 @@
                                                             .OrderBy(d => d.ComisionVendedor?.FechaGeneracion))
                                                         {
                                                             <tr>
-
                                                                 <td>
                                                                     <strong>
                                                                         @(detalle.ComisionVendedor?.Venta?.NumeroVenta ?? "-")
@@ -513,7 +727,6 @@
                                                                         @detalle.MontoAplicado.ToString("C2", cultura)
                                                                     </strong>
                                                                 </td>
-
                                                             </tr>
                                                         }
 
@@ -534,9 +747,7 @@
 
                                 </td>
 
-                                <!-- RECIBO -->
                                 <td>
-
                                     <a asp-action="Recibo"
                                        asp-route-id="@pago.Id"
                                        class="btn btn-recibo"
@@ -547,42 +758,177 @@
                                         Imprimir recibo
 
                                     </a>
-
                                 </td>
 
                             </tr>
                         }
-                    }
-                    else
-                    {
-                        <tr>
-                            <td colspan="8">
 
-                                <div class="sin-registros">
+                    </tbody>
 
-                                    <i class="bi bi-receipt fs-1"></i>
+                </table>
 
-                                    <h5 class="mt-3">
-                                        No hay pagos registrados
-                                    </h5>
-
-                                    <p class="mb-0">
-                                        Los pagos de comisiones aparecerán aquí cuando
-                                        registres una liquidación para un vendedor.
-                                    </p>
-
-                                </div>
-
-                            </td>
-                        </tr>
-                    }
-
-                </tbody>
-
-            </table>
+            </div>
 
         </div>
 
-    </div>
+        <!-- TARJETAS PARA CELULARES -->
+
+        <div class="pagos-movil">
+
+            @foreach (var pago in Model)
+            {
+                <article class="pago-movil-card">
+
+                    <div class="pago-movil-header">
+
+                        <div>
+                            <div class="pago-movil-fecha">
+                                <i class="bi bi-calendar3 me-1"></i>
+                                @pago.FechaPago.ToString("dd/MM/yyyy HH:mm")
+                            </div>
+
+                            <div class="pago-movil-recibo">
+                                <i class="bi bi-receipt me-1"></i>
+                                @pago.NumeroRecibo
+                            </div>
+                        </div>
+
+                        <div class="pago-movil-monto">
+                            @pago.Monto.ToString("C2", cultura)
+                        </div>
+
+                    </div>
+
+                    <div class="pago-movil-datos">
+
+                        <div class="pago-movil-dato">
+                            <small>Vendedor</small>
+                            <strong>@(pago.Vendedor?.Nombre ?? "Vendedor")</strong>
+                        </div>
+
+                        <div class="pago-movil-dato">
+                            <small>Método de pago</small>
+                            <strong>
+                                <span class="metodo-pago">@pago.MetodoPago</span>
+                            </strong>
+                        </div>
+
+                        <div class="pago-movil-dato">
+                            <small>Observación</small>
+                            <strong>
+                                @(string.IsNullOrWhiteSpace(pago.Observacion)
+                                    ? "-"
+                                    : pago.Observacion)
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <div class="pago-movil-acciones">
+
+                        <details>
+
+                            <summary class="btn-detalle">
+                                <i class="bi bi-list-ul me-1"></i>
+                                Ver distribución de comisiones
+                            </summary>
+
+                            <div class="detalle-pago">
+
+                                <div class="detalle-pago-titulo">
+                                    Distribución del recibo
+                                </div>
+
+                                <div class="detalle-pago-descripcion">
+                                    Conduces y comisiones a los que se aplicó este pago.
+                                </div>
+
+                                <div class="table-responsive">
+
+                                    <table class="table table-sm table-bordered">
+
+                                        <thead>
+                                            <tr>
+                                                <th>Conduce</th>
+                                                <th>Comisión generada</th>
+                                                <th>Importe aplicado</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+
+                                            @foreach (var detalle in
+                                                (pago.Detalles ?? new List<PuntoVenta.Models.DetallePagoComision>())
+                                                .OrderBy(d => d.ComisionVendedor?.FechaGeneracion))
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <strong>
+                                                            @(detalle.ComisionVendedor?.Venta?.NumeroVenta ?? "-")
+                                                        </strong>
+                                                    </td>
+
+                                                    <td>
+                                                        @((detalle.ComisionVendedor?.MontoComision ?? 0m)
+                                                            .ToString("C2", cultura))
+                                                    </td>
+
+                                                    <td>
+                                                        <strong class="text-success">
+                                                            @detalle.MontoAplicado.ToString("C2", cultura)
+                                                        </strong>
+                                                    </td>
+                                                </tr>
+                                            }
+
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
+
+                                <div class="detalle-total">
+                                    Total del recibo:
+                                    @pago.Monto.ToString("C2", cultura)
+                                </div>
+
+                            </div>
+
+                        </details>
+
+                        <a asp-action="Recibo"
+                           asp-route-id="@pago.Id"
+                           class="btn btn-recibo"
+                           target="_blank">
+
+                            <i class="bi bi-printer me-1"></i>
+                            Imprimir recibo
+
+                        </a>
+
+                    </div>
+
+                </article>
+            }
+
+        </div>
+    }
+    else
+    {
+        <div class="pagos-tabla sin-registros">
+
+            <i class="bi bi-receipt fs-1"></i>
+
+            <h5 class="mt-3">
+                No hay pagos registrados
+            </h5>
+
+            <p class="mb-0">
+                Los pagos de comisiones aparecerán aquí cuando
+                registres una liquidación para un vendedor.
+            </p>
+
+        </div>
+    }
 
 </div>

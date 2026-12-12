@@ -16,7 +16,6 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
     <style>
-
         :root {
             --oro: #A88736;
             --oro-claro: #f8f4e9;
@@ -24,50 +23,84 @@
             --borde: #e8e5dc;
         }
 
-        body {
-            background: #F7F7F5;
+        html {
+            font-size: 14px;
+            min-height: 100%;
         }
 
-        /* NAVBAR COMPACTO */
+        body {
+            background: #F7F7F5;
+            color: var(--texto);
+            overflow-x: hidden;
+            /* ORGANIZACIÓN VERTICAL DE TODA LA PÁGINA */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* CABECERA */
+        header {
+            position: relative;
+            z-index: 1030;
+            flex-shrink: 0;
+        }
+
         .navbar {
             background: #fff !important;
             border-bottom: 2px solid var(--oro) !important;
-            padding: 7px 16px;
-            box-shadow: 0 3px 12px rgba(0,0,0,.04);
-            margin-bottom: 12px !important;
+            padding: 5px 16px;
+            box-shadow: 0 3px 10px rgba(0,0,0,.045);
+            margin-bottom: 8px !important;
+            min-height: 58px;
+            position: relative;
+            z-index: 1030;
+            overflow: visible !important;
         }
 
+            .navbar .container-fluid {
+                overflow: visible !important;
+            }
+
+        /* LOGOTIPO Y NOMBRE */
         .navbar-brand {
             color: var(--texto) !important;
             font-weight: 800;
-            letter-spacing: .4px;
-            font-size: 16px;
+            letter-spacing: .3px;
+            font-size: 15px;
             display: flex;
             align-items: center;
-            gap: 7px;
+            gap: 9px;
             white-space: nowrap;
+            padding: 0;
+            margin-right: 12px;
         }
 
-        .brand-icon {
-            color: var(--oro);
-            font-size: 21px;
-        }
+            .navbar-brand img {
+                width: 43px;
+                height: 43px;
+                object-fit: contain;
+                display: block;
+            }
 
+        /* MENÚ PRINCIPAL */
         .navbar-nav {
-            gap: 2px;
+            gap: 3px;
+            align-items: center;
         }
 
             .navbar-nav .nav-link {
                 color: #444 !important;
                 font-weight: 600;
-                font-size: 13px;
-                padding: 8px 10px !important;
-                border-radius: 7px;
+                font-size: 12.5px;
+                padding: 8px 9px !important;
+                border-radius: 8px;
                 transition: all .2s ease;
                 display: flex;
                 align-items: center;
-                gap: 6px;
+                justify-content: center;
+                gap: 7px;
                 white-space: nowrap;
+                min-height: 38px;
             }
 
                 .navbar-nav .nav-link:hover,
@@ -78,34 +111,59 @@
                     color: #92742e !important;
                 }
 
-        .nav-link i {
-            font-size: 14px;
-        }
+                /* ICONOS DEL MENÚ */
+                .navbar-nav .nav-link i {
+                    font-size: 19px;
+                    color: var(--oro);
+                    line-height: 1;
+                    width: 23px;
+                    min-width: 23px;
+                    height: 23px;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                }
 
-        /* DESPLEGABLES */
+            .navbar-nav .dropdown-toggle::after {
+                margin-left: 2px;
+            }
+
+        /* MENÚS DESPLEGABLES */
         .dropdown-menu {
             border: 1px solid var(--borde);
             border-top: 3px solid var(--oro);
-            border-radius: 9px;
-            padding: 7px;
-            min-width: 210px;
-            box-shadow: 0 10px 25px rgba(0,0,0,.10);
+            border-radius: 10px;
+            padding: 8px;
+            min-width: 250px;
+            max-width: min(290px, calc(100vw - 20px));
+            box-shadow: 0 10px 25px rgba(0,0,0,.12);
             margin-top: 5px !important;
+            z-index: 1080;
         }
 
         .dropdown-item {
-            padding: 8px 10px;
-            border-radius: 6px;
+            padding: 10px 11px;
+            border-radius: 7px;
             color: #444;
             font-size: 13px;
             font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: normal;
             transition: all .2s ease;
         }
 
             .dropdown-item i {
                 color: var(--oro);
-                width: 21px;
-                font-size: 14px;
+                width: 27px;
+                min-width: 27px;
+                height: 25px;
+                font-size: 21px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
             }
 
             .dropdown-item:hover,
@@ -120,11 +178,25 @@
 
         .menu-label {
             color: #999;
-            font-size: 9px;
+            font-size: 10px;
             font-weight: 800;
-            letter-spacing: 1px;
-            padding: 6px 10px 3px;
+            letter-spacing: .9px;
+            padding: 7px 11px 5px;
             text-transform: uppercase;
+        }
+
+        /* POSICIÓN DE LOS DESPLEGABLES */
+        .navbar-nav .dropdown {
+            position: relative;
+        }
+
+            .navbar-nav .dropdown:last-child .dropdown-menu {
+                right: 0;
+                left: auto;
+            }
+
+        .navbar-nav .dropdown-menu {
+            transform-origin: top center;
         }
 
         /* BOTÓN MÓVIL */
@@ -137,96 +209,342 @@
                 box-shadow: 0 0 0 3px rgba(168,135,54,.15);
             }
 
-        /* FOOTER */
-        .footer {
-            background: #fff;
-            padding: 14px 0;
-            margin-top: 25px;
-            font-size: 11px;
-            text-align: center;
+        .navbar-toggler-icon {
+            width: 1.35em;
+            height: 1.35em;
         }
 
-        /* PANTALLAS MEDIANAS */
+        /* CONTENIDO GENERAL */
+        .container-fluid {
+            min-width: 0;
+        }
+
+        .contenido-principal {
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+            flex: 1 0 auto;
+            padding: 22px 18px 55px;
+        }
+
+        main {
+            font-size: 13px;
+            padding-bottom: 1.5rem;
+        }
+
+            main h1 {
+                font-size: 1.65rem;
+                font-weight: 700;
+            }
+
+            main h2 {
+                font-size: 1.4rem;
+                font-weight: 700;
+            }
+
+            main h3 {
+                font-size: 1.2rem;
+                font-weight: 700;
+            }
+
+            main h4 {
+                font-size: 1.05rem;
+                font-weight: 650;
+            }
+
+            main p {
+                font-size: 13px;
+            }
+
+            main .btn {
+                font-size: 12.5px;
+                padding: 6px 11px;
+            }
+
+        /* PIE DE PÁGINA */
+        .footer {
+            background: #fff;
+            padding: 22px 12px;
+            margin-top: 35px !important;
+            font-size: 10.5px;
+            text-align: center;
+            border-top: 1px solid var(--borde) !important;
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        /* ESCRITORIO Y PORTÁTILES */
+        @@media (min-width: 1200px) {
+            .navbar {
+                padding: 5px 14px;
+                min-height: 58px;
+            }
+
+            .navbar-brand {
+                font-size: 14.5px;
+                margin-right: 9px;
+            }
+
+                .navbar-brand img {
+                    width: 42px;
+                    height: 42px;
+                }
+
+            .navbar-nav {
+                gap: 2px;
+            }
+
+                .navbar-nav .nav-link {
+                    font-size: 12px;
+                    padding: 7px 8px !important;
+                    gap: 6px;
+                }
+
+                    .navbar-nav .nav-link i {
+                        font-size: 20px;
+                    }
+
+            .contenido-principal {
+                max-width: 1320px;
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+            /* REPORTE: DESPLEGABLE HACIA LA IZQUIERDA */
+            .navbar-nav .dropdown:last-child .dropdown-menu {
+                right: 0;
+                left: auto;
+                margin-right: 0;
+            }
+
+            .dropdown-menu {
+                min-width: 255px;
+                padding: 8px;
+            }
+
+            .dropdown-item {
+                padding: 10px 11px;
+                font-size: 13px;
+            }
+
+                .dropdown-item i {
+                    font-size: 21px;
+                }
+            /* CENTRADO MODERADO DEL MENÚ */
+            .navbar-nav.ms-auto {
+                margin-left: auto !important;
+                margin-right: 35px !important;
+            }
+        }
+
+        /* PORTÁTILES MÁS PEQUEÑOS */
+        @@media (min-width: 1200px) and (max-width: 1399.98px) {
+            .navbar {
+                padding-left: 9px;
+                padding-right: 9px;
+            }
+
+            .navbar-brand {
+                font-size: 13px;
+                gap: 6px;
+                margin-right: 5px;
+            }
+
+                .navbar-brand img {
+                    width: 38px;
+                    height: 38px;
+                }
+
+            .navbar-nav .nav-link {
+                font-size: 11.5px;
+                padding: 7px 6px !important;
+                gap: 4px;
+            }
+
+                .navbar-nav .nav-link i {
+                    font-size: 19px;
+                    width: 21px;
+                    min-width: 21px;
+                }
+
+            .navbar-nav.ms-auto {
+                margin-right: 15px !important;
+            }
+        }
+
+        /* TABLETAS Y PANTALLAS PEQUEÑAS */
         @@media (max-width: 1199.98px) {
             .navbar {
-                padding: 7px 12px;
+                padding: 6px 13px;
+                min-height: 57px;
             }
 
             .navbar-brand {
                 font-size: 15px;
             }
 
-            .navbar-nav .nav-link {
-                padding: 8px 7px !important;
-                font-size: 12px;
-                gap: 5px;
-            }
-        }
-
-        /* TABLETS Y MÓVILES */
-        @@media (max-width: 991.98px) {
-            .navbar {
-                padding: 9px 12px;
-            }
+                .navbar-brand img {
+                    width: 40px;
+                    height: 40px;
+                }
 
             .navbar-collapse {
-                padding-top: 10px;
+                flex-basis: 100%;
+                width: 100%;
+                padding-top: 8px;
+                margin-top: 6px;
+                border-top: 1px solid var(--borde);
+                max-height: calc(100vh - 80px);
+                overflow-y: auto;
+                overscroll-behavior: contain;
             }
 
             .navbar-nav {
+                width: 100%;
+                align-items: stretch;
                 gap: 3px;
+                padding-bottom: 8px;
+                margin-left: 0 !important;
+                margin-right: 0 !important;
             }
 
                 .navbar-nav .nav-link {
-                    padding: 9px 11px !important;
-                    font-size: 14px;
+                    justify-content: flex-start;
+                    font-size: 13px;
+                    padding: 8px 11px !important;
+                    gap: 9px;
+                }
+
+                    .navbar-nav .nav-link i {
+                        font-size: 20px;
+                    }
+
+                .navbar-nav .dropdown:last-child .dropdown-menu {
+                    right: auto;
+                    left: 12px;
                 }
 
             .dropdown-menu {
+                min-width: 0;
+                width: calc(100% - 15px);
+                max-width: 400px;
+                margin: 2px 0 5px 12px !important;
+                padding: 6px;
                 box-shadow: none;
                 border: 1px solid var(--borde);
                 border-top: 2px solid var(--oro);
-                margin: 3px 0 5px 10px !important;
             }
 
             .dropdown-item {
-                padding: 9px 11px;
+                padding: 8px 10px;
+                font-size: 13px;
+            }
+
+                .dropdown-item i {
+                    font-size: 19px;
+                }
+
+            .menu-label {
+                font-size: 9px;
+            }
+
+            .contenido-principal {
+                padding-left: 12px;
+                padding-right: 12px;
             }
         }
 
-        /* MÓVILES PEQUEÑOS */
+        /* MÓVILES */
         @@media (max-width: 575.98px) {
-            .navbar-brand {
-                font-size: 14px;
-                gap: 6px;
-            }
-
-            .brand-icon {
-                font-size: 19px;
+            html {
+                font-size: 13px;
             }
 
             .navbar {
-                padding: 8px 10px;
+                padding: 6px 10px;
+                min-height: 53px;
             }
 
+            .navbar-brand {
+                font-size: 12.5px;
+                gap: 7px;
+                margin-right: 5px;
+            }
+
+                .navbar-brand img {
+                    width: 35px;
+                    height: 35px;
+                }
+
             .navbar-toggler {
-                padding: 4px 7px;
+                padding: 5px 7px;
+            }
+
+            .navbar-toggler-icon {
+                width: 1.2em;
+                height: 1.2em;
+            }
+
+            .navbar-collapse {
+                max-height: calc(100vh - 70px);
+                padding-top: 6px;
+            }
+
+            .navbar-nav .nav-link {
+                font-size: 12.5px;
+                padding: 7px 10px !important;
+            }
+
+                .navbar-nav .nav-link i {
+                    font-size: 19px;
+                }
+
+            .dropdown-menu {
+                width: calc(100% - 10px);
+                margin-left: 10px !important;
+            }
+
+            .dropdown-item {
+                font-size: 12px;
+                padding: 8px 9px;
+            }
+
+                .dropdown-item i {
+                    font-size: 18px;
+                }
+
+            .contenido-principal {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+
+            main h1 {
+                font-size: 1.45rem;
+            }
+
+            main h2 {
+                font-size: 1.25rem;
+            }
+
+            main h3 {
+                font-size: 1.1rem;
             }
 
             .footer {
-                font-size: 10px;
-                padding: 12px 8px;
+                font-size: 9.5px;
+                padding: 14px 7px;
             }
         }
 
-        @@media (min-width: 992px) {
+        /* ANIMACIÓN DE LOS MENÚS */
+        @@media (min-width: 1200px) {
             .dropdown-menu {
-                animation: aparecer .18s ease;
+                animation: aparecer .16s ease;
             }
+
             @@keyframes aparecer {
                 from {
                     opacity: 0;
-                    transform: translateY(6px);
+                    transform: translateY(5px);
                 }
 
                 to {
@@ -235,22 +553,37 @@
                 }
             }
         }
-    </style>
 
+        /* RESPETO A USUARIOS QUE REDUCEN ANIMACIONES */
+        @@media (prefers-reduced-motion: reduce) {
+            .dropdown-menu {
+                animation: none !important;
+            }
+
+            .navbar-nav .nav-link,
+            .dropdown-item {
+                transition: none;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
     <header>
-        <nav class="navbar navbar-expand-sm navbar-light bg-white mb-3">
+        <nav class="navbar navbar-expand-xl navbar-light bg-white mb-2">
             <div class="container-fluid">
 
                 <a class="navbar-brand"
                    asp-area=""
                    asp-controller="Home"
                    asp-action="Index">
-                    <i class="bi bi-gem brand-icon"></i>
-                    PDV - LA CAPRA CIGAR
+
+                    <img src="~/images/logo-lacapra-transparente.png"
+                         asp-append-version="true"
+                         alt="Logo LA CAPRA CIGAR" />
+
+                    <span>PDV - LA CAPRA CIGAR</span>
                 </a>
 
                 <button class="navbar-toggler"
@@ -433,7 +766,7 @@
                                 Reportes
                             </a>
 
-                            <ul class="dropdown-menu">
+                            <ul class="dropdown-menu dropdown-menu-end">
                                 <li class="menu-label">Análisis y resultados</li>
 
                                 <li>
@@ -453,8 +786,8 @@
         </nav>
     </header>
 
-    <div class="container-fluid">
-        <main role="main" class="pb-3">
+    <div class="container-fluid contenido-principal">
+        <main role="main" class="pb-2">
             @RenderBody()
         </main>
     </div>

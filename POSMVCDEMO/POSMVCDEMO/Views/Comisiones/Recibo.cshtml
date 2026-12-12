@@ -1,583 +1,757 @@
 ﻿@model PuntoVenta.Models.PagoComision
 
 @{
-    ViewData["Title"] = "Recibo de pago de comisión";
+    Layout = null;
+    ViewData["Title"] = "Recibo de pago";
 
     var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-DO");
+    var vendedor = Model.Vendedor;
 
-    var detalles = Model.Detalles?
+    var detalles = Model.Detalles
         .OrderBy(d => d.ComisionVendedor?.FechaGeneracion)
-        .ToList()
-        ?? new List<PuntoVenta.Models.DetallePagoComision>();
-
-    decimal totalDistribuido = detalles.Sum(d => d.MontoAplicado);
+        .ToList();
 }
 
-<style>
-    .recibo-page {
-        background: #F7F7F5;
-        min-height: 100vh;
-        padding: 30px 15px;
-        color: #242424;
-    }
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    .recibo-container {
-        max-width: 900px;
-        margin: auto;
-    }
+    <title>Recibo @Model.NumeroRecibo</title>
 
-    .recibo-actions {
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: 20px;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-
-    .btn-oro {
-        background: #a88736;
-        color: white;
-        border: 1px solid #a88736;
-        padding: 10px 20px;
-        border-radius: 7px;
-        font-weight: 600;
-    }
-
-        .btn-oro:hover {
-            background: #92732b;
-            color: white;
+    <style>
+        :root {
+            --oro: #A88736;
+            --oro-suave: #F7F3E9;
+            --texto: #292929;
+            --gris: #777;
+            --borde: #EAE7DF;
+            --fondo: #F7F7F5;
         }
 
-    .recibo-documento {
-        background: white;
-        border: 1px solid #e8e5dc;
-        border-top: 7px solid #a88736;
-        border-radius: 8px;
-        padding: 45px;
-        box-shadow: 0 4px 18px rgba(0,0,0,.06);
-    }
+        * {
+            box-sizing: border-box;
+        }
 
-    .recibo-encabezado {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 20px;
-        border-bottom: 2px solid #e8e5dc;
-        padding-bottom: 25px;
-        margin-bottom: 25px;
-    }
-
-        .recibo-encabezado h2 {
-            font-weight: 800;
-            color: #a88736;
+        body {
             margin: 0;
-            letter-spacing: 2px;
-            font-size: 30px;
+            padding: 25px 15px;
+            background: var(--fondo);
+            color: var(--texto);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 13px;
         }
 
-        .recibo-encabezado p {
-            color: #777;
-            margin: 6px 0 0;
-            font-size: 14px;
-        }
-
-    .recibo-numero {
-        text-align: right;
-    }
-
-        .recibo-numero span {
-            display: block;
-            color: #777;
-            font-size: 11px;
-            margin-bottom: 3px;
-        }
-
-        .recibo-numero strong {
-            font-size: 16px;
-            color: #242424;
-        }
-
-    .seccion-titulo {
-        font-weight: 700;
-        font-size: 13px;
-        color: #a88736;
-        text-transform: uppercase;
-        letter-spacing: .5px;
-        border-bottom: 1px solid #e8e5dc;
-        padding-bottom: 9px;
-        margin-bottom: 16px;
-    }
-
-    .dato {
-        margin-bottom: 16px;
-    }
-
-        .dato span {
-            display: block;
-            color: #777;
-            font-size: 12px;
-            margin-bottom: 4px;
-        }
-
-        .dato strong {
-            font-size: 14px;
-            overflow-wrap: anywhere;
-        }
-
-    .monto-destacado {
-        background: #faf7ed;
-        border: 1px solid #e6d9b5;
-        border-radius: 10px;
-        padding: 22px;
-        text-align: center;
-        margin: 25px 0;
-    }
-
-        .monto-destacado span {
-            display: block;
-            color: #777;
-            font-size: 12px;
-            font-weight: 600;
-            letter-spacing: 1px;
-        }
-
-        .monto-destacado strong {
-            display: block;
-            color: #a88736;
-            font-size: 32px;
-            font-weight: 800;
-            margin-top: 5px;
-        }
-
-    .tabla-recibo {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 15px;
-    }
-
-        .tabla-recibo th {
-            background: #f4f1e9;
-            color: #51472f;
-            padding: 12px 9px;
-            font-size: 11px;
-            text-align: left;
+        .recibo {
+            max-width: 850px;
+            min-height: 1050px;
+            margin: 20px auto;
+            padding: 35px;
+            background: #fff;
             border: 1px solid #e8e5dc;
+            display: flex;
+            flex-direction: column;
+        }
+        /* ENCABEZADO */
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--oro);
         }
 
-        .tabla-recibo td {
-            padding: 11px 9px;
-            border-bottom: 1px solid #eee;
+        .titulo {
+            min-width: 0;
+        }
+
+            .titulo h1 {
+                margin: 0;
+                font-size: 23px;
+                font-weight: 700;
+                letter-spacing: .5px;
+            }
+
+            .titulo p {
+                margin: 7px 0 0;
+                color: var(--gris);
+                font-size: 12px;
+            }
+
+        .logo {
+            display: block;
+            width: 155px;
+            max-width: 35%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .numero-recibo {
+            margin-top: 10px;
+            color: var(--oro);
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* INFORMACIÓN DEL VENDEDOR */
+
+        .informacion {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .dato {
+            min-width: 0;
+        }
+
+            .dato small {
+                display: block;
+                margin-bottom: 5px;
+                color: var(--gris);
+                font-size: 10px;
+                text-transform: uppercase;
+                letter-spacing: .4px;
+            }
+
+            .dato strong {
+                display: block;
+                font-size: 12px;
+                overflow-wrap: anywhere;
+            }
+
+        .separador {
+            margin: 22px 0 15px;
+            border: 0;
+            border-top: 1px solid var(--borde);
+        }
+
+        .subtitulo {
+            margin: 0 0 13px;
+            color: var(--oro);
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+        }
+
+        /* TABLA */
+
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--oro-suave);
+        }
+
+        th {
+            padding: 11px 8px;
+            color: #5C4B27;
+            font-size: 10px;
+            text-align: left;
+            font-weight: bold;
+            border-bottom: 1px solid #E6D9B9;
+        }
+
+        td {
+            padding: 11px 8px;
             font-size: 11px;
+            border-bottom: 1px solid var(--borde);
             vertical-align: middle;
         }
 
-        .tabla-recibo .importe {
+        .derecha {
             text-align: right;
             white-space: nowrap;
         }
 
-        .tabla-recibo .conduce {
-            font-weight: 700;
-            color: #a88736;
+        .condicion {
+            display: inline-block;
+            padding: 5px 8px;
+            border-radius: 20px;
+            font-size: 9px;
+            font-weight: bold;
             white-space: nowrap;
         }
 
-        .tabla-recibo tfoot td {
-            background: #faf9f6;
-            font-weight: 700;
-            border-top: 1px solid #e8e5dc;
+        .contado {
+            color: #286A43;
+            background: #EAF5ED;
         }
 
-    .total-distribuido {
-        text-align: right;
-        margin-top: 18px;
-        font-weight: 700;
-        font-size: 15px;
-    }
-
-        .total-distribuido strong {
-            color: #237447;
+        .credito {
+            color: #315D86;
+            background: #EAF1F8;
         }
 
-    .observacion {
-        background: #fafafa;
-        border: 1px solid #eee;
-        border-radius: 7px;
-        padding: 15px;
-        margin-top: 25px;
-        font-size: 13px;
-    }
-
-    .firmas {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 60px;
-        margin-top: 85px;
-        text-align: center;
-    }
-
-    .firma-linea {
-        border-top: 1px solid #555;
-        padding-top: 9px;
-        font-size: 12px;
-    }
-
-    .recibo-pie {
-        text-align: center;
-        border-top: 1px solid #e8e5dc;
-        margin-top: 40px;
-        padding-top: 15px;
-        color: #777;
-        font-size: 11px;
-    }
-
-    .recibo-nota {
-        color: #777;
-        font-size: 11px;
-        margin-top: 12px;
-    }
-
-    @@media (max-width: 768px) {
-        .recibo-page {
-            padding: 15px 8px;
+        .consignacion {
+            color: #89651F;
+            background: #F8F0DD;
         }
 
-        .recibo-documento {
-            padding: 22px 15px;
+        /* TOTAL */
+
+        .total-contenedor {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
         }
 
-        .recibo-encabezado {
-            flex-direction: column;
+        .total {
+            min-width: 230px;
+            padding: 13px 16px;
+            background: var(--oro-suave);
+            border-left: 3px solid var(--oro);
         }
 
-        .recibo-numero {
-            text-align: left;
+            .total span {
+                display: block;
+                margin-bottom: 5px;
+                color: #766641;
+                font-size: 10px;
+                font-weight: bold;
+                text-transform: uppercase;
+            }
+
+            .total strong {
+                color: var(--texto);
+                font-size: 21px;
+            }
+
+        /* PIE DEL RECIBO */
+
+        .pie-recibo {
+            margin-top: auto;
+            padding-top: 25px;
         }
 
-        .monto-destacado strong {
-            font-size: 25px;
+        .pie-datos {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
         }
 
-        .firmas {
-            gap: 25px;
-            margin-top: 65px;
-        }
-    }
+            .pie-datos div {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+                min-width: 0;
+            }
 
-    @@media print {
-        @@page {
-            size: letter portrait;
-            margin: 12mm;
-        }
+            .pie-datos span {
+                color: var(--gris);
+                font-size: 10px;
+            }
 
-        body {
-            background: white !important;
-            margin: 0 !important;
-        }
+            .pie-datos strong {
+                font-size: 11px;
+                overflow-wrap: anywhere;
+            }
 
-        .recibo-page {
-            background: white !important;
-            padding: 0 !important;
-            min-height: auto !important;
-        }
-
-        .recibo-container {
-            max-width: none !important;
-            width: 100% !important;
+        .pie-observacion {
+            margin-top: 15px;
+            padding: 10px 12px;
+            background: #FAFAF8;
+            border-radius: 5px;
+            font-size: 10px;
+            line-height: 1.5;
         }
 
-        .recibo-actions {
-            display: none !important;
+            .pie-observacion strong {
+                color: var(--oro);
+            }
+
+        .pie-firmas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 65px;
+            margin-top: 45px;
+            text-align: center;
         }
 
-        .recibo-documento {
-            border: none !important;
-            border-top: 5px solid #a88736 !important;
-            border-radius: 0 !important;
-            box-shadow: none !important;
-            padding: 15px 10px !important;
+        .linea-firma {
+            margin-bottom: 8px;
+            border-top: 1px solid #999;
         }
 
-        .recibo-documento,
-        .monto-destacado,
-        .tabla-recibo thead,
-        .tabla-recibo tfoot,
-        .observacion {
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
+        .pie-firmas span {
+            color: var(--gris);
+            font-size: 10px;
         }
 
-        .firmas,
-        .tabla-recibo tr {
-            break-inside: avoid;
+        .pie-marca {
+            margin-top: 25px;
+            padding-top: 12px;
+            border-top: 1px solid var(--borde);
+            color: #999;
+            text-align: center;
+            font-size: 9px;
         }
 
-        .tabla-recibo {
-            page-break-inside: auto;
+        /* BOTONES */
+
+        .acciones {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 auto 18px;
         }
-    }
-</style>
 
-<div class="recibo-page">
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
 
-    <div class="recibo-container">
+        .btn-imprimir {
+            color: #fff;
+            background: var(--oro);
+        }
 
-        <!-- ACCIONES -->
-        <div class="recibo-actions">
+        .btn-cerrar {
+            color: #333;
+            background: #E9E9E9;
+        }
 
-            <a asp-action="Pagos"
-               asp-route-vendedorId="@Model.VendedorId"
-               class="btn btn-outline-secondary">
+        /* RESPONSIVE */
 
-                <i class="bi bi-arrow-left me-1"></i>
-                Volver al historial
+        @@media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
 
-            </a>
+            .recibo {
+                padding: 20px 15px;
+            }
 
-            <button type="button"
-                    onclick="window.print()"
-                    class="btn-oro">
+            .encabezado {
+                align-items: flex-start;
+            }
 
-                <i class="bi bi-printer me-1"></i>
-                Imprimir comprobante
+            .titulo h1 {
+                font-size: 19px;
+            }
 
-            </button>
+            .logo {
+                width: 115px;
+            }
 
-        </div>
+            .informacion {
+                grid-template-columns: 1fr 1fr;
+                gap: 17px 10px;
+            }
 
-        <div class="recibo-documento">
+            .tabla-contenedor {
+                overflow: visible;
+            }
 
-            <!-- ENCABEZADO -->
-            <div class="recibo-encabezado">
+            table,
+            tbody,
+            tr,
+            td {
+                display: block;
+                width: 100%;
+            }
 
-                <div>
-                    <h2>RECIBO DE PAGO</h2>
-                    <p>Comisiones de vendedores</p>
-                    <p class="small">
-                        Comprobante de pago y liquidación de comisiones.
-                    </p>
+            thead {
+                display: none;
+            }
+
+            tbody tr {
+                margin-bottom: 12px;
+                padding: 9px;
+                border: 1px solid var(--borde);
+                border-radius: 6px;
+            }
+
+            td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+                padding: 7px 4px;
+                text-align: right;
+                white-space: normal;
+                border-bottom: 1px solid #F0EEE9;
+            }
+
+                td::before {
+                    content: attr(data-label);
+                    color: var(--gris);
+                    font-size: 10px;
+                    font-weight: bold;
+                    text-align: left;
+                }
+
+                td:last-child {
+                    border-bottom: none;
+                }
+
+            .total {
+                width: 100%;
+            }
+
+            .pie-datos {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .pie-firmas {
+                gap: 25px;
+                margin-top: 35px;
+            }
+        }
+
+        /* IMPRESIÓN */
+
+        @@media print {
+            @@page {
+                size: letter portrait;
+                margin: 12mm;
+            }
+
+            html,
+            body {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                background: #fff;
+                font-size: 10px;
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+
+            .acciones {
+                display: none !important;
+            }
+
+            .recibo {
+                min-height: 250mm;
+                height: 250mm;
+                margin: 0;
+                border: none;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .encabezado {
+                padding-bottom: 12px;
+            }
+
+            .logo {
+                width: 125px;
+                max-width: 30%;
+            }
+
+            .informacion {
+                margin-top: 15px;
+            }
+
+            .separador {
+                margin: 15px 0 10px;
+            }
+
+            .tabla-contenedor {
+                overflow: visible;
+            }
+
+            table {
+                display: table;
+                width: 100%;
+                table-layout: fixed;
+            }
+
+            thead {
+                display: table-header-group;
+            }
+
+            tbody {
+                display: table-row-group;
+            }
+
+            tr {
+                display: table-row;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            th,
+            td {
+                display: table-cell;
+                padding: 7px 5px;
+                font-size: 8px;
+                overflow-wrap: anywhere;
+            }
+
+                td::before {
+                    display: none !important;
+                    content: none !important;
+                }
+
+            .total-contenedor {
+                margin-top: 13px;
+            }
+
+            .total {
+                padding: 10px 13px;
+            }
+
+                .total strong {
+                    font-size: 17px;
+                }
+
+            .pie-recibo {
+                margin-top: auto;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .pie-firmas {
+                margin-top: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="acciones">
+        <button type="button"
+                class="btn btn-imprimir"
+                onclick="window.print()">
+            Imprimir recibo
+        </button>
+
+        <button type="button"
+                class="btn btn-cerrar"
+                onclick="window.close()">
+            Cerrar
+        </button>
+    </div>
+
+    <main class="recibo">
+
+        <!-- ENCABEZADO -->
+
+        <header class="encabezado">
+
+            <div class="titulo">
+                <h1>RECIBO DE PAGO</h1>
+
+                <p>Comprobante de pago de comisiones</p>
+
+                <div class="numero-recibo">
+                    No. @Model.NumeroRecibo
                 </div>
 
-                <div class="recibo-numero">
-
-                    <span>NÚMERO DE RECIBO</span>
-                    <strong>@Model.NumeroRecibo</strong>
-
-                    <span class="mt-3">FECHA DEL PAGO</span>
-                    <strong>
-                        @Model.FechaPago.ToString("dd/MM/yyyy HH:mm")
-                    </strong>
-
-                </div>
-
+                <p>
+                    @Model.FechaPago.ToString("dd/MM/yyyy")
+                </p>
             </div>
 
-            <!-- VENDEDOR -->
-            <div class="seccion-titulo">
-                Información del vendedor
+            <img class="logo"
+                 src="@Url.Content("~/images/logo-lacapra-transparente.png")"
+                 alt="Logo LA CAPRA CIGAR" />
+
+        </header>
+
+        <!-- INFORMACIÓN DEL VENDEDOR -->
+
+        <section class="informacion">
+
+            <div class="dato">
+                <small>Vendedor</small>
+                <strong>@(vendedor?.Nombre ?? "-")</strong>
             </div>
 
-            <div class="row">
-
-                <div class="col-md-6">
-                    <div class="dato">
-                        <span>Nombre completo</span>
-                        <strong>
-                            @(Model.Vendedor?.Nombre ?? "No disponible")
-                        </strong>
-                    </div>
-                </div>
-
-                <div class="col-md-3">
-                    <div class="dato">
-                        <span>Cédula</span>
-                        <strong>
-                            @(Model.Vendedor?.Cedula ?? "-")
-                        </strong>
-                    </div>
-                </div>
-
-                <div class="col-md-3">
-                    <div class="dato">
-                        <span>Teléfono</span>
-                        <strong>
-                            @(Model.Vendedor?.Telefono ?? "-")
-                        </strong>
-                    </div>
-                </div>
-
+            <div class="dato">
+                <small>Cédula</small>
+                <strong>@(vendedor?.Cedula ?? "-")</strong>
             </div>
 
-            <!-- MONTO -->
-            <div class="monto-destacado">
-
-                <span>MONTO TOTAL RECIBIDO POR EL VENDEDOR</span>
-
-                <strong>
-                    @Model.Monto.ToString("C2", cultura)
-                </strong>
-
+            <div class="dato">
+                <small>Teléfono</small>
+                <strong>@(vendedor?.Telefono ?? "-")</strong>
             </div>
 
-            <!-- DATOS DEL PAGO -->
-            <div class="row">
+        </section>
 
-                <div class="col-md-6">
-                    <div class="dato">
-                        <span>Método de pago</span>
-                        <strong>@Model.MetodoPago</strong>
-                    </div>
-                </div>
+        <hr class="separador" />
 
-                <div class="col-md-6">
-                    <div class="dato">
-                        <span>Concepto</span>
-                        <strong>Liquidación de comisiones</strong>
-                    </div>
-                </div>
+        <!-- DETALLE DE COMISIONES -->
 
-            </div>
+        <section>
 
-            <!-- DISTRIBUCIÓN -->
-            <div class="seccion-titulo mt-4">
-                Detalle de conduces y comisiones liquidadas
-            </div>
+            <h3 class="subtitulo">Detalle de comisiones</h3>
 
-            <table class="tabla-recibo">
+            <div class="tabla-contenedor">
 
-                <thead>
-                    <tr>
-                        <th>Conduce</th>
-                        <th>Cliente</th>
-                        <th>Fecha comisión</th>
-                        <th class="importe">Comisión generada</th>
-                        <th class="importe">Importe aplicado</th>
-                    </tr>
-                </thead>
+                <table>
 
-                <tbody>
+                    <thead>
+                        <tr>
+                            <th>Conduce</th>
+                            <th>Cliente</th>
+                            <th>Fecha</th>
+                            <th>Condición</th>
+                            <th class="derecha">Comisión %</th>
+                            <th class="derecha">Comisión</th>
+                            <th class="derecha">Pagado</th>
+                        </tr>
+                    </thead>
 
-                    @if (detalles.Any())
-                    {
-                        foreach (var detalle in detalles)
+                    <tbody>
+
+                        @foreach (var detalle in detalles)
                         {
+                            var comision = detalle.ComisionVendedor;
+                            var venta = comision?.Venta;
+                            var condicion = venta?.CondicionVenta ?? "-";
+
                             <tr>
 
-                                <td class="conduce">
-                                    @(detalle.ComisionVendedor?.Venta?.NumeroVenta ?? "-")
+                                <td data-label="Conduce">
+                                    <strong>@(venta?.NumeroVenta ?? "-")</strong>
                                 </td>
 
-                                <td>
-                                    @(detalle.ComisionVendedor?.Venta?.Cliente?.NombreCompleto ?? "-")
+                                <td data-label="Cliente">
+                                    @(venta?.Cliente?.Nombre ?? "-")
                                 </td>
 
-                                <td>
-                                    @(detalle.ComisionVendedor?.FechaGeneracion.ToString("dd/MM/yyyy") ?? "-")
+                                <td data-label="Fecha">
+                                    @(venta != null
+                                        ? venta.FechaVenta.ToString("dd/MM/yyyy")
+                                        : "-")
                                 </td>
 
-                                <td class="importe">
-                                    @((detalle.ComisionVendedor?.MontoComision ?? 0m)
-                                        .ToString("C2", cultura))
+                                <td data-label="Condición">
+
+                                    @if (condicion.Equals("Contado", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="condicion contado">
+                                            Contado
+                                        </span>
+                                    }
+                                    else if (condicion.Equals("Credito", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="condicion credito">
+                                            Crédito
+                                        </span>
+                                    }
+                                    else if (condicion.Equals("Consignacion", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="condicion consignacion">
+                                            Consignación
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="condicion credito">
+                                            @condicion
+                                        </span>
+                                    }
+
                                 </td>
 
-                                <td class="importe">
-                                    <strong>
-                                        @detalle.MontoAplicado.ToString("C2", cultura)
-                                    </strong>
+                                <td class="derecha" data-label="Comisión %">
+                                    @(comision?.PorcentajeAplicado.ToString("N2", cultura) ?? "-")%
+                                </td>
+
+                                <td class="derecha" data-label="Comisión">
+                                    @(comision?.MontoComision.ToString("C2", cultura) ?? "-")
+                                </td>
+
+                                <td class="derecha" data-label="Pagado">
+                                    @detalle.MontoAplicado.ToString("C2", cultura)
                                 </td>
 
                             </tr>
                         }
-                    }
-                    else
-                    {
-                        <tr>
-                            <td colspan="5" class="text-center">
-                                No hay detalles de distribución registrados.
-                            </td>
-                        </tr>
-                    }
 
-                </tbody>
+                    </tbody>
 
-                <tfoot>
-                    <tr>
-                        <td colspan="4" class="importe">
-                            TOTAL DISTRIBUIDO
-                        </td>
+                </table>
 
-                        <td class="importe">
-                            @totalDistribuido.ToString("C2", cultura)
-                        </td>
-                    </tr>
-                </tfoot>
-
-            </table>
-
-            <div class="total-distribuido">
-                Total recibido:
-                <strong>
-                    @Model.Monto.ToString("C2", cultura)
-                </strong>
             </div>
 
-            <div class="recibo-nota">
-                El importe aplicado corresponde a la distribución del pago
-                entre las comisiones pendientes del vendedor.
+        </section>
+
+        <!-- TOTAL RECIBIDO -->
+
+        <div class="total-contenedor">
+            <div class="total">
+                <span>Total recibido</span>
+                <strong>@Model.Monto.ToString("C2", cultura)</strong>
+            </div>
+        </div>
+
+        <!-- PIE DEL RECIBO: DATOS, OBSERVACIÓN Y FIRMAS -->
+
+        <footer class="pie-recibo">
+
+            <div class="pie-datos">
+
+                <div>
+                    <span>Método de pago</span>
+                    <strong>@Model.MetodoPago</strong>
+                </div>
+
+                <div>
+                    <span>Número de recibo</span>
+                    <strong>@Model.NumeroRecibo</strong>
+                </div>
+
+                <div>
+                    <span>Fecha de pago</span>
+                    <strong>@Model.FechaPago.ToString("dd/MM/yyyy")</strong>
+                </div>
+
             </div>
 
-            <!-- OBSERVACIONES -->
             @if (!string.IsNullOrWhiteSpace(Model.Observacion))
             {
-                <div class="observacion">
-
-                    <strong>
-                        <i class="bi bi-chat-left-text me-1"></i>
-                        Observaciones
-                    </strong>
-
-                    <p class="mb-0 mt-2">
-                        @Model.Observacion
-                    </p>
-
+                <div class="pie-observacion">
+                    <strong>Observación:</strong>
+                    @Model.Observacion
                 </div>
             }
 
-            <!-- FIRMAS -->
-            <div class="firmas">
+            <div class="pie-firmas">
 
-                <div class="firma-linea">
-                    Firma del vendedor
-                    <br />
-                    <small>
-                        @(Model.Vendedor?.Nombre ?? "")
-                    </small>
+                <div>
+                    <div class="linea-firma"></div>
+                    <span>Firma del vendedor</span>
                 </div>
 
-                <div class="firma-linea">
-                    Firma del responsable
+                <div>
+                    <div class="linea-firma"></div>
+                    <span>Firma de quien realiza el pago</span>
                 </div>
 
             </div>
 
-            <!-- PIE -->
-            <div class="recibo-pie">
-
-                <strong>COMPROBANTE DE PAGO DE COMISIONES</strong>
-
-                <p class="mb-0 mt-1">
-                    Documento generado por el sistema para constancia
-                    del pago realizado al vendedor.
-                </p>
-
-                <p class="mb-0 mt-1">
-                    Conserve este comprobante para futuras consultas.
-                </p>
-
+            <div class="pie-marca">
+                LA CAPRA CIGAR · Comprobante de pago
             </div>
 
-        </div>
+        </footer>
 
-    </div>
+    </main>
 
-</div>
+</body>
+</html>
